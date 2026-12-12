@@ -51,3 +51,18 @@ footer{max-width:1100px;margin:0 auto;padding:0 1.5rem 2rem;font-size:.9rem;colo
 .jump a:hover,.jump a:focus-visible{background:#BFDBFE}
 h3.cat{font-size:.95rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:1.6rem 0 .6rem}
 h2[id],h3.cat{scroll-margin-top:1rem}
+
+/* practice tools across all tutorials, the finder and the progress bar on a card */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;margin:1.2rem 0 .2rem}
+.tool{display:flex;flex-direction:column;gap:.35rem;background:#FEF9C3;border:3px solid var(--ink);border-radius:16px;padding:.9rem 1.1rem;box-shadow:0 5px 0 var(--ink);text-decoration:none}
+.tool:hover{background:#FEF08A}
+.tool h3{font-size:1.2rem}
+.tool p{margin:0;font-size:1rem}
+.finder{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;margin:.2rem 0 .7rem}
+.finder label{font:800 1rem Manrope,sans-serif}
+.finder input{flex:1 1 16rem;max-width:26rem;font:600 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border-radius:12px;padding:.35rem .7rem;background:#fff;color:var(--ink)}
+#found{font-weight:700;color:var(--ink3)}
+.finder[hidden],.card[hidden],.grid[hidden],h3.cat[hidden],h2[hidden],.note[hidden],.jump[hidden]{display:none}
+.prog{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:.9rem}
+.prog .bar{flex:1;height:.7rem;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:#16A34A}

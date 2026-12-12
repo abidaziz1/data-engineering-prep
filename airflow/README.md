@@ -22,7 +22,7 @@ Three labs are not measurements. The **retry lab** applies the formula of the 3.
 | Path | Frames | Time | For |
 | --- | --- | --- | --- |
 | **Junior** | 527 | about 4.5 hours | Starting out, or interviewing for a junior data engineer role |
-| **Senior** | 832 | about 8 hours | Everything in Junior, plus design, capacity, security, operation and upgrade decisions |
+| **Senior** | 832 | about 8.5 hours | Everything in Junior, plus design, capacity, security, operation and upgrade decisions |
 | **Everything** | 908 | about 9 hours | Adds the newest features and the deepest follow-up questions |
 
 Times are estimates from reading and speaking each step (279, 495 and 535 minutes by `node dev/stats.js airflow`), and they include saying the interview answers out loud. You can switch paths at any time from the **Map** button, and you can jump to any mission from the same screen.

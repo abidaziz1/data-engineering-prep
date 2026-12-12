@@ -426,6 +426,9 @@
   /* ---------- boot ---------- */
   function boot() {
     LAB.coach.mount($('#coach-photo'));
+    /* index.html?path=senior#qa-order:1 opens the tutorial on the path it names when no path was chosen yet. After that a link only ever widens the path. */
+    var want = /[?&]path=([\w-]+)/.exec(location.search);
+    if (want && LEVEL[want[1]] && (!state.chosen || LEVEL[want[1]] > lvl())) { state.track = want[1]; state.chosen = true; A.save(); }
     buildFrames();
     var start = decodeURIComponent((location.hash || '').slice(1)) || state.frame;
     var j = start ? findKey(start) : -1;

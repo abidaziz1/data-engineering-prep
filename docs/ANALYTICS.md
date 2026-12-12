@@ -22,6 +22,8 @@ The integration intentionally does not add Google Analytics, a second SDK, adver
 
 Page views use the canonical page path with `index.html` removed, such as `/data-engineering-prep/azure/`. Each document load produces a page-view request. GoatCounter can deduplicate visits according to its own session rules, so distinguish total page hits from provider visit estimates.
 
+The interview drill (`/drill/`) and the learning paths (`/paths/`) count as page views and as library reach, like the front page. They send no event of their own: the questions you answer, your grades, the due dates and the progress shown on the front page and on the paths stay in your browser (`dep.drill.v1` and the `dep.<tutorial>.v1` objects) and are never sent.
+
 Custom events have a bounded path without a leading slash. Examples:
 
 | Event | Definition | Interpretation |
