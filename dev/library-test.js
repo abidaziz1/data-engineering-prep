@@ -108,7 +108,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const { page, ctx, errs } = await open('/drill/index.html?seed=t1');
     await page.waitForSelector('h1');
     eq(await page.locator('.cb[aria-pressed="true"]').allInnerTexts().then(a => a.map(t => t.replace(/\d+$/, '').trim())), ['Python', 'SQL'], 'the first visit starts with Python and SQL');
-    ok(/1,\d\d\d questions from 27 tutorials/.test(await page.locator('.pagehead p').innerText().then(t => t.replace(/\s+/g, ' '))), 'the intro counts the questions of the library');
+    ok(new RegExp('1,\\d\\d\\d questions from ' + LIB.courses.length + ' tutorials').test(await page.locator('.pagehead p').innerText().then(t => t.replace(/\s+/g, ' '))), 'the intro counts the questions of the library');
     await page.click('[data-l="1"]'); await page.click('[data-m="random"]'); await page.selectOption('#size', '5');
     eq(await page.locator('[data-l="1"]').getAttribute('aria-checked'), 'true', 'level Junior is chosen');
     await page.click('#start'); await page.waitForSelector('.qcard');
@@ -234,7 +234,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const link = await page.locator('#lakehouse li a.name').nth(1).getAttribute('href');
     ok(/^python\/index\.html\?path=senior$/.test(link.replace('../', '')), 'a step links to its tutorial on the path it names: ' + link);
     const sum = await page.locator('#foundations .meta').innerText();
-    ok(/6 tutorials/.test(sum) && /hours/.test(sum) && /weeks? at an hour a day/.test(sum), 'a path shows its size and time: ' + sum.replace(/\s+/g, ' '));
+    const nFound = await page.evaluate(() => window.PATHS.find(p => p.id === 'foundations').steps.length);
+    ok(new RegExp('\\b' + nFound + ' tutorials').test(sum) && /hours/.test(sum) && /weeks? at an hour a day/.test(sum), 'a path shows its size and time: ' + sum.replace(/\s+/g, ' '));
     eq(errs, [], 'paths page has no errors');
     await page.screenshot({ path: process.env.LIB_SHOTS ? path.join(process.env.LIB_SHOTS, 'paths.png') : '/dev/null', fullPage: true }).catch(() => {});
     await ctx.close();

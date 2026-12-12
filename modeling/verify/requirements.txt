@@ -1,0 +1,10 @@
+# What the data modeling course needs on the machine to record and to verify. Snowflake, BigQuery, Redshift, dbt and a real warehouse load are not needed and were not run.
+#   DuckDB runs inside the Python process: no server, no Docker, no database file and no network after the install. The recording used duckdb 2.0.1 on Python 3.13.18.
+#   Python 3.9 or later, in its own environment, with duckdb:
+#       python3 -m venv modeling-env && modeling-env/bin/pip install duckdb
+#       modeling-env/bin/python modeling/verify/verify_modeling.py
+#   Node 20 or later. The recording takes about 3 seconds, and the whole check with --recapture --browser takes about 30 seconds.
+#   An older or newer DuckDB can print other error texts, other plan lines or other number formats, so a new recording may differ from js/real.js. Read the differences before you accept them.
+duckdb
+# For the lab tests (--browser) and dev/smoke.js: Playwright with Chromium (npm install playwright).
+# Nothing here needs an account, a server, a cluster or the network after the install.

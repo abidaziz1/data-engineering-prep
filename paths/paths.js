@@ -8,6 +8,7 @@
       who: 'For roles that build and test the tables that analysts and dashboards read, on a cloud warehouse.',
       steps: [
         { c: 'sql', t: 'senior', why: 'Every posting asks for SQL. Windows, plans and the loading patterns come first.' },
+        { c: 'modeling', t: 'senior', why: 'Grain, a star, joins that double a total and a dimension that keeps history: the models that dbt builds.' },
         { c: 'snowflake', t: 'senior', why: 'The warehouse itself: storage, virtual warehouses, cost and access.' },
         { c: 'dbt', t: 'senior', why: 'Models, tests and incremental builds.' },
         { c: 'snowflake-dbt', t: 'senior', why: 'The decisions that only appear when the two meet.' },
@@ -106,6 +107,7 @@
         { c: 'python', t: 'junior', why: 'Scripts, files, tests and the standard library.' },
         { c: 'docker', t: 'junior', why: 'Run the same thing on every machine.' },
         { c: 'postgresql', t: 'junior', why: 'A real database, with plans, indexes and locks.' },
+        { c: 'modeling', t: 'junior', why: 'What one row means, and why a join can double a total without an error.' },
         { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' }
       ]
     }

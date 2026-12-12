@@ -119,7 +119,7 @@ These checks establish code and outgoing-request behavior. They do **not** estab
 ## Files and rollback
 
 - `shared/js/analytics.js`: provider load, privacy filtering, session flags, active time, hub events and public hook API.
-- `shared/js/app.js`: frame metadata and safe measurement hooks for all 27 courses, plus the Map privacy link. Analytics errors are caught independently of lesson rendering.
+- `shared/js/app.js`: frame metadata and safe measurement hooks for all 28 courses, plus the Map privacy link. Analytics errors are caught independently of lesson rendering.
 - `shared/analytics.html`: visitor information and preference controls.
 - `analytics/index.html`: private-dashboard link, metric guide and local campaign builder.
 - `dev/analytics-test.js`, `dev/analytics-detail-test.js`: intercepted integration and detailed checks.

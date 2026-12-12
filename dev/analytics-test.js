@@ -58,7 +58,7 @@ const STUB = 'window.goatcounter = { get_data: function(o) { return { p:o.path, 
   }
 
   // 2. a tutorial: page view, path, first mission; no repeats inside a visit; a new mission adds one event
-  for (const name of ['ai', 'airflow', 'aws', 'azure', 'bi', 'databricks', 'dbt', 'docker', 'fabric', 'flink', 'gcp', 'git', 'ingestion', 'java', 'kafka', 'kubernetes', 'mongodb', 'postgresql', 'project-cdc', 'project-elt', 'project-lakehouse', 'python', 'scala', 'snowflake', 'snowflake-dbt', 'spark', 'sql'].filter(name => !process.env.ANALYTICS_TEST_COURSES || process.env.ANALYTICS_TEST_COURSES.split(',').includes(name))) {
+  for (const name of ['ai', 'airflow', 'aws', 'azure', 'bi', 'databricks', 'dbt', 'docker', 'fabric', 'flink', 'gcp', 'git', 'ingestion', 'java', 'kafka', 'kubernetes', 'modeling', 'mongodb', 'postgresql', 'project-cdc', 'project-elt', 'project-lakehouse', 'python', 'scala', 'snowflake', 'snowflake-dbt', 'spark', 'sql'].filter(name => !process.env.ANALYTICS_TEST_COURSES || process.env.ANALYTICS_TEST_COURSES.split(',').includes(name))) {
     const stateKey = (fs.readFileSync(path.join(root, name, 'js', 'config.js'), 'utf8').match(/storageKey:\s*'([^']+)'/) || [])[1];
     const widest = await (async () => { const t = await open('/' + name + '/index.html', { cfg: null }); const w = await t.page.evaluate(() => LAB.config.tracks ? LAB.config.tracks[LAB.config.tracks.length - 1].id : 'all'); await t.ctx.close(); return w; })();
     const t = await open('/' + name + '/index.html#m1.0:0', { cfg, state: [stateKey, { track: widest, chosen: true }] });
