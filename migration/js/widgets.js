@@ -386,4 +386,102 @@
       }
     };
   })();
+
+  /* ====================== 8. What a change in the export does ====================== */
+  W.driftlab = (function () {
+    var KEYS = ['column', 'rename', 'point', 'iso'];
+    var NAME = { column: 'a new column', rename: 'a column renamed', point: 'a decimal point', iso: 'a new time format' };
+    function byKey() {
+      var T = G.table('drift'), by = {};
+      T.rows.forEach(function (r) { var o = {}; T.cols.forEach(function (c, j) { o[c] = r[j]; }); by[o.key] = o; });
+      return by;
+    }
+    function gate2(r) { return r['load anyway'] === 'stops' ? 'stops it' : 'passes it'; }
+    function gate3(r) { return r['load anyway'] === 'stops' ? 'not reached' : r['first batch above the limit'] === '-' ? 'passes it' : 'stops at batch ' + r['first batch above the limit']; }
+    return {
+      steps: function () { return 1; },
+      hint: 'Pick what BrewDesk changed.',
+      say: function () { return 'BrewDesk changed its export after the mapping was signed. Pick a change. See what the extract check says, what the load does if it runs anyway, and what the warehouse looks like afterwards.'; },
+      mood: function () { return 'think'; },
+      render: function (box, s, i, A) {
+        var K = G.counts('drift'), by = byKey(), U = by.unchanged, st = A.local.dr || (A.local.dr = { k: 'column' }), r = by[st.k];
+        G.expect(U['extract check'] === 'accepted' && U.customers === 300 && U.orders === 2924 && U['order lines'] === 7887 && U['rows that differ'] === 0 && U['rows missing'] === 0 && U['worst batch rejects (%)'] === 2 && U['sum of the totals'] === '1369193.90', 'the unchanged extract is accepted and loads 300 customers, 2,924 orders and 7,887 order lines, and its worst batch rejects 2.0%');
+        G.expect(by.column['extract check'] === 'rejected' && by.column['what the check says'] === 'customers.dat: header differs' && by.column['rows that differ'] === 0 && by.column['rows missing'] === 0 && by.column['load anyway'] === 'completes', 'a new column is stopped by the header check, and the load would ignore it');
+        G.expect(by.rename['extract check'] === 'rejected' && by.rename['load anyway'] === 'stops' && by.rename['exit code'] === 1 && by.rename.orders === 0 && by.rename['rows missing'] === U.orders + U['order lines'], 'a renamed column is stopped by the header check, and the load stops at batch 1 with 2,924 orders and 7,887 lines missing');
+        G.expect(by.point['extract check'] === 'rejected' && /^orders\.dat: sum_total 141173770 of 1411737\.70$/.test(by.point['what the check says']) && by.point['load anyway'] === 'completes' && by.point['rows that differ'] === U.orders && by.point['sum of the totals'] === '136919390.00' && by.point['worst batch rejects (%)'] === 2, 'a decimal point is stopped by the control sum, and the load would give 2,924 orders a total 100 times too big');
+        G.expect(by.iso['extract check'] === 'accepted' && by.iso['load anyway'] === 'completes' && by.iso['exit code'] === 0 && by.iso.orders === 0 && by.iso['order lines'] === 0 && by.iso['rows missing'] === 10811 && by.iso['worst batch rejects (%)'] === 99.3 && by.iso['first batch above the limit'] === 1 && by.iso['most common reason for a rejected order'] === 'cannot read ordered_at' && by.iso['orders rejected for it'] === 2940 && K.limit === 5 && U['worst batch rejects (%)'] < K.limit, 'a new time format passes the extract check, the load ends with exit code 0 and no order, and a limit of 5% stops it at batch 1');
+        var harm = r['rows that differ'] + r['rows missing'] > 0;
+        var stops = r['load anyway'] === 'stops';
+        var out = '<div class="lab">' + row('BrewDesk changed', chips(KEYS, st.k, 'dr-k', function (k) { return NAME[k]; }));
+        out += big([
+          [r['extract check'], 'extract check' + (r['what the check says'] === '-' ? '' : ': ' + r['what the check says']), r['extract check'] === 'rejected' ? 'good' : 'bad'],
+          [stops ? 'stops' : 'completes', 'the load, if it runs anyway (exit code ' + r['exit code'] + ')', stops ? 'good' : harm ? 'bad' : ''],
+          [n(r['rows that differ']) + ' / ' + n(r['rows missing']), 'rows that differ / rows missing in the warehouse', harm ? 'bad' : 'good'],
+          [stops ? 'not reached' : Number(r['worst batch rejects (%)']).toFixed(1) + '%', 'the worst batch rejects (normal: ' + U['worst batch rejects (%)'].toFixed(1) + '%)', !stops && r['first batch above the limit'] !== '-' ? 'bad' : '']
+        ]);
+        out += table(['change', 'gate 1: extract check', 'gate 2: the load', 'gate 3: limit of ' + K.limit + '% per batch'], KEYS.map(function (k) { var o = by[k]; return [NAME[k], o['extract check'] === 'rejected' ? 'stops it' : 'passes it', gate2(o), gate3(o)]; }), function (x) { return x[0] === NAME[st.k] ? 'trk' : ''; });
+        var why;
+        if (st.k === 'column') {
+          why = 'A new column `LOYALTY` at the end of `customers.dat`. The rows are all there (300 of 300) and the sum is right, but the header is not the one that three teams signed, so gate 1 stops the run. The load reads by name, so it would have ignored the column: the warehouse is **the same**, ' + r['rows that differ'] + ' rows differ. The check stops anyway, because a column that nobody named is a question for the owners. It may hold personal data that nobody agreed to copy.';
+        } else if (st.k === 'rename') {
+          why = '`TOTAL` is called `AMOUNT`. Gate 1 stops the run on the header. Without it the load stops at batch 1 with exit code **' + r['exit code'] + '** and rolls back, and **' + n(r['rows missing']) + '** rows (**' + n(U.orders) + '** orders and **' + n(U['order lines']) + '** order lines) never arrive. The error message says `Binder Error` and talks about the SELECT clause, because the output column is also called `total`. It does not say that the file has no column `TOTAL`. The header check does.';
+        } else if (st.k === 'point') {
+          why = 'The totals are written with a point, `1468.90`, and no thousands mark. Header and row count are fine, and the load would complete with exit code **0** and the usual **' + U['worst batch rejects (%)'].toFixed(1) + '%** of rejected rows. The rule drops the point as a thousands mark, so `1468.90` reads as 146890: **all ' + n(r['rows that differ']) + '** orders get a total 100 times too big, and the sum is **' + m(r['sum of the totals']) + '** instead of **' + m(U['sum of the totals']) + '**. Only the control sum sees it: the check reads **141,173,770** where BrewDesk says **1,411,737.70**. Gates 2 and 3 have nothing to say.';
+        } else {
+          why = 'The order time is written as `2025-09-01 00:00:00`. Rows, header and sum are fine, so gate 1 **accepts** the file: the control file has no sum for a time. The load completes with exit code **' + r['exit code'] + '** and loads **' + r.orders + '** orders. It rejects **' + n(r['orders rejected for it']) + '** of them with the reason `' + r['most common reason for a rejected order'] + '`, and the worst batch rejects **' + r['worst batch rejects (%)'] + '%** of its rows. The ledger knows, and nobody reads a ledger at three in the morning. A limit on the rejected share of a batch does the reading: the worst normal batch rejects ' + U['worst batch rejects (%)'].toFixed(1) + '%, and a limit of ' + K.limit + '% stops this run at **batch ' + r['first batch above the limit'] + '**.';
+        }
+        out += callout({ column: 'tip', rename: 'tip', point: 'bad', iso: 'bad' }[st.k], why);
+        out += note(' Real output of `drift.py` on DuckDB ' + G.meta('duckdb') + ': each change edits the files of BrewDesk, runs the extract check of `migrate.py`, and then loads the changed extract anyway. "Rows that differ" is measured against the warehouse that the unchanged extract gives. You do not have that warehouse in a real project: it is the answer key of this experiment. The limit of ' + K.limit + '% is an example, set above the ' + U['worst batch rejects (%)'].toFixed(1) + '% that this extract needs.');
+        box.innerHTML = out + '</div>';
+        A.bindWidget = function (act, el) { if (act === 'dr-k') st.k = el.getAttribute('data-v'); A.render(true); };
+      }
+    };
+  })();
+
+  /* ====================== 9. How long does the copy take? ====================== */
+  W.movelab = (function () {
+    var SIZES = [['brewline', 'Brewline, 3 months'], ['m10', '10 million orders'], ['b1', '1 billion orders'], ['arch', '100 TB of files']];
+    var LINKS = [100, 1000, 10000], EFFS = [50, 70, 90];
+    function perOrder() {
+      var L = G.counts('legacy'), E = G.counts('extract');
+      return { order: E.orders_bytes / L.orders_rows, line: E.lines_bytes / L.lines, lines: L.lines / L.orders_rows };
+    }
+    function bytesFor(k) {
+      var p = perOrder(), bpo = p.order + p.lines * p.line, L = G.counts('legacy');
+      return k === 'brewline' ? L.orders_rows * bpo : k === 'm10' ? 1e7 * bpo : k === 'b1' ? 1e9 * bpo : 1e14;
+    }
+    function seconds(bytes, mbit, eff) { return bytes * 8 / (mbit * 1e6 * eff / 100); }
+    function size(b) { return b < 1e6 ? n(Math.round(b / 1e3)) + ' kB' : b < 1e9 ? (b / 1e6).toFixed(1) + ' MB' : b < 1e12 ? (b / 1e9).toFixed(0) + ' GB' : (b / 1e12).toFixed(0) + ' TB'; }
+    function dur(sec) { return sec < 1 ? 'under a second' : sec < 120 ? Math.round(sec) + ' seconds' : sec < 7200 ? Math.round(sec / 60) + ' minutes' : sec < 172800 ? (sec / 3600).toFixed(1) + ' hours' : (sec / 86400).toFixed(1) + ' days'; }
+    function linkName(x) { return x >= 1000 ? (x / 1000) + ' Gbit/s' : x + ' Mbit/s'; }
+    return {
+      steps: function () { return 1; },
+      hint: 'Pick a size, a link and an efficiency.',
+      say: function () { return 'How long does the copy take? Pick how much data, how fast the link is, and how much of it you really get. Then see what the answer says about where your time goes.'; },
+      mood: function () { return 'think'; },
+      render: function (box, s, i, A) {
+        var E = G.counts('extract'), L = G.counts('legacy'), p = perOrder(), bpo = p.order + p.lines * p.line;
+        G.expect(E.orders_bytes === 234514 && E.lines_bytes === 231940 && L.orders_rows === 3011 && L.lines === 8125 && Math.round(bpo) === 155, 'an order with its lines takes about 155 bytes of text in the extract (234,514 bytes for 3,011 orders, 231,940 bytes for 8,125 lines)');
+        G.expect(Math.abs(seconds(5e12, 1000, 70) / 3600 - 15.873) < 0.001 && Math.abs(seconds(1e14, 1000, 70) / 86400 - 13.228) < 0.001, '5 TB at 1 Gbit/s and 70% take 15.9 hours, and 100 TB take 13.2 days');
+        var st = A.local.mv || (A.local.mv = { s: 'm10', l: 1000, e: 70 });
+        var b = bytesFor(st.s), sec = seconds(b, st.l, st.e);
+        var out = '<div class="lab">' + row('How much', chips(SIZES.map(function (x) { return x[0]; }), st.s, 'mv-s', function (k) { return SIZES.filter(function (x) { return x[0] === k; })[0][1]; }));
+        out += row('The link', chips(LINKS, st.l, 'mv-l', linkName));
+        out += row('You really get', chips(EFFS, st.e, 'mv-e', function (x) { return x + '%'; }));
+        out += big([[size(b), st.s === 'arch' ? 'an assumption, not measured' : 'at ' + Math.round(bpo) + ' bytes for an order with its lines'], [dur(sec), 'to send it over ' + linkName(st.l) + ' at ' + st.e + '%', sec < 3600 ? 'good' : sec < 172800 ? '' : 'bad']]);
+        var why, kind;
+        if (sec < 3600) {
+          why = 'The copy takes **' + dur(sec) + '**. For tables of orders the transfer is **not** the long part. The long parts are reading the old system without slowing the cafes down, typing and judging every value (mission 2), and reconciling (mission 3). Estimate those, and do not spend a week on the link.'; kind = 'good';
+        } else if (sec < 172800) {
+          why = 'The copy takes **' + dur(sec) + '**. That fits a night or a weekend, once. A copy that is stopped halfway and started again costs the part that was lost, so cut it in batches that can be repeated, as the load of mission 2 does, and test one batch first.'; kind = 'tip';
+        } else {
+          why = 'The copy takes **' + dur(sec) + '**. Price an **offline transfer device** (Azure Data Box and Google Transfer Appliance are two of them, and other clouds have their own), start with one full copy, and keep the change feed running, so that the last catch-up is small.'; kind = 'bad';
+        }
+        out += callout(kind, why);
+        out += note(' Bytes for an order come from the extract of this course: `orders.dat` has **' + n(E.orders_bytes) + '** bytes for **' + n(L.orders_rows) + '** rows, and `order_lines.dat` **' + n(E.lines_bytes) + '** bytes for **' + n(L.lines) + '** lines, which is **' + Math.round(p.order) + '** and **' + Math.round(p.line) + '** bytes, and **' + p.lines.toFixed(1) + '** lines for an order.', ' Time = size × 8 ÷ (link × share you really get). Nothing was sent and nothing was timed. The archive of 100 TB is an assumption. Real throughput also depends on latency, the number of parallel streams, and how fast the old system can read.');
+        box.innerHTML = out + '</div>';
+        A.bindWidget = function (act, el) { var v = el.getAttribute('data-v'); if (act === 'mv-s') st.s = v; if (act === 'mv-l') st.l = +v; if (act === 'mv-e') st.e = +v; A.render(true); };
+      }
+    };
+  })();
 })();

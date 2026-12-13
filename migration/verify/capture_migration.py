@@ -4,7 +4,7 @@
 The programs of migration/verify/project run as they are, from a scratch copy: BrewDesk, a made-up legacy order system, writes its nightly export (pipe-delimited, latin-1, German dates and numbers,
 local time without an offset) with 15 kinds of planted problems and a file of changes after the export. migrate.py loads it into DuckDB from a signed mapping.yaml, in batches, with a ledger that
 accounts for every source row. reconcile.py checks the result four ways against a source side that shares no code with the load. faults.py breaks the load nine ways, and matrix.py asks which check
-sees which break. cutover.py applies the change feed two ways and runs the dual run. challenge.py is the coding round. Everything is made-up data built from fixed rules. Nothing is timed.
+sees which break. drift.py changes the extract four ways after the mapping was signed. cutover.py applies the change feed two ways and runs the dual run. challenge.py is the coding round. Everything is made-up data built from fixed rules. Nothing is timed.
 
 Not recorded: AWS DMS, Azure Database Migration Service, Datastream, Fivetran, Airbyte, Qlik Replicate, GoldenGate, Debezium, data-diff, a real Oracle, SQL Server or mainframe source, and a real cloud
 warehouse. The lessons say which is which.
@@ -75,7 +75,7 @@ for name in ('customers', 'orders', 'order_lines'):
 orders_text = latin(ex / 'orders.dat')
 R['text']['extract.orders.quoted'] = '\n'.join(re.findall(r'^[^\n]*"Hafer\|Soja"[^\n]*$', orders_text, re.M)[:1] + re.findall(r'^[^\n]*"Zeile 1\nZeile 2"[^\n]*$', orders_text, re.M)[:1])
 assert 'Hafer|Soja' in R['text']['extract.orders.quoted'] and 'Zeile 2' in R['text']['extract.orders.quoted']
-R['counts']['extract'] = {'orders_bytes': len((ex / 'orders.dat').read_bytes()), 'physical_lines': len(orders_text.splitlines()), 'files': sorted(p.name for p in ex.iterdir()), 'run1_files': sorted(p.name for p in (OUT / 'extract_run1').iterdir()),
+R['counts']['extract'] = {'orders_bytes': len((ex / 'orders.dat').read_bytes()), 'lines_bytes': len((ex / 'order_lines.dat').read_bytes()), 'customers_bytes': len((ex / 'customers.dat').read_bytes()), 'physical_lines': len(orders_text.splitlines()), 'files': sorted(p.name for p in ex.iterdir()), 'run1_files': sorted(p.name for p in (OUT / 'extract_run1').iterdir()),
                           'report_days': len((OUT / 'report_legacy.txt').read_text().splitlines()) - 1}
 R['text']['legacy.report'] = (OUT / 'report_legacy.txt').read_text().strip('\n')
 
@@ -155,6 +155,14 @@ R['counts']['target'] = {'orders': con.execute('SELECT count(*) FROM orders').fe
                          'mismatch_lines': con.execute('SELECT count(*) FROM orders o JOIN (SELECT order_id, sum(qty * unit_price) s FROM order_line GROUP BY 1) l USING (order_id) WHERE o.total <> l.s').fetchone()[0]}
 hour = con.execute("SELECT order_id, strftime(ordered_at, '%H:%M:%S') FROM orders WHERE ordered_at >= TIMESTAMP '2025-10-26 00:00:00' AND ordered_at < TIMESTAMP '2025-10-26 02:00:00' AND order_id BETWEEN 101813 AND 101818 ORDER BY 1").fetchall()
 R['counts']['target']['hour'] = [[a, b] for a, b in hour]
+# the orders whose total is not the sum of their lines: a line that the load rejected (the ledger says so), or a file that already differs
+lost = {r[0] for r in con.execute("SELECT DISTINCT src_key FROM migration_ledger WHERE tbl = 'order_lines' AND disposition = 'rejected' AND reason = 'cannot read qty'").fetchall()}
+mm = con.execute('SELECT o.order_id, o.total, l.s FROM orders o JOIN (SELECT order_id, sum(qty * unit_price) s FROM order_line GROUP BY 1) l USING (order_id) WHERE o.total <> l.s ORDER BY 1').fetchall()
+qty = {a: (b, c) for a, b, c in con.execute('SELECT TRY_CAST(ORD_NO AS INTEGER), QTY, PRICE FROM land_order_lines WHERE TRY_CAST(QTY AS INTEGER) IS NULL').fetchall()}
+R['tables']['target.mismatch'] = {'cols': ['order', 'total', 'sum of its lines', 'difference', 'why', 'quantity of the rejected line', 'price of the rejected line'],
+                                  'rows': [[a, str(b), str(c), str(b - c), 'a line was rejected' if a in lost else 'the file differs', (qty[a][0] or 'empty') if a in lost else '-',
+                                            str(Decimal(qty[a][1].replace('.', '').replace(',', '.'))) if a in lost else '-'] for a, b, c in mm]}
+assert len(mm) == R['counts']['target']['mismatch_lines'] == 22 and sum(1 for r in mm if r[0] in lost) == len(lost) == 8 and set(qty) == lost
 
 # three orders on their way through the load: the text as BrewDesk wrote it, the typed row with its flags, and the ledger
 sys.path.insert(0, str(work))
@@ -242,6 +250,18 @@ R['tables']['matrix.findings'] = {'cols': ['fault', 'check', 'finding'], 'rows':
 sm = parts(out, 'summary')[0]
 R['counts']['matrix'] = {'summary': {re.sub(r' \d+ of 9$', '', x): num(re.search(r'(\d+) of 9$', x).group(1)) for x in sm}}
 assert R['counts']['matrix']['summary'] == {'counts': 2, 'totals': 7, 'groups': 7, 'hashes reusing the mapping': 3, 'hashes from the files': 9}, R['counts']['matrix']
+
+# ---- drift: BrewDesk changes the extract after the mapping was signed ----------------------------------------------------------------------------------------
+out, _ = run('drift.py', 'drift.run')
+dr = parts(out, 'result')
+assert [p[0] for p in dr] == ['unchanged', 'column', 'rename', 'point', 'iso'], dr
+R['tables']['drift'] = {'cols': ['key', 'change', 'extract check', 'what the check says', 'load anyway', 'exit code', 'customers', 'orders', 'order lines', 'sum of the totals', 'rows that differ', 'rows missing', 'worst batch rejects (%)', 'first batch above the limit', 'most common reason for a rejected order', 'orders rejected for it'],
+                        'rows': [[p[0], p[1], p[2], p[3], p[4], int(p[5]), int(p[6]), int(p[7]), int(p[8]), p[9], int(p[10]), int(p[11]), p[12] if p[12] == '-' else float(p[12]), p[13] if p[13] == '-' else int(p[13]), p[14], int(p[15])] for p in dr]}
+R['counts']['drift'] = {'limit': one(out, r'limit of ([\d.]+)%', float)}
+R['text']['drift.iso.head'] = '\n'.join(latin(OUT / 'drift_iso' / 'orders.dat').split('\n')[:3])
+R['text']['drift.rename.head'] = '\n'.join(latin(OUT / 'drift_rename' / 'orders.dat').split('\n')[:1])
+R['text']['drift.point.head'] = '\n'.join(latin(OUT / 'drift_point' / 'orders.dat').split('\n')[:3])
+assert [r[2] for r in R['tables']['drift']['rows']] == ['accepted', 'rejected', 'rejected', 'rejected', 'accepted'], R['tables']['drift']
 
 # ---- cutover ----------------------------------------------------------------------------------------------------------------------------------------------
 out, _ = run('cutover.py', 'cutover.run')

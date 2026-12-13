@@ -170,4 +170,31 @@
       { id: 'tg_keep', x: 780, y: 262, t: 'old data kept', c: 'src' }
     ]
   };
+
+  /* 7. Three gates between a change in the export and the warehouse */
+  S.gates = {
+    w: 1000, h: 400,
+    label: 'BrewDesk changes its export. Three gates stand between the change and the warehouse. Gate 1, the extract check, compares the rows, the header and one sum with the control file and the signed mapping. Gate 2, the load, stops on an error that it cannot ignore. Gate 3 is a limit on the share of rows that one batch may reject. A batch that passes all three lands in the warehouse. A stop at any gate goes to a person, who asks the owner of BrewDesk what changed.',
+    nodes: [
+      { id: 'brew', x: 0, y: 140, w: 150, h: 90, t: 'BrewDesk', s: 'a new export', c: 'src' },
+      { id: 'd1', x: 190, y: 140, w: 160, h: 90, t: 'Gate 1', s: 'extract check', c: 'ing' },
+      { id: 'd2', x: 390, y: 140, w: 160, h: 90, t: 'Gate 2', s: 'the load itself', c: 'stg' },
+      { id: 'd3', x: 590, y: 140, w: 160, h: 90, t: 'Gate 3', s: 'limit on rejects', c: 'mon' },
+      { id: 'wh', x: 790, y: 140, w: 160, h: 90, t: 'Warehouse', s: 'a clean batch', c: 'mart' },
+      { id: 'stop', x: 390, y: 300, w: 160, h: 80, t: 'Stop and ask', s: 'a person decides', c: 'qual' }
+    ],
+    edges: [
+      { id: 'e1', a: 'brew', b: 'd1', d: 'M150 185 H190', n: 1, nb: true },
+      { id: 'e2', a: 'd1', b: 'd2', d: 'M350 185 H390', n: 2, nb: true },
+      { id: 'e3', a: 'd2', b: 'd3', d: 'M550 185 H590', n: 3, nb: true },
+      { id: 'e4', a: 'd3', b: 'wh', d: 'M750 185 H790', n: 4, nb: true },
+      { id: 'e5', a: 'd1', b: 'stop', d: 'M270 230 C270 340 330 340 390 340', n: 5, nb: true },
+      { id: 'e6', a: 'd2', b: 'stop', d: 'M470 230 V300', n: 5, nb: true },
+      { id: 'e7', a: 'd3', b: 'stop', d: 'M670 230 C670 340 610 340 550 340', n: 5, nb: true }
+    ],
+    tags: [
+      { id: 'tg_map', x: 190, y: 90, t: 'the signed mapping', c: 'ing' },
+      { id: 'tg_lim', x: 590, y: 90, t: 'for example 5% of a batch', c: 'mon' }
+    ]
+  };
 })();

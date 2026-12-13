@@ -5,12 +5,17 @@ import duckdb
 
 # ---- the solution ------------------------------------------------------------------------------------------------------------------------------------
 def diff_tables(con, source, target, key):
-    """Both tables have the same columns. Returns [(key, problem)], sorted by key. The problem is 'missing' (the key is in source only), 'extra' (in target only),
-    'changed' (in both, and any column differs: a NULL on one side and a value on the other is a change, a NULL on both sides is not) or 'duplicate' (the key is in target more than once)."""
+    """Both tables have the same columns. Returns [(key, problem)], sorted by key.
+    The problem is 'missing' (the key is in source only), 'extra' (in target only),
+    'changed' (in both, and any column differs: a NULL on one side and a value on the
+    other is a change, a NULL on both sides is not) or 'duplicate' (the key is in
+    target more than once)."""
     cols = [c[0] for c in con.execute('DESCRIBE %s' % source).fetchall() if c[0] != key]
     differs = ' OR '.join('s.%s IS DISTINCT FROM t.%s' % (c, c) for c in cols)
     sql = """SELECT coalesce(s.{k}, t.{k}) AS k,
-       CASE WHEN t.{k} IS NULL THEN 'missing' WHEN s.{k} IS NULL THEN 'extra' ELSE 'changed' END AS problem
+       CASE WHEN t.{k} IS NULL THEN 'missing'
+            WHEN s.{k} IS NULL THEN 'extra'
+            ELSE 'changed' END AS problem
 FROM {s} s FULL OUTER JOIN {t} t ON s.{k} = t.{k}
 WHERE t.{k} IS NULL OR s.{k} IS NULL OR {d}
 UNION ALL
