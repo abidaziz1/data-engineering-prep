@@ -1,0 +1,78 @@
+# mapping.yaml: BrewDesk (the legacy order system) to the warehouse.
+# The legacy team, the warehouse team and the finance owner sign this file. migrate.py reads it and writes the SQL, so the document and the load cannot drift apart.
+# A name in capitals is a column of the extract (text, as BrewDesk wrote it). A name in small letters is a column of the warehouse.
+version: 3
+timezone: Europe/Berlin            # BrewDesk wrote local time without an offset
+repeated_hour:                     # the night that the clocks went back: this local hour happened twice
+  from: '2025-10-26 02:00:00'
+  to: '2025-10-26 03:00:00'        # inside it, the first run of order numbers is summer time (UTC+2) and the run after the time went backwards is winter time (UTC+1)
+batches:
+  first_order: 100001              # orders are loaded in batches of 500 order numbers, and their lines follow
+  size: 500
+
+order_columns: &order_columns      # one definition of an order: the nightly export and the change feed both use it
+  - {name: order_id,    type: INTEGER,        expr: "TRY_CAST(ORD_NO AS INTEGER)"}
+  - {name: customer_id, type: INTEGER,        expr: "TRY_CAST(CUST_NO AS INTEGER)"}
+  - {name: store_code,  type: VARCHAR,        expr: "trim(STORE)"}
+  - {name: ordered_at,  type: TIMESTAMP,      expr: "CASE WHEN {in_repeated_hour} THEN {local_ts} - CASE WHEN {second_pass} THEN INTERVAL 1 HOUR ELSE INTERVAL 2 HOUR END ELSE ({local_ts} AT TIME ZONE '{timezone}') AT TIME ZONE 'UTC' END"}
+  - {name: status,      type: VARCHAR,        expr: "CASE STATUS WHEN 'A' THEN 'completed' WHEN 'S' THEN 'cancelled' WHEN 'O' THEN 'open' WHEN 'R' THEN 'refunded' END"}
+  - {name: total,       type: "DECIMAL(10,2)", expr: "TRY_CAST(replace(replace(TOTAL, '.', ''), ',', '.') AS DECIMAL(10,2))"}
+  - {name: note,        type: VARCHAR,        expr: "trim(NOTE)", null_if: "trim(NOTE) = ''"}
+
+order_let: &order_let
+  local_ts: "try_strptime(ORD_TS, '%d.%m.%Y %H:%M:%S')"
+  in_repeated_hour: "{local_ts} >= TIMESTAMP '{rh_from}' AND {local_ts} < TIMESTAMP '{rh_to}'"
+  second_pass: "coalesce((SELECT h.second_pass FROM repeated_hour h WHERE h.order_no = TRY_CAST(ORD_NO AS INTEGER)), false)"
+
+tables:
+  customers:
+    file: customers.dat
+    target: customer
+    header: [CUST_NO, NAME, CITY, CREATED, EMAIL, CREDIT_LIMIT, ACTIVE]
+    key: "TRY_CAST(CUST_NO AS INTEGER)"
+    columns:
+      - {name: customer_id,  type: INTEGER,        expr: "TRY_CAST(CUST_NO AS INTEGER)"}
+      - {name: name,         type: VARCHAR,        expr: "trim(NAME)"}
+      - {name: city,         type: VARCHAR,        expr: "trim(CITY)"}
+      - {name: created_on,   type: DATE,           expr: "CAST(try_strptime(CREATED, '%d.%m.%Y') AS DATE)", null_if: "CREATED = '00.00.0000'"}
+      - {name: email,        type: VARCHAR,        expr: "lower(trim(EMAIL))", null_if: "trim(EMAIL) IN ('', 'N/A')"}
+      - {name: credit_limit, type: "DECIMAL(10,2)", expr: "TRY_CAST(replace(replace(CREDIT_LIMIT, '.', ''), ',', '.') AS DECIMAL(10,2))"}
+      - {name: is_active,    type: BOOLEAN,        expr: "CASE ACTIVE WHEN 'J' THEN true WHEN 'N' THEN false END"}
+
+  orders:
+    file: orders.dat
+    target: orders
+    header: [ORD_NO, CUST_NO, STORE, ORD_TS, STATUS, TOTAL, NOTE, UPD_TS, DEL]
+    key: "TRY_CAST(ORD_NO AS INTEGER)"
+    keep_latest: "try_strptime(UPD_TS, '%d.%m.%Y %H:%M:%S')"      # BrewDesk allows two rows with one order number: the newest row is the order
+    skip: {reason: "deleted in BrewDesk", when: "DEL = 'J'"}       # a decision of finance: deleted orders stay behind
+    let: *order_let
+    columns: *order_columns
+    rules:
+      - {reason: "unknown customer", when: "customer_id NOT IN (SELECT customer_id FROM customer)"}
+
+  order_lines:
+    file: order_lines.dat
+    target: order_line
+    header: [ORD_NO, LINE, SKU, QTY, PRICE]
+    key: "TRY_CAST(ORD_NO AS INTEGER)"
+    columns:
+      - {name: order_id,   type: INTEGER,        expr: "TRY_CAST(ORD_NO AS INTEGER)"}
+      - {name: line_no,    type: INTEGER,        expr: "TRY_CAST(LINE AS INTEGER)"}
+      - {name: sku,        type: VARCHAR,        expr: "trim(SKU)"}
+      - {name: qty,        type: INTEGER,        expr: "TRY_CAST(trim(QTY) AS INTEGER)"}
+      - {name: unit_price, type: "DECIMAL(10,2)", expr: "TRY_CAST(replace(replace(PRICE, '.', ''), ',', '.') AS DECIMAL(10,2))"}
+    rules:
+      - {reason: "no order with this number", when: "order_id NOT IN (SELECT src_key FROM migration_ledger WHERE tbl = 'orders')"}
+      - {reason: "its order was deleted in BrewDesk", disposition: filtered, when: "order_id IN (SELECT src_key FROM migration_ledger WHERE tbl = 'orders' AND disposition = 'filtered')"}
+      - {reason: "its order was rejected", when: "order_id IN (SELECT src_key FROM migration_ledger WHERE tbl = 'orders' AND disposition = 'rejected')"}
+
+streams:
+  changes:                          # not part of the nightly export: the capture job of BrewDesk writes it
+    file: changes.dat
+    header: [SEQ, OP, CH_TS, ORD_NO, CUST_NO, STORE, ORD_TS, STATUS, TOTAL, NOTE, UPD_TS, DEL]
+    key: "TRY_CAST(ORD_NO AS INTEGER)"
+    seq: "TRY_CAST(SEQ AS BIGINT)"
+    op: "OP"
+    let: *order_let
+    columns: *order_columns
