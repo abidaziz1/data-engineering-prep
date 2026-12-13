@@ -12,6 +12,7 @@
         { c: 'snowflake', t: 'senior', why: 'The warehouse itself: storage, virtual warehouses, cost and access.' },
         { c: 'dbt', t: 'senior', why: 'Models, tests and incremental builds.' },
         { c: 'snowflake-dbt', t: 'senior', why: 'The decisions that only appear when the two meet.' },
+        { c: 'quality', t: 'senior', why: 'Checks, a gate, a contract and lineage: what you build around the models so that a wrong number is caught before a dashboard shows it.' },
         { c: 'airflow', t: 'junior', why: 'Schedule the build, and know what a retry does.' },
         { c: 'bi', t: 'junior', why: 'What a dashboard needs from your tables.' },
         { c: 'project-elt', t: 'senior', why: 'One whole pipeline that you can defend in a review.' }
@@ -26,6 +27,7 @@
         { c: 'spark', t: 'senior', why: 'How a query runs, why it is slow, and what a shuffle costs.' },
         { c: 'databricks', t: 'senior', why: 'Delta Lake, Unity Catalog, jobs and the bill.' },
         { c: 'kafka', t: 'junior', why: 'Most streaming inputs are a Kafka topic.' },
+        { c: 'quality', t: 'junior', why: 'Checks, a table for rejected rows and a gate: the ideas behind a silver layer.' },
         { c: 'project-lakehouse', t: 'senior', why: 'A medallion lakehouse that validates, quarantines and merges.' }
       ]
     },
@@ -108,6 +110,7 @@
         { c: 'docker', t: 'junior', why: 'Run the same thing on every machine.' },
         { c: 'postgresql', t: 'junior', why: 'A real database, with plans, indexes and locks.' },
         { c: 'modeling', t: 'junior', why: 'What one row means, and why a join can double a total without an error.' },
+        { c: 'quality', t: 'junior', why: 'Six ways data can be wrong, a few checks in SQL, and the habit of counting before and after.' },
         { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' }
       ]
     }

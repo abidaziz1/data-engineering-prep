@@ -1,0 +1,6 @@
+# What the recorder and the verifier of the data quality course need. Nothing else: no server, no Docker, no account.
+duckdb==2.0.1
+jsonschema==4.26.0
+sqlglot==30.40.0
+PyYAML==6.0.4
+openlineage-python==1.56.0

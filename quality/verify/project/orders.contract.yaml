@@ -1,0 +1,70 @@
+# The data contract of the Brewline orders feed. The orders team promises it. Finance and marketing build on it.
+name: brewline.orders
+version: 1.2.0
+owner: orders-team@brewline.example
+description: One row for each order that was placed in a store, in the app or on the web.
+grain: one row for each order_id
+primary_key: [order_id]
+freshness:
+  max_age_hours: 24
+volume:
+  min_orders_per_day: 15
+retention_days: 400
+fields:
+  order_id:
+    type: integer
+    bits: 64
+    minimum: 1
+    description: The number of the order. It is never reused.
+  customer_id:
+    type: integer
+    nullable: true
+    minimum: 1
+    required_when: { channel: [app, web] }
+    description: Empty for a guest in the store channel, and only there.
+  store_id:
+    type: integer
+    minimum: 1
+    references: stores.store_id
+    description: The store that took the order. Has a row in stores.
+  channel:
+    type: string
+    enum: [app, store, web]
+  status:
+    type: string
+    enum: [completed, cancelled, refunded]
+    description: Lower case, no spaces.
+  placed_at:
+    type: string
+    pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+    description: UTC. Not after the time of the load.
+  amount_cents:
+    type: integer
+    bits: 64
+    minimum: 1
+    unit: cents
+    description: The whole order, tax included, in whole cents.
+  currency:
+    type: string
+    const: USD
+  email:
+    type: string
+    nullable: true
+    pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    pii: true
+    description: The address on the order. Personal data.
+  loaded_at:
+    type: string
+    pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+consumers:
+  finance: [order_id, store_id, status, amount_cents, placed_at]
+  marketing: [customer_id, email, channel, placed_at]
+quality:
+  - { rule: duplicate_order, severity: error }
+  - { rule: amount_positive, severity: error }
+  - { rule: status_known, severity: error }
+  - { rule: not_in_future, severity: error }
+  - { rule: store_exists, severity: error }
+  - { rule: customer_present, severity: warn }
+  - { rule: email_format, severity: warn }
+  - { rule: amount_matches_payment, severity: warn }
