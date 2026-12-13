@@ -179,7 +179,7 @@
         say: 'This is your last-minute review. The numbers come from the recording in DuckDB ' + M('duckdb') + ' and Python ' + M('python') + ' on the BrewDesk data. The section marked (docs) comes from documentation and did not run. Take a screenshot or print the page.',
         sections: [
           { h: 'Extract', items: [
-            'A **control file** from the source: rows, header and a sum for each file, checked by code that is not the loader. A cut export had **' + n(CK.rows_got) + '** of **' + n(CK.rows_want) + '** rows and was rejected with exit code **' + CK.exit + '**',
+            'A **control file** from the source: rows, header and a sum of an amount, checked by code that is not the loader. A cut export had **' + n(CK.rows_got) + '** of **' + n(CK.rows_want) + '** rows and was rejected with exit code **' + CK.exit + '**',
             '`ignore_errors` turned **' + n(IGO.on_file) + '** rows into **' + n(IGO.table) + '** and said nothing. Name the **encoding**, and compare the counts with the control file',
             'Day and month, a decimal comma, padding, a key as text and an empty field each need **one rule in the mapping**',
             'Local time is not UTC. The hour of 26 October 2025 that happened twice holds **' + T.hour.orders + '** orders, and DuckDB and Python each got **' + T.hour.duckdb_wrong + '** of them wrong'

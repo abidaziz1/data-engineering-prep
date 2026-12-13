@@ -49,7 +49,7 @@
         { k: 'encoding', name: 'text encoding', ways: [
           { name: 'read_csv with its defaults', v: 'stops', big: [['line ' + late[1], 'where orders.dat stops']],
             why: 'DuckDB expects UTF-8. BrewDesk wrote ISO-8859-1, so the first byte above 127 (the "ö" in a name, the "ü" in a note) is not valid UTF-8, and the read **stops**: `' + T.default_error['orders.dat'] + '`. This is the good kind of failure. Nobody has to guess.' },
-          { name: 'read_csv with ignore_errors', v: 'silent', big: [[n(ig.table) + ' of ' + n(ig.on_file), 'rows in the table, rows in the file', 'bad'], [n(ig.on_file), '`count(*)` on the file says'], [n(ig.gone), 'orders gone, and nothing said so', 'bad']],
+          { name: 'read_csv with ignore_errors', v: 'silent', big: [[n(ig.table) + ' of ' + n(ig.on_file), 'rows in the table, rows in the file', 'bad'], [n(ig.on_file), 'count(*) on the file says'], [n(ig.gone), 'orders gone, and nothing said so', 'bad']],
             why: 'The option keeps the load alive by skipping every row that does not decode. `count(*)` on the file still says **' + n(ig.on_file) + '**, because it never decodes the text, and the table made from the file holds **' + n(ig.table) + '**. **' + n(ig.gone) + '** orders are gone and no line says so. This is why the control file and the ledger exist.' },
           { name: 'read_csv with encoding latin-1', v: 'right', big: [[n(T.latin1['orders.dat']), 'rows read, as many as the control file says', 'good']],
             why: 'Say what BrewDesk wrote. The control file names the encoding (**ISO-8859-1**), the mapping repeats it, and all **' + n(T.latin1['orders.dat']) + '** rows read.' }
@@ -65,7 +65,7 @@
         { k: 'money', name: 'decimal comma', ways: [
           { name: 'replace the comma with a dot', v: 'silent', big: [[n(T.decimal.nulls), 'totals that became NULL', 'bad'], ['1.468,90', 'is an example: it becomes 1.468.90']],
             why: 'It works for `135,30`. A total with a thousands separator, `' + T.decimal.example + '`, becomes `1.468.90`, which is not a number, and `TRY_CAST` makes it NULL. **' + n(T.decimal.nulls) + '** of **' + n(rows) + '** totals. A plain `CAST` would stop. `TRY_CAST` hides it.' },
-          { name: 'remove the comma', v: 'silent', big: [[n(T.decimal.wrong), 'totals that read wrong', 'bad'], [T.decimal.example_reads, '`' + T.decimal.example + '` reads as', 'bad'], [T.decimal.cents_reads, '`12,50` reads as', 'bad']],
+          { name: 'remove the comma', v: 'silent', big: [[n(T.decimal.wrong), 'totals that read wrong', 'bad'], [T.decimal.example_reads, T.decimal.example + ' reads as', 'bad'], [T.decimal.cents_reads, '12,50 reads as', 'bad']],
             why: 'Removing the comma reads `12,50` as **' + T.decimal.cents_reads + '** and `' + T.decimal.example + '` as **' + T.decimal.example_reads + '**, and every one of the **' + n(rows) + '** totals is off. Nothing fails, because every result is a valid number.' },
           { name: 'drop the dot, then the comma becomes a dot', v: 'right', big: [[n(rows), 'totals read'], [m(SUM[2]), 'sum of the loaded totals, files and table', 'good']],
             why: 'One expression, `replace(replace(TOTAL, \'.\', \'\'), \',\', \'.\')`, for every money column: totals, credit limits and prices. The sum of the **' + n(RH.rows) + '** loaded totals is **' + m(SUM[2]) + '** in the files and in the table.' }
@@ -152,7 +152,7 @@
         var why;
         if (st.b !== 'all') {
           var lo = 100001 + (+st.b - 1) * 500;
-          why = st.t === 'customers' ? 'Batch 0 holds the **' + n(r.read) + '** customers, which load first, because an order needs its customer.' : 'Batch **' + st.b + '** holds the order numbers **' + n(lo) + '** to **' + n(lo + 499) + '**' + (st.t === 'orders' ? '' : ' and their lines') + '. **' + n(r.read) + '** rows read, **' + n(r.loaded) + '** loaded, and **' + n(r.read - r.loaded) + '** left out. The numbers add up, so the batch can be loaded, checked and rerun on its own.';
+          why = st.t === 'customers' ? 'Batch 0 holds the **' + n(r.read) + '** customers, which load first, because an order needs its customer.' : 'Batch **' + st.b + '** holds the order numbers **' + lo + '** to **' + (lo + 499) + '**' + (st.t === 'orders' ? '' : ' and their lines') + '. **' + n(r.read) + '** rows read, **' + n(r.loaded) + '** loaded, and **' + n(r.read - r.loaded) + '** left out. The numbers add up, so the batch can be loaded, checked and rerun on its own.';
         } else if (st.t === 'customers') {
           why = 'All **' + n(r.read) + '** customers loaded. Nothing was left out, and the ledger still holds a row for each of them.';
         } else if (st.t === 'orders') {
@@ -416,7 +416,7 @@
         out += big([
           [r['extract check'], 'extract check' + (r['what the check says'] === '-' ? '' : ': ' + r['what the check says']), r['extract check'] === 'rejected' ? 'good' : 'bad'],
           [stops ? 'stops' : 'completes', 'the load, if it runs anyway (exit code ' + r['exit code'] + ')', stops ? 'good' : harm ? 'bad' : ''],
-          [n(r['rows that differ']) + ' / ' + n(r['rows missing']), 'rows that differ / rows missing in the warehouse', harm ? 'bad' : 'good'],
+          [n(r['rows that differ']) + ' / ' + n(r['rows missing']), 'wrong rows / right rows that are missing', harm ? 'bad' : 'good'],
           [stops ? 'not reached' : Number(r['worst batch rejects (%)']).toFixed(1) + '%', 'the worst batch rejects (normal: ' + U['worst batch rejects (%)'].toFixed(1) + '%)', !stops && r['first batch above the limit'] !== '-' ? 'bad' : '']
         ]);
         out += table(['change', 'gate 1: extract check', 'gate 2: the load', 'gate 3: limit of ' + K.limit + '% per batch'], KEYS.map(function (k) { var o = by[k]; return [NAME[k], o['extract check'] === 'rejected' ? 'stops it' : 'passes it', gate2(o), gate3(o)]; }), function (x) { return x[0] === NAME[st.k] ? 'trk' : ''; });
@@ -431,7 +431,7 @@
           why = 'The order time is written as `2025-09-01 00:00:00`. Rows, header and sum are fine, so gate 1 **accepts** the file: the control file has no sum for a time. The load completes with exit code **' + r['exit code'] + '** and loads **' + r.orders + '** orders. It rejects **' + n(r['orders rejected for it']) + '** of them with the reason `' + r['most common reason for a rejected order'] + '`, and the worst batch rejects **' + r['worst batch rejects (%)'] + '%** of its rows. The ledger knows, and nobody reads a ledger at three in the morning. A limit on the rejected share of a batch does the reading: the worst normal batch rejects ' + U['worst batch rejects (%)'].toFixed(1) + '%, and a limit of ' + K.limit + '% stops this run at **batch ' + r['first batch above the limit'] + '**.';
         }
         out += callout({ column: 'tip', rename: 'tip', point: 'bad', iso: 'bad' }[st.k], why);
-        out += note(' Real output of `drift.py` on DuckDB ' + G.meta('duckdb') + ': each change edits the files of BrewDesk, runs the extract check of `migrate.py`, and then loads the changed extract anyway. "Rows that differ" is measured against the warehouse that the unchanged extract gives. You do not have that warehouse in a real project: it is the answer key of this experiment. The limit of ' + K.limit + '% is an example, set above the ' + U['worst batch rejects (%)'].toFixed(1) + '% that this extract needs.');
+        out += note(' Real output of `drift.py` on DuckDB ' + G.meta('duckdb') + ': each change edits the files of BrewDesk, runs the extract check of `migrate.py`, and then loads the changed extract anyway. Both row counts are measured against the warehouse that the unchanged extract gives: a wrong row is in the new warehouse and not in that one, and a missing row is in that one and not in the new one. You do not have that warehouse in a real project: it is the answer key of this experiment. The limit of ' + K.limit + '% is an example, set above the ' + U['worst batch rejects (%)'].toFixed(1) + '% that this extract needs.');
         box.innerHTML = out + '</div>';
         A.bindWidget = function (act, el) { if (act === 'dr-k') st.k = el.getAttribute('data-v'); A.render(true); };
       }
@@ -451,8 +451,8 @@
       return k === 'brewline' ? L.orders_rows * bpo : k === 'm10' ? 1e7 * bpo : k === 'b1' ? 1e9 * bpo : 1e14;
     }
     function seconds(bytes, mbit, eff) { return bytes * 8 / (mbit * 1e6 * eff / 100); }
-    function size(b) { return b < 1e6 ? n(Math.round(b / 1e3)) + ' kB' : b < 1e9 ? (b / 1e6).toFixed(1) + ' MB' : b < 1e12 ? (b / 1e9).toFixed(0) + ' GB' : (b / 1e12).toFixed(0) + ' TB'; }
-    function dur(sec) { return sec < 1 ? 'under a second' : sec < 120 ? Math.round(sec) + ' seconds' : sec < 7200 ? Math.round(sec / 60) + ' minutes' : sec < 172800 ? (sec / 3600).toFixed(1) + ' hours' : (sec / 86400).toFixed(1) + ' days'; }
+    function size(b) { return b < 1e6 ? n(Math.round(b / 1e3)) + ' kB' : b < 1e9 ? (b / 1e6).toFixed(1) + ' MB' : b < 1e10 ? (b / 1e9).toFixed(1) + ' GB' : b < 1e12 ? (b / 1e9).toFixed(0) + ' GB' : (b / 1e12).toFixed(0) + ' TB'; }
+    function dur(sec) { return sec < 1 ? 'under a second' : sec < 1.5 ? '1 second' : sec < 120 ? Math.round(sec) + ' seconds' : sec < 7200 ? Math.round(sec / 60) + ' minutes' : sec < 172800 ? (sec / 3600).toFixed(1) + ' hours' : (sec / 86400).toFixed(1) + ' days'; }
     function linkName(x) { return x >= 1000 ? (x / 1000) + ' Gbit/s' : x + ' Mbit/s'; }
     return {
       steps: function () { return 1; },

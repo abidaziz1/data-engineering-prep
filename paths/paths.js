@@ -13,6 +13,7 @@
         { c: 'dbt', t: 'senior', why: 'Models, tests and incremental builds.' },
         { c: 'snowflake-dbt', t: 'senior', why: 'The decisions that only appear when the two meet.' },
         { c: 'quality', t: 'senior', why: 'Checks, a gate, a contract and lineage: what you build around the models so that a wrong number is caught before a dashboard shows it.' },
+        { c: 'migration', t: 'senior', why: 'Moving a legacy system into the warehouse: a load that a rerun cannot double, four checks that prove the copy, and the switch.' },
         { c: 'airflow', t: 'junior', why: 'Schedule the build, and know what a retry does.' },
         { c: 'bi', t: 'junior', why: 'What a dashboard needs from your tables.' },
         { c: 'project-elt', t: 'senior', why: 'One whole pipeline that you can defend in a review.' }
@@ -49,6 +50,7 @@
         { c: 'sql', t: 'junior', why: 'Athena and Redshift are SQL engines.' },
         { c: 'python', t: 'junior', why: 'Glue jobs and Lambda functions are Python.' },
         { c: 'aws', t: 'senior', why: 'S3, IAM, Glue, Athena, Redshift, Kinesis and what each one bills.' },
+        { c: 'migration', t: 'senior', why: 'The move onto AWS: a mapping that three teams sign, a load you can rerun, reconciliation and a cutover with a way back.' },
         { c: 'airflow', t: 'senior', why: 'Orchestration, whether you use MWAA or run it yourself.' },
         { c: 'spark', t: 'junior', why: 'Glue and EMR run Spark.' },
         { c: 'project-elt', t: 'junior', why: 'A complete pipeline to read before you build your own.' }
@@ -62,6 +64,7 @@
         { c: 'python', t: 'junior', why: 'Notebooks and Functions are Python.' },
         { c: 'azure', t: 'senior', why: 'Storage accounts, identity, Data Factory, Synapse, Event Hubs and the bill.' },
         { c: 'fabric', t: 'senior', why: 'OneLake, lakehouses, warehouses and capacity.' },
+        { c: 'migration', t: 'senior', why: 'The move from an old system onto Azure: the extract, the load, four checks and the switch-off date.' },
         { c: 'databricks', t: 'junior', why: 'Azure Databricks is common next to Fabric.' },
         { c: 'git', t: 'junior', why: 'Pull requests and CI for the pipelines.' }
       ]
@@ -73,6 +76,7 @@
         { c: 'sql', t: 'junior', why: 'BigQuery is SQL first.' },
         { c: 'python', t: 'junior', why: 'Beam and Composer are Python.' },
         { c: 'gcp', t: 'senior', why: 'BigQuery cost and design, Pub/Sub, Dataflow, Composer and IAM.' },
+        { c: 'migration', t: 'senior', why: 'The move from an old database onto BigQuery: what the extract hides, how to prove the copy, and the cutover.' },
         { c: 'dbt', t: 'junior', why: 'Most BigQuery teams model with dbt or Dataform.' },
         { c: 'airflow', t: 'senior', why: 'Composer is managed Airflow.' }
       ]

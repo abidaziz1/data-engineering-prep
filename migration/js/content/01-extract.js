@@ -62,7 +62,7 @@
         id: 'm1-term-files', t: 1, src: 'rec', title: 'The files that BrewDesk wrote',
         say: 'These are the real first lines of the four files. Read them like a stranger would. Press Next.',
         lines: function () { return G.term([['cat control.txt', X('extract.control')], ['head -4 customers.dat', X('extract.customers.head')], ['head -4 orders.dat', X('extract.orders.head')], ['head -4 order_lines.dat', X('extract.order_lines.head')]]); },
-        after: 'The delimiter is a **pipe**. The first line of `control.txt` names the **timezone**, `Europe/Berlin`, and the **encoding**, `ISO-8859-1`, and then gives the rows and **one sum** for each file. A name has an `ö` in it. Money uses a **comma** as the decimal mark and a **dot** for thousands, `2.500,00`. Dates are **day first**, `23.02.2019`. Text is **padded**: `WEB ` has a blank, and customer numbers have leading zeros, `000149`. A status is a letter. Each of these is a trap, and the next screens count what each one costs.',
+        after: 'The delimiter is a **pipe**. The first line of `control.txt` names the **timezone**, `Europe/Berlin`, and the **encoding**, `ISO-8859-1`. The next lines give the **rows** of each file and a **sum** for the customers and for the orders. A name has an `ö` in it. Money uses a **comma** as the decimal mark and a **dot** for thousands, `2.500,00`. Dates are **day first**, `23.02.2019`. Text is **padded**: `WEB ` has a blank, and customer numbers have leading zeros, `000149`. A status is a letter. Each of these is a trap, and the next screens count what each one costs.',
         afterKind: 'tip',
         doneSay: 'Read the file before you write the load.'
       }),
@@ -75,7 +75,7 @@
         rows: [
           ['CUST_NO', '`000149`, text with zeros', '`customer_id`, INTEGER 149', 'cast to a number, on both sides of a join'],
           ['STORE', '`WEB ` padded to 4 characters', '`store_code`, `WEB`', 'trim'],
-          ['ORD_TS', '`01.09.2025 00:00:00`, Berlin time, no offset', '`ordered_at`, UTC: `2025-08-31 22:00:00`', 'day first, then convert with the timezone'],
+          ['ORD_TS', '`01.09.2025 00:00:00`, Berlin time, no offset', '`ordered_at`, converted to UTC: `2025-08-31 22:00:00`', 'day first, then convert with the timezone'],
           ['STATUS', '`A`, `S`, `O`, `R`', 'completed, cancelled, open, refunded', 'a map, and a reject for any other letter'],
           ['TOTAL', '`1.468,90`', '`total`, DECIMAL(10,2): 1468.90', 'drop the dot, the comma becomes a dot'],
           ['NOTE', '`"Hafer|Soja"`, in quotes, maybe a line break', '`note`, text, NULL when empty', 'a reader that knows quotes'],
@@ -253,7 +253,7 @@
       B.qa({
         id: 'qa-extract-check', t: 1, tag: 'Migration', secs: 75,
         q: 'How do you know that an extract from a legacy system is complete before you load it?',
-        pts: ['A control file from the source', 'Rows, header and a sum for each file', 'Check with code that is not the loader', 'One mismatch rejects everything'],
+        pts: ['A control file from the source', 'Rows, header and a sum of an amount', 'Check with code that is not the loader', 'One mismatch rejects everything'],
         short: 'I do not trust the file, I ask the source for a **control file**: the number of rows of each file and one **sum**, for example the sum of the order totals. A check compares each file with it: the **rows**, the **header** and the **sum**, in plain Python with `Decimal`, so it shares no parser with the load. In my run the first export had **' + n(CK.rows_got) + '** complete rows of **' + n(CK.rows_want) + '**, a sum of **' + m(CK.sum_got) + '** against **' + m(CK.sum_want) + '**, and a last line with **' + CK.fields_got + '** of **' + CK.fields_want + '** fields. The check **rejected the whole extract** and exited with code **' + CK.exit + '**. A loader would have read ' + n(CK.rows_got) + ' rows without an error. One mismatch rejects everything: a part of an extract is not an extract.',
         fu: [['What if the source cannot write a control file?', 'Count on the source side with a query, and write down the number with the time. The count and the file then come from two places.'], ['What about a header that changes?', 'The same check catches it. In my recording an extra column made the check say "header differs", and nothing loaded.']],
         trap: 'Counting rows after loading and calling that a check.',

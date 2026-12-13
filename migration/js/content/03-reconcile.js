@@ -289,7 +289,7 @@
         id: 'm3-recap', n: 3, badge: 'Reconciler', color: '#FBBF24',
         pts: [
           'Four checks, from cheap to thorough: **counts**, **totals**, **groups** and **hashes**. The load of the course ends with `no difference` on all four, and **' + ORD[3] + '** missing orders, each with a reason.',
-          'I loaded the warehouse nine wrong ways. Counts saw **' + MX.counts + '**, totals **' + MX.totals + '**, groups **' + MX.groups + '**, and the hashes from the files saw **' + MX['hashes from the files'] + '**. Each check has a blind spot, and two swapped totals passed the first three.',
+          'I loaded the warehouse nine wrong ways. Counts saw **' + MX.counts + '**, totals **' + MX.totals + '**, groups **' + MX.groups + '**, and the hashes from the files saw **' + MX['hashes from the files'] + '**. Counts, totals and groups each have a blind spot, and two swapped totals passed all three.',
           'A check that **reuses the mapping** saw **' + MX['hashes reusing the mapping'] + '** of the **9**. The source side has to share no code with the load.',
           'A hash compares text. One **canonical form** for each type kept **' + fa(3)[1] + '** rows different where three sloppy forms made **' + n(fa(0)[1]) + '**, **' + n(fa(1)[1]) + '** and **' + n(fa(2)[1]) + '**.',
           'A bucket diff finds **1** changed order in **' + bucket(1).queries + '** queries and **' + bucket(1)['rows pulled'] + '** rows pulled. With **120** changed it pulls **' + Math.round(bucket(120)['rows pulled'] / bucket(120).of * 100) + '%** of a full comparison.'

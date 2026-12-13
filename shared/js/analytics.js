@@ -11,7 +11,7 @@
   var cfg = window.LAB_ANALYTICS || {};
   var code = cfg.code || CODE;
   var OPT = 'dep.notrack', SESSION = 'dep.analytics.v2', IDLE = 30 * 60 * 1000;
-  var COURSES = 'ai airflow aws azure bi databricks dbt docker fabric flink gcp git ingestion java kafka kubernetes modeling mongodb postgresql project-cdc project-elt project-lakehouse python quality scala snowflake snowflake-dbt spark sql'.split(' ');
+  var COURSES = 'ai airflow aws azure bi databricks dbt docker fabric flink gcp git ingestion java kafka kubernetes migration modeling mongodb postgresql project-cdc project-elt project-lakehouse python quality scala snowflake snowflake-dbt spark sql'.split(' ');
   var KINDS = 'quiz bug order decision challenge-hint challenge-solution interview-answer interview-timer interview-followup interview-review lab code-copy sql-run'.split(' ');
   var tut = LAB.config && LAB.config.id;
   if (COURSES.indexOf(tut) < 0) tut = null;

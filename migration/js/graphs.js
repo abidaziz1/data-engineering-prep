@@ -39,7 +39,7 @@
   /* 1b. The extract and its check */
   S.extract = {
     w: 1000, h: 400,
-    label: 'BrewDesk writes a nightly export: three data files and a control file with the row count and one sum for each file. A check in plain Python compares every file with the control file: the rows, the header and the sum. If one file does not match, the whole extract is rejected and nothing loads. If all files match, the files are landed as plain text.',
+    label: 'BrewDesk writes a nightly export: three data files and a control file with the row count of each file and a sum for two of them. A check in plain Python compares every file with the control file: the rows, the header and the sum. If one file does not match, the whole extract is rejected and nothing loads. If all files match, the files are landed as plain text.',
     nodes: [
       { id: 'brew', x: 0, y: 140, w: 150, h: 90, t: 'BrewDesk', s: 'nightly export', c: 'src' },
       { id: 'files', x: 200, y: 60, w: 170, h: 90, t: 'Data files', s: 'pipe-delimited', c: 'raw' },
@@ -58,7 +58,7 @@
     ],
     tags: [
       { id: 'tg_enc', x: 200, y: 14, t: 'ISO-8859-1, local time', c: 'raw' },
-      { id: 'tg_sum', x: 200, y: 340, t: 'a sum for each file', c: 'raw' },
+      { id: 'tg_sum', x: 200, y: 340, t: 'a sum for two files', c: 'raw' },
       { id: 'tg_exit', x: 660, y: 340, t: 'exit code 2', c: 'mon' }
     ]
   };

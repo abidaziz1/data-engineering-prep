@@ -42,7 +42,7 @@
       }),
 
       B.flow({
-        id: 'm5-flow-gates', t: 1, src: 'rec', title: 'Three gates between a change in the export and the warehouse', g: 'gates', legend: true,
+        id: 'm5-flow-gates', t: 1, src: 'rec', title: 'Three gates between the export and the warehouse', g: 'gates', legend: true,
         steps: [
           { say: 'BrewDesk will change its export again, and it will not tell you. Three gates stand between the change and the warehouse, and each one sees a different kind of change. Press Next.', focus: ['brew', 'd1', 'd2', 'd3', 'wh', 'stop'], cap: 'No gate sees everything.' },
           { say: 'Step 1. BrewDesk writes the nightly export. Something in it is different from the night that the mapping was signed.', on: ['e1'], focus: ['brew', 'd1'], cap: 'Something changed.' },
