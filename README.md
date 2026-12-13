@@ -20,7 +20,7 @@ Three pages sit above the tutorials. None of them needs a server, and what they 
 | --- | --- | --- |
 | **Snowflake**: from first query to production | Ready. 13 missions, 3 paths | [`snowflake/`](snowflake/README.md) |
 | **dbt**: from first model to production | Ready. 13 missions, 3 paths, every output recorded from a real run | [`dbt/`](dbt/README.md) |
-| **Snowflake and dbt together**: one pipeline, end to end | Ready. 10 missions, 3 paths, every statement dbt sends was recorded | [`snowflake-dbt/`](snowflake-dbt/README.md) |
+| **Snowflake and dbt together**: one pipeline, end to end | Ready. 10 missions, 3 paths, 4 labs, 1 coding round, every statement dbt sends was recorded. The coding round is an incremental model that survives late data: real dbt-core on DuckDB ran the solution and seven wrong models through ten checks. Nothing ran on Snowflake, and the screens say so | [`snowflake-dbt/`](snowflake-dbt/README.md) |
 | **Python for data engineers**: from a script to a pipeline you can trust | Ready. 15 missions, 3 paths, every output recorded from real runs of Python 3.14, pandas, Polars, DuckDB, SQLite, pydantic, pytest and uv | [`python/`](python/README.md) |
 | **SQL for data engineers**: from SELECT to a plan you can read | Ready. 14 missions, 3 paths, 41 coding rounds, query results, plans and two-session transcripts recorded on DuckDB, PostgreSQL 16 and SQLite. Seven other dialects are translated, not run, and the screens say so | [`sql/`](sql/README.md) |
 | **Apache Airflow for data engineers**: from a first DAG to a pipeline you can operate | Ready. 14 missions, 3 paths, runs, states, schedules, logs and test results recorded from Apache Airflow 3.4.0 on one machine | [`airflow/`](airflow/README.md) |
@@ -156,6 +156,9 @@ snowflake-dbt/           the combined tutorial, same layout, plus
   js/real.js               every statement dbt-snowflake sent, in 43 scenarios
   verify/stand_in/         the stand-in for the Snowflake connection that recorded them
   verify/capture_sf.py     runs the Brewline project against it and writes js/real.js
+  js/round.js              the coding round of mission 9: the solution, seven wrong models and what ten checks said about each, run by dbt-core on DuckDB
+  verify/capture_round.py  runs dbt on DuckDB through three loads, a rerun and a full refresh for every model of the round and writes js/round.js
+  verify/verify_round.py   checks the round from outside, with 350 controls; --recapture runs dbt again
 python/                  one tutorial, same layout, plus
   js/real.js             output, sizes, timings and counts recorded from Python 3.14, pandas, Polars, DuckDB, SQLite, pydantic, pytest, mypy, ruff and uv
   verify/capture_py.py   runs the lesson programs, a fake partner API, benchmarks and a free-threaded build, and writes js/real.js
@@ -309,6 +312,7 @@ pip install -r dev/requirements.txt
 python3 dev/verify_sql.py snowflake       # parses SQL, compiles Python, parses YAML and JSON, re-runs worksheets in DuckDB
 python3 dbt/verify/verify_dbt.py          # dbt: syntax of hand-written snippets, lab logic; add --recapture to rerun dbt
 python3 snowflake-dbt/verify/verify_sf.py # Snowflake and dbt: hand-written SQL, YAML and shell, dbt flags, lab logic; --recapture records again
+python3 snowflake-dbt/verify/verify_round.py # Snowflake and dbt coding round: raw loads, tables, controls; needs the pinned dbt of snowflake-dbt/verify/requirements-round.txt for --recapture
 python3 databricks/verify/verify_db.py    # Databricks: snippets, SDK and CLI schema checks, runs on local Spark and Delta Lake; --recapture records again
 python3 aws/verify/verify_aws.py          # AWS: snippets checked against the SDK service model, runs against an emulator; --recapture records again
 python3 python/verify/verify_py.py        # Python: every coding round runs again, controls, lab logic; needs the Python 3.14 environment of python/verify/requirements-py.txt (see python/README.md); --recapture records again

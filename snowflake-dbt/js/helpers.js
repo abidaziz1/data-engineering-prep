@@ -113,4 +113,22 @@
     lines: function (text, a, b) { return text.split('\n').slice(a - 1, b).join('\n'); },
     grep: function (text, re) { return text.split('\n').filter(function (l) { return re.test(l); }).join('\n'); }
   });
+
+  /* The coding round (js/round.js, written by verify/capture_round.py): dbt-core with dbt-duckdb ran a model through three
+     loads, a rerun and a full refresh. Nothing in it ran on Snowflake. */
+  var RO = LAB.round;
+  if (!RO) throw new Error('js/round.js is missing. Run: python3 snowflake-dbt/verify/capture_round.py');
+  G.round = {
+    meta: function (k) { return need(RO.meta, k, 'round meta value'); },
+    /* a file of the round: "solution", "starter" or "wrong/<id>" */
+    file: function (k) { return need(RO.files, k, 'round file').replace(/\n+$/, ''); },
+    /* { cols, rows } of a raw load ("raw.load1") or of the table after a step ("table.run 2") */
+    table: function (k) { return need(RO.tables, k, 'round table'); },
+    /* the ten checks for "solution" or a wrong solution: [{ id, title, ok, said }] */
+    checks: function (k) { return need(RO.checks, k, 'round checks'); },
+    failed: function (k) { return G.round.checks(k).filter(function (c) { return !c.ok; }); },
+    /* the ids of the checks in the order that they run, and of the solutions in the order that the lessons show them */
+    ids: function () { return RO.ids.slice(); },
+    order: function () { return RO.order.slice(); }
+  };
 })();

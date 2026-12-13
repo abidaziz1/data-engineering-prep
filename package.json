@@ -19,6 +19,7 @@
     "e2e:snowflake-dbt": "node dev/e2e.js snowflake-dbt",
     "stats:snowflake-dbt": "node dev/stats.js snowflake-dbt",
     "verify:snowflake-dbt": "python3 snowflake-dbt/verify/verify_sf.py",
+    "verify:snowflake-dbt-round": "python3 snowflake-dbt/verify/verify_round.py",
     "lint:databricks": "node dev/lint-content.js databricks",
     "smoke:databricks": "node dev/smoke.js databricks --path all",
     "e2e:databricks": "node dev/e2e.js databricks",

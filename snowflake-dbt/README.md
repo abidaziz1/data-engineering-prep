@@ -29,7 +29,7 @@ Switch any time with the **Map** button. Progress saves in your browser.
 | 6 | Roles, grants and personal data | 11 min | 23 min | 23 min |
 | 7 | Recovery: Time Travel and clones | 9 min | 18 min | 19 min |
 | 8 | Running it in production | 9 min | 18 min | 18 min |
-| 9 | Boss round and cheat sheet | 22 min | 43 min | 58 min |
+| 9 | Boss round and cheat sheet | 22 min | 49 min | 64 min |
 
 The minutes come from `node dev/stats.js snowflake-dbt`. They count reading, trying and speaking time per screen, so your own pace will differ.
 
@@ -37,6 +37,7 @@ The minutes come from `node dev/stats.js snowflake-dbt`. They count reading, try
 
 - **Recorded statements.** Terminal scenes replay the statements of a real dbt run, and code screens show them line by line: the staging view, a mart table, a merge, a snapshot, a test, a contract, a clone, a Python model and the connection arguments.
 - **Four labs.** A settings lab (ten dbt settings and the statements each one sends), a strategies lab (merge, delete+insert, append, microbatch and two merge variants), a credit calculator (size, run time, auto-suspend, scaling) and an environment lab (where a model lands in dev, CI and production, and what defer changes).
+- **A coding round.** Write an incremental `fct_orders` that survives two versions of one order in a batch, an old version that arrives late, and a new order that is older than the table. dbt-core with dbt-duckdb ran the solution through three loads of raw rows, a rerun and a full refresh on DuckDB, and a checker compared each table with one that it works out in plain Python. Seven other models went through the same checker: six failed at the check that they should, and one passed because the checker cannot see how many rows a run reads. It is the one place in this course where dbt processed real rows, and it did so on DuckDB.
 - **Bug hunts, quizzes, ordering games, decisions and incidents.** Each incident has clues, a best first action, a diagnosis checklist, a spoken answer and a list of preventions.
 - **Interview questions.** 23 questions with talking points, a model answer and follow-ups, then a timed mock round and a scorecard.
 - **A one-page review** of the statements, settings and decision rules.
@@ -45,15 +46,16 @@ The minutes come from `node dev/stats.js snowflake-dbt`. They count reading, try
 
 | Check | Result |
 | --- | --- |
-| Content lint (ids, tiers, code line ranges, diagram references, answer length, writing rules) | Clean. 10 chapters, 174 screens |
-| Every frame walked in Chromium, with console, network, text size and overflow checks | No errors. Walked 272, 425 and 446 frames on the three paths |
+| Content lint (ids, tiers, code line ranges, diagram references, answer length, writing rules) | Clean. 10 chapters, 177 screens |
+| Every frame walked in Chromium, with console, network, text size and overflow checks | No errors. Walked 272, 435 and 456 frames on the three paths |
 | The same walk at phone width (390 px), Everything path | No horizontal overflow, no errors |
-| Interaction test (`dev/e2e.js`): every quiz, bug hunt, ordering game, decision, incident, interview question, terminal, lab and boss question, plus keys, text size, Map, paths, saving and reset | 701 checks passed. The labs are checked against the recording and against hand arithmetic |
+| Interaction test (`dev/e2e.js`): every quiz, bug hunt, ordering game, decision, incident, interview question, terminal, lab and boss question, plus keys, text size, Map, paths, saving and reset | 716 checks passed. The labs are checked against the recording and against hand arithmetic |
 | Recording (`verify/capture_sf.py`) | 305 statements in 43 scenarios (167 metadata calls, 80 DDL, 15 DML, 23 queries, 20 begin or commit), 34 project files and 48 text items, all produced by dbt-snowflake 1.12.5 |
 | Code in the lessons (`verify/verify_sf.py`) | 26 snippets are taken from the recording. 21 are written by hand: 33 SQL statements parse as real syntax trees with sqlglot in the Snowflake dialect, 19 more only matched a documented pattern because sqlglot has no tree for them, 5 YAML files parse, 3 shell scripts pass `bash -n`, and the 24 dbt flags in them exist in `dbt <command> --help` |
 | Facts the lessons quote from the recording | 22 statements checked, for example that a merge without a key becomes a plain insert, that dbt revokes a role missing from the config, and that `dbt parse` opens no connection |
 | Lab logic (`verify/check_widgets.js`) | 58 checks. Credit arithmetic, auto-suspend simulation, transaction detection and the settings diff are checked against the recording and against numbers worked out by hand |
 | Recapture | `python3 snowflake-dbt/verify/verify_sf.py --recapture` records everything again. 0 of the recorded items differ from a fresh run. It ignores timings, key sizes, the order of statements from parallel threads and the exact number of connections |
+| The coding round of mission 9 (`verify/verify_round.py`) | 416 checks. The starter, the solution and the seven other models on the screens are the files on disk, and each other model is the solution with one change. The raw loads are the loads that dbt read, and the six tables that dbt built are worked out again with SQL on DuckDB, a window function and no dbt. The ten checks of each model match what the lessons say, which was written down from the SQL and not from the recording. 350 controls change the recording one value at a time, and the verifier reports every one. With `--recapture`, dbt runs again for all eight models and agrees with the recording, and three more correct models (delete+insert, `not exists`, a watermark with `>=`) pass the checker. Run again in a fresh environment built from `requirements-round.txt` alone: 416 checks passed |
 
 ## What was not checked
 
@@ -65,6 +67,7 @@ The minutes come from `node dev/stats.js snowflake-dbt`. They count reading, try
 - **Snowflake behavior that dbt does not send** (Time Travel and UNDROP, the duplicate row error of a merge, clustering cost, dynamic table refreshes, masking at query time, resource monitors, secure view speed) comes from Snowflake's documentation as known when the course was written. The lessons say so, and the table below lists what to check.
 - **The Python model** was recorded as the statement dbt sends. The Snowpark code in it never ran.
 - **No `EXECUTE DBT PROJECT` syntax is shown.** The lesson names the feature and its documented status, and leaves the statement to the documentation.
+- **The coding round did not run on Snowflake.** dbt-core with dbt-duckdb ran it on DuckDB. dbt-duckdb sends other statements than dbt-snowflake does, and Snowflake can reject SQL that DuckDB accepts: a merge with two new rows for one key ran without an error on DuckDB in the recording, and Snowflake rejects it by default (see the table below). The checker measures the table that a model builds. It cannot see how many rows a run reads, what it costs or how long it takes, and a model that reads all of `raw.orders` on every run passes it.
 - **The models were not run on Snowflake.** They are the DuckDB-tested models of the dbt course. dbt compiled them for Snowflake without error. If one fails on a real account, the compiled SQL in `target/compiled` is the place to look.
 
 ## Re-check before you rely on these
@@ -133,6 +136,15 @@ python3 snowflake-dbt/verify/capture_sf.py --dbt $(which dbt)       # about 4 mi
 python3 snowflake-dbt/verify/verify_sf.py --recapture                # checks the lessons and compares with a fresh recording
 ```
 
+The coding round of mission 9 has its own recording, `js/round.js`, and its own environment, because it pins other versions of dbt:
+
+```bash
+python3 -m venv round-env && round-env/bin/pip install -r snowflake-dbt/verify/requirements-round.txt
+round-env/bin/python snowflake-dbt/verify/capture_round.py            # about 3 minutes, writes js/round.js
+round-env/bin/python snowflake-dbt/verify/verify_round.py --recapture # checks the lessons and compares with a fresh recording
+round-env/bin/python snowflake-dbt/verify/check_round.py my_fct_orders.sql   # the checker on your own model, about 20 seconds
+```
+
 The recorder needs no account and no network. It replaces `snowflake.connector.connect` with a function that writes each statement to a file (`verify/stand_in/sitecustomize.py`), then runs dbt on a copy of the Brewline project in a temporary folder.
 
 ## Make it yours
@@ -148,6 +160,7 @@ index.html                 the page
 css/snowflake-dbt.css      styles for the labs
 js/config.js               title, paths, welcome text, map chips
 js/real.js                 everything recorded (generated, do not edit)
+js/round.js                the coding round of mission 9: files, tables and checks (generated, do not edit)
 js/helpers.js              look-ups into js/real.js
 js/graphs.js               diagram definitions
 js/widgets.js              the four labs
@@ -156,6 +169,11 @@ verify/capture_sf.py       runs the project against the stand-in and writes js/r
 verify/stand_in/           the recording stand-in for the Snowflake connection
 verify/verify_sf.py        checks hand-written code, dbt flags, recorded facts and lab logic; --recapture
 verify/check_widgets.js    lab logic against the recording and hand arithmetic
+verify/round/              the coding round: reference solution, starter, seven wrong models, three other right ones, and the checker (roundlib.py)
+verify/capture_round.py    runs dbt on DuckDB for every model of the round and writes js/round.js
+verify/verify_round.py     checks the round from outside: raw loads, tables, controls; --recapture
+verify/check_round.py      runs the checker on a model file of your own
+verify/requirements-round.txt  pinned dbt-core, dbt-duckdb and duckdb for the round
 ```
 
 This is independent study material. It is not affiliated with or endorsed by Snowflake Inc. or dbt Labs.

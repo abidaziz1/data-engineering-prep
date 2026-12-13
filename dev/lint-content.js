@@ -11,6 +11,7 @@ const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
 const has = f => fs.existsSync(f);
 load(tut + 'config.js');
 if (has(tut + 'real.js')) load(tut + 'real.js');          // recorded dbt output (dbt tutorial only)
+if (has(tut + 'round.js')) load(tut + 'round.js');        // a recorded coding round (snowflake-dbt)
 load(shared + 'util.js');
 if (has(tut + 'helpers.js')) load(tut + 'helpers.js');
 load(shared + 'graph.js');

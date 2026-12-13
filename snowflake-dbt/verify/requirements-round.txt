@@ -1,0 +1,8 @@
+# What the coding round of the Snowflake and dbt course needs on the machine to record and to verify (capture_round.py, verify_round.py and check_round.py).
+# dbt runs on DuckDB. Snowflake, dbt-snowflake, a network connection and a database server are not needed, and nothing in the round ran on Snowflake.
+# The recording used Python 3.13.18. Node 20 or later is needed for the lint that verify_round.py runs.
+#   python3 -m venv round-env && round-env/bin/pip install -r snowflake-dbt/verify/requirements-round.txt
+#   round-env/bin/python snowflake-dbt/verify/verify_round.py --recapture
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+duckdb==2.0.1

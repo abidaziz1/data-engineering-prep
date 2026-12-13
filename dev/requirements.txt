@@ -7,6 +7,7 @@ dbt-duckdb~=1.11.1
 # snowflake-dbt/verify (the recorder and verify_sf.py --recapture):
 dbt-snowflake~=1.12.5
 cryptography
+# snowflake-dbt/verify also has a coding round (capture_round.py, verify_round.py, check_round.py). It needs its own environment, because it pins dbt-core 1.12.8, dbt-duckdb 1.11.1 and duckdb 2.0.1 (see snowflake-dbt/verify/requirements-round.txt). Snowflake is not needed for it.
 # databricks/verify (the recorder, verify_db.py and its --recapture). Needs Java 17 or 21 and Node 20 or later:
 pyspark==4.2.0
 delta-spark==4.4.1

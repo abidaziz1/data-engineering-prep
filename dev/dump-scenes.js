@@ -9,6 +9,7 @@ const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
 const has = f => fs.existsSync(f);
 load(tut + 'config.js');
 if (has(tut + 'real.js')) load(tut + 'real.js');
+if (has(tut + 'round.js')) load(tut + 'round.js');
 load(shared + 'util.js');
 if (has(tut + 'helpers.js')) load(tut + 'helpers.js');
 load(shared + 'graph.js'); load(shared + 'term.js'); load(tut + 'graphs.js');

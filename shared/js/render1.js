@@ -141,7 +141,12 @@
     steps: function (s) { return s.steps.length; },
     say: function (s, i) { return s.steps[i].say; },
     mood: function (s, i) { return s.steps[i].mood; },
-    hint: 'Look at the yellow cells. They changed. Press Next.',
+    hint: function (s, i) {
+      var tabs = s.steps[i].tabs || [];
+      if (tabs.some(function (t) { return t.chg && t.chg.length; })) return 'Look at the yellow cells. They changed. Press Next.';
+      if (tabs.some(function (t) { return t.trk != null; })) return 'Follow the shaded row. Press Next.';
+      return 'Read the table and the notes, then press Next.';
+    },
     render: function (box, s, i) {
       var st = s.steps[i], h = '';
       (st.tabs || []).forEach(function (t, k) {
@@ -245,7 +250,10 @@
     steps: function (s) { return s.steps ? s.steps.length : 1; },
     say: function (s, i) { return s.steps ? s.steps[i].say : s.say; },
     mood: function (s, i) { return s.steps ? s.steps[i].mood : s.mood; },
-    hint: 'Press Next to reveal the next row.',
+    hint: function (s, i) {
+      var upto = s.steps ? (s.steps[i].upto || s.rows.length) : s.rows.length;
+      return upto >= s.rows.length ? 'Read the table, then press Next.' : 'Press Next to reveal the next row.';
+    },
     render: function (box, s, i) {
       var upto = s.steps ? (s.steps[i].upto || s.rows.length) : s.rows.length;
       var h = '<div class="tbl-wrap"><table class="tbl cmp"><thead><tr>' + s.cols.map(function (c, k) { return '<th class="' + (s.hl === k ? 'hlc' : '') + '">' + md(c) + '</th>'; }).join('') + '</tr></thead><tbody>';

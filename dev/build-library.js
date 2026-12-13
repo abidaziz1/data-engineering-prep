@@ -32,7 +32,7 @@ function loadCourse(name) {
   const g = global;
   g.window = g; g.LAB = {};
   const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); }, has = f => fs.existsSync(f);
-  load(tut + 'config.js'); if (has(tut + 'real.js')) load(tut + 'real.js');
+  load(tut + 'config.js'); if (has(tut + 'real.js')) load(tut + 'real.js'); if (has(tut + 'round.js')) load(tut + 'round.js');
   load(shared + 'util.js'); if (has(tut + 'helpers.js')) load(tut + 'helpers.js');
   load(shared + 'graph.js'); load(shared + 'term.js'); load(tut + 'graphs.js'); load(shared + 'render1.js'); load(shared + 'render2.js');
   fs.readdirSync(tut).filter(f => /^widgets\d*\.js$/.test(f)).sort().forEach(f => load(tut + f));
