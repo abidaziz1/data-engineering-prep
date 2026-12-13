@@ -61,7 +61,7 @@
       ['f_job', 1, 0, 'FLINK JOB', ['SQL or DataStream', 'Event time', 'Keyed state'], 'stg', 'layer', { h: 170 }],
       ['f_snk', 2, 0, 'SINKS', ['Kafka topics', 'Lake tables', 'Files and databases'], 'mart', 'layer', { h: 170 }],
       ['f_use', 3, 0, 'USE', ['Dashboards', 'Alerts', 'Services'], 'con', 'layer', { h: 170 }],
-      ['x_clu', 0, 1.8, 'Cluster', 'JobManager, TaskManagers', 'air', 'pill', { w: 200, h: 56 }],
+      ['x_clu', 0, 1.8, 'Cluster', 'JobManager, workers', 'air', 'pill', { w: 200, h: 56 }],
       ['x_time', 0.78, 1.8, 'Time', 'watermarks, windows', 'ing', 'pill', { w: 200, h: 56 }],
       ['x_state', 1.56, 1.8, 'State', 'kept for each key', 'int', 'pill', { w: 200, h: 56 }],
       ['x_ckpt', 2.34, 1.8, 'Checkpoints', 'recovery, savepoints', 'qual', 'pill', { w: 200, h: 56 }],
@@ -194,7 +194,7 @@
       ['k4', 'p_op', 'p_st', 4],
       ['k5', 'p_snk', 'p_jm', 5]
     ],
-    tags: [{ id: 'tg_bar', x: 20, y: 440, t: 'barriers are part of the stream: no pause needed', c: 'con' }]
+    tags: [{ id: 'tg_bar', x: 700, y: 410, t: 'barriers are part of the stream: no pause needed', c: 'con' }]
   });
 
   /* ------------------------------------------------------------------ */

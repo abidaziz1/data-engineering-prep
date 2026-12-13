@@ -27,8 +27,8 @@
     ],
     tags: [
       { id: 'tg_import', x: 380, y: 14, t: 'answers from memory', c: 'raw' },
-      { id: 'tg_live', x: 300, y: 222, t: 'live: SQL to the warehouse', c: 'sf' },
-      { id: 'tg_refresh', x: 20, y: 60, t: 'refresh copies rows', c: 'air' }
+      { id: 'tg_live', x: 196, y: 214, t: 'live: SQL to the warehouse', c: 'sf' },
+      { id: 'tg_refresh', x: 20, y: 14, t: 'refresh copies rows', c: 'air' }
     ]
   };
 
@@ -154,12 +154,12 @@
     label: 'A tile asks for revenue by region and month. If an aggregate table holds that grain, the tool or the warehouse reads the small table. A question the small table cannot answer goes to the fact table.',
     nodes: [
       { id: 'tile', x: 0, y: 140, w: 190, h: 80, t: 'Tile', s: 'a question, a grain', c: 'mart' },
-      { id: 'route', x: 270, y: 140, w: 240, h: 80, t: 'Which table?', s: 'columns, additive measures', c: 'ing' },
+      { id: 'route', x: 250, y: 140, w: 260, h: 80, t: 'Which table?', s: 'columns, additive measures', c: 'ing' },
       { id: 'agg', x: 620, y: 30, w: 230, h: 84, t: 'Aggregate table', s: 'day, store, category', c: 'stg' },
       { id: 'fact', x: 620, y: 246, w: 230, h: 84, t: 'fact_order_lines', s: 'every line', c: 'sf' }
     ],
     edges: [
-      { id: 'g1', a: 'tile', b: 'route', d: 'M190 180 H270', n: 1 },
+      { id: 'g1', a: 'tile', b: 'route', d: 'M190 180 H250', n: 1 },
       { id: 'g2', a: 'route', b: 'agg', d: 'M510 165 C570 165 560 72 620 72', n: 2, bx: 556, by: 112 },
       { id: 'g3', a: 'route', b: 'fact', d: 'M510 195 C570 195 560 288 620 288', n: 3, bx: 556, by: 248 }
     ],
@@ -190,7 +190,7 @@
     ],
     tags: [
       { id: 'tg_tool', x: 250, y: 96, t: 'the tool applies the filter', c: 'qual' },
-      { id: 'tg_db', x: 720, y: 246, t: 'the warehouse sees one login', c: 'sf' }
+      { id: 'tg_db', x: 180, y: 296, t: 'the warehouse sees one login', c: 'sf' }
     ]
   };
 

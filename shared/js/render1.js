@@ -99,6 +99,16 @@
     }
   };
 
+  /* "Step 3." at the start of a step's text is the number of that step. The first step that lights an arrow gives the arrow its number. */
+  function stepNumbers(s) {
+    var by = {};
+    (s.steps || []).forEach(function (st) {
+      var m = /^Step (\d+)\./.exec(String(st.say || '').replace(/\*\*/g, ''));
+      if (m) (st.on || []).forEach(function (id) { if (by[id] === undefined) by[id] = +m[1]; });
+    });
+    return by;
+  }
+
   /* ---------- flow: animated diagram, one hop per step ---------- */
   R.flow = {
     sec: 18, keep: true,
@@ -116,6 +126,7 @@
         box.innerHTML = '<div class="graph-wrap"></div><div class="cap"></div>' + legend +
           (s.steps.length > 2 ? '<button type="button" class="btn-play" data-act="auto">Play all steps</button>' : '');
         A.gctl = LAB.Graph.mount(box.querySelector('.graph-wrap'), LAB.graphs[s.g || 'master']);
+        A.gctl.numbers(stepNumbers(s));
         A.gctlScene = s.id;
       }
       var ids = st.pill ? [{ edge: st.pill.edge, label: st.pill.label }] : [];

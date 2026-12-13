@@ -139,7 +139,7 @@
 
   /* 6. A primary, a standby, a subscriber and a slot */
   S.replication = {
-    w: 1000, h: 400,
+    w: 1000, h: 440,
     label: 'The primary writes every change to the log. A standby receives the log and replays it, so it is a byte-for-byte copy that can only be read. A subscriber receives the decoded changes of chosen tables into tables of its own. A replication slot keeps the log until its reader has taken it.',
     nodes: [
       { id: 'pri', x: 0, y: 150, w: 180, h: 90, t: 'Primary', s: 'takes the writes', c: 'src' },
@@ -158,7 +158,7 @@
       { id: 'tg_phys', x: 600, y: 124, t: 'physical: the same pages', c: 'mart' },
       { id: 'tg_logical', x: 590, y: 236, t: 'logical: rows of chosen tables', c: 'stg' },
       { id: 'tg_fb', x: 250, y: 40, t: 'a long read can stop vacuum', c: 'ing' },
-      { id: 'tg_full', x: 20, y: 356, t: 'an unread slot fills the disk', c: 'mon' }
+      { id: 'tg_full', x: 140, y: 396, t: 'an unread slot fills the disk', c: 'mon' }
     ]
   };
 

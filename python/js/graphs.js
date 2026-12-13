@@ -50,7 +50,7 @@
       { id: 'pp', x: 30, y: 104, w: 210, h: 130, t: 'pyproject.toml', s: 'what you ask for', c: 'src', k: 'layer' },
       { id: 'lk', x: 290, y: 104, w: 220, h: 130, t: 'uv.lock', s: 'what was chosen', c: 'stg', k: 'layer' },
       { id: 'vn', x: 580, y: 104, w: 210, h: 130, t: '.venv', s: 'what is installed', c: 'ing', k: 'layer' },
-      { id: 'rn', x: 830, y: 104, w: 240, h: 130, t: 'uv run', s: 'your job, in that environment', c: 'mart', k: 'layer' },
+      { id: 'rn', x: 830, y: 104, w: 240, h: 130, t: 'uv run', s: 'your job runs inside it', c: 'mart', k: 'layer' },
       { id: 'pi', x: 290, y: 340, w: 220, h: 70, t: 'PyPI', s: 'the package index', c: 'con', k: 'chip' },
       { id: 'm1', x: 580, y: 340, w: 150, h: 70, t: 'Laptop', c: 'sf', k: 'chip' },
       { id: 'm2', x: 750, y: 340, w: 150, h: 70, t: 'CI runner', c: 'sf', k: 'chip' },
@@ -103,7 +103,7 @@
   /* 4. A retry loop                                                     */
   /* ------------------------------------------------------------------ */
   S.retry = {
-    w: 1100, h: 340, label: 'A retry loop: the job calls the API, the answer is sorted into worth retrying, success or stop, a retryable failure waits a random, growing time and calls again, and a failure that will not change stops the job',
+    w: 1100, h: 370, label: 'A retry loop: the job calls the API, the answer is sorted into worth retrying, success or stop, a retryable failure waits a random, growing time and calls again, and a failure that will not change stops the job',
     nodes: [
       { id: 'job', x: 10, y: 60, w: 170, h: 90, t: 'Your job', s: 'calls the API', c: 'ing', k: 'chip' },
       { id: 'api', x: 300, y: 60, w: 170, h: 90, t: 'The API', s: '200, 429, 503, 400', c: 'src', k: 'chip' },
@@ -130,11 +130,11 @@
   /* 5. A paginated extract with a cursor                                */
   /* ------------------------------------------------------------------ */
   S.api = {
-    w: 1100, h: 340, label: 'A paginated extract: the loop asks the API for a page after a cursor, the page comes back with the next cursor, the loop writes the page to a staging file, saves the cursor, and asks again, and a 429 answer makes it wait and ask for the same page',
+    w: 1100, h: 380, label: 'A paginated extract: the loop asks the API for a page after a cursor, the page comes back with the next cursor, the loop writes the page to a staging file, saves the cursor, and asks again, and a 429 answer makes it wait and ask for the same page',
     nodes: [
       { id: 'loop', x: 10, y: 130, w: 170, h: 90, t: 'Extract loop', s: 'page after page', c: 'ing', k: 'chip' },
       { id: 'api', x: 290, y: 130, w: 170, h: 90, t: 'Partner API', s: '100 orders a page', c: 'src', k: 'chip' },
-      { id: 'page', x: 570, y: 130, w: 170, h: 90, t: 'One page', s: 'items and next cursor', c: 'stg', k: 'chip' },
+      { id: 'page', x: 570, y: 130, w: 170, h: 90, t: 'One page', s: 'items, next cursor', c: 'stg', k: 'chip' },
       { id: 'file', x: 850, y: 40, w: 220, h: 80, t: 'Staging file', s: 'one file for each page', c: 'mart', k: 'chip' },
       { id: 'ckpt', x: 850, y: 230, w: 220, h: 80, t: 'Checkpoint', s: 'the last cursor saved', c: 'snap', k: 'chip' }
     ],
@@ -147,8 +147,8 @@
       { id: 'r6', a: 'api', b: 'loop', d: 'M375 130 V82 H95 V130', k: 'ctl', n: 6, bx: 235, by: 82, label: '429: wait, ask again', lx: 235, ly: 62 }
     ],
     tags: [
-      { id: 'tg_safe', x: 850, y: 304, t: 'write first, then save the cursor', c: 'mon' },
-      { id: 'tg_stop', x: 570, y: 232, t: 'stop when next cursor is empty', c: 'qual' }
+      { id: 'tg_safe', x: 850, y: 322, t: 'write first, then save the cursor', c: 'mon' },
+      { id: 'tg_stop', x: 575, y: 226, t: 'stop at an empty cursor', c: 'qual' }
     ]
   };
 
@@ -158,11 +158,11 @@
   S.conc = {
     w: 1100, h: 340, label: 'Threads and processes: threads share one process and one GIL, so only one runs Python code at a time, while processes each have their own interpreter and GIL and can use several cores; a free-threaded build has no GIL',
     nodes: [
-      { id: 'job', x: 10, y: 125, w: 170, h: 90, t: 'Your job', s: 'eight chunks of work', c: 'ing', k: 'chip' },
-      { id: 'thr', x: 260, y: 40, w: 200, h: 80, t: 'Threads', s: 'one process, shared memory', c: 'stg', k: 'chip' },
-      { id: 'prc', x: 260, y: 220, w: 200, h: 80, t: 'Processes', s: 'a separate interpreter each', c: 'con', k: 'chip' },
-      { id: 'gil', x: 560, y: 40, w: 230, h: 80, t: 'One GIL', s: 'one thread runs Python at a time', c: 'mon', k: 'chip' },
-      { id: 'gils', x: 560, y: 220, w: 230, h: 80, t: 'A GIL in each process', s: 'they do not block each other', c: 'mon', k: 'chip' },
+      { id: 'job', x: 10, y: 125, w: 170, h: 90, t: 'Your job', s: 'eight work chunks', c: 'ing', k: 'chip' },
+      { id: 'thr', x: 260, y: 40, w: 200, h: 80, t: 'Threads', s: 'shared memory', c: 'stg', k: 'chip' },
+      { id: 'prc', x: 260, y: 220, w: 200, h: 80, t: 'Processes', s: 'own interpreter each', c: 'con', k: 'chip' },
+      { id: 'gil', x: 560, y: 40, w: 230, h: 80, t: 'One GIL', s: 'one thread at a time', c: 'mon', k: 'chip' },
+      { id: 'gils', x: 560, y: 220, w: 230, h: 80, t: 'A GIL in each process', s: 'no waiting on each other', c: 'mon', k: 'chip' },
       { id: 'one', x: 870, y: 40, w: 210, h: 80, t: 'One core busy', s: 'for computing work', c: 'snap', k: 'chip' },
       { id: 'many', x: 870, y: 220, w: 210, h: 80, t: 'Several cores busy', s: 'for computing work', c: 'mart', k: 'chip' }
     ],
@@ -184,7 +184,7 @@
   /* 7. Validate at the boundary, quarantine what fails                  */
   /* ------------------------------------------------------------------ */
   S.validate = {
-    w: 1100, h: 340, label: 'Validating at the boundary: every row of the raw file is checked, valid rows go on to the clean table, invalid rows go to a quarantine table with the reason, the count of bad rows is compared with a limit, and over the limit the run fails',
+    w: 1100, h: 370, label: 'Validating at the boundary: every row of the raw file is checked, valid rows go on to the clean table, invalid rows go to a quarantine table with the reason, the count of bad rows is compared with a limit, and over the limit the run fails',
     nodes: [
       { id: 'raw', x: 10, y: 125, w: 170, h: 90, t: 'Raw file', s: 'every value is text', c: 'src', k: 'chip' },
       { id: 'val', x: 260, y: 125, w: 190, h: 90, t: 'Validate each row', s: 'types, ranges, keys', c: 'stg', k: 'chip' },
@@ -240,7 +240,7 @@
       { id: 'file', x: 10, y: 40, w: 200, h: 70, t: 'The file', s: 'shell reads it', c: 'src', k: 'chip' },
       { id: 'api', x: 10, y: 130, w: 200, h: 70, t: 'The API', s: 'shell calls it', c: 'src', k: 'chip' },
       { id: 'clock', x: 10, y: 220, w: 200, h: 70, t: 'The clock', s: 'shell asks it', c: 'src', k: 'chip' },
-      { id: 'core', x: 330, y: 40, w: 300, h: 250, t: 'The core', s: 'pure functions: parse, clean, add up', c: 'stg', k: 'layer' },
+      { id: 'core', x: 330, y: 40, w: 300, h: 250, t: 'The core', s: 'pure functions: parse, clean, sum', c: 'stg', k: 'layer' },
       { id: 'db', x: 830, y: 60, w: 230, h: 80, t: 'The warehouse', s: 'shell writes it', c: 'mart', k: 'chip' },
       { id: 'alert', x: 830, y: 190, w: 230, h: 80, t: 'The alert', s: 'shell sends it', c: 'mon', k: 'chip' }
     ],

@@ -49,7 +49,7 @@
       { id: 'db', x: 390, y: 60, w: 220, h: 450, t: 'Metadata database', s: 'DAGs, runs, states, XCom', c: 'sf', k: 'layer' },
       { id: 'user', x: 720, y: 20, w: 240, h: 52, t: 'You', s: 'UI, CLI, REST calls, CI', c: 'qual', k: 'pill' },
       { id: 'api', x: 720, y: 118, w: 240, h: 84, t: 'API server', s: 'UI, REST, execution API', c: 'con', k: 'chip' },
-      { id: 'sched', x: 720, y: 232, w: 240, h: 84, t: 'Scheduler + executor', s: 'makes runs, picks ready tasks', c: 'air', k: 'chip' },
+      { id: 'sched', x: 720, y: 232, w: 240, h: 84, t: 'Scheduler + executor', s: 'makes runs, picks tasks', c: 'air', k: 'chip' },
       { id: 'work', x: 720, y: 346, w: 240, h: 84, t: 'Workers', s: 'run your task code', c: 'stg', k: 'chip' },
       { id: 'trig', x: 720, y: 446, w: 240, h: 70, t: 'Triggerer', s: 'async waits, deferred tasks', c: 'mon', k: 'chip' }
     ],
@@ -88,7 +88,7 @@
       { id: 'e3', a: 'iv3', b: 'r3', d: 'M1030 128 C1030 180 1000 180 960 230', n: 3, bx: 1010, by: 182 }
     ],
     tags: [
-      { id: 'tg_ld', x: 20, y: 150, t: 'logical_date = 1 March 02:00', c: 'raw' },
+      { id: 'tg_ld', x: 10, y: 146, t: 'logical_date = 1 March 02:00', c: 'raw' },
       { id: 'tg_read', x: 245, y: 322, t: 'run 1 reads interval 1: the day that is over', c: 'air' }
     ]
   };
@@ -161,7 +161,7 @@
     nodes: [
       { id: 'start', x: 0, y: 40, w: 190, h: 78, t: 'Task starts', s: 'on a worker slot', c: 'stg', k: 'chip' },
       { id: 'defer', x: 215, y: 40, w: 190, h: 78, t: 'defer()', s: 'the slot is freed', c: 'air', k: 'chip' },
-      { id: 'trig', x: 320, y: 220, w: 220, h: 86, t: 'Triggerer', s: 'one async loop, many waits', c: 'mon', k: 'chip' },
+      { id: 'trig', x: 320, y: 220, w: 220, h: 86, t: 'Triggerer', s: 'one loop, many waits', c: 'mon', k: 'chip' },
       { id: 'fire', x: 640, y: 220, w: 190, h: 86, t: 'Event fires', s: 'the file arrived', c: 'ing', k: 'chip' },
       { id: 'sched', x: 640, y: 40, w: 190, h: 78, t: 'Scheduler', s: 'schedules it again', c: 'air', k: 'chip' },
       { id: 'resume', x: 850, y: 40, w: 190, h: 78, t: 'Worker again', s: 'runs the rest', c: 'stg', k: 'chip' }

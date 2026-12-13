@@ -54,7 +54,7 @@
     ],
     tags: [
       { id: 'tg_hash', x: 400, y: 345, t: 'each object is named by the hash of its content', c: 'air' },
-      { id: 'tg_same', x: 560, y: 235, t: 'same text, same id: stored once', c: 'qual' }
+      { id: 'tg_same', x: 560, y: 208, t: 'same text, same id: stored once', c: 'qual' }
     ]
   };
 

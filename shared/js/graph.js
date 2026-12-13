@@ -128,11 +128,41 @@
       }
     });
 
+    /* A tag is a pill with one line of text. x and y are its top left corner and its width is estimated from the text.
+       A tag that would run past the right edge of the drawing wraps onto two or three lines, so it stays beside what it
+       explains. If it cannot wrap (a long word, or no room at all) it moves left. A tag at the bottom edge moves up. */
+    var TAG_CH = 10.4, TAG_PAD = 24, TAG_LINE = 22;
+    function wrapWords(s, most) {
+      var out = [], cur = '';
+      s.split(' ').forEach(function (word) {
+        if (cur && (cur + ' ' + word).length > most) { out.push(cur); cur = word; } else { cur = cur ? cur + ' ' + word : word; }
+      });
+      if (cur) out.push(cur);
+      return out;
+    }
     (spec.tags || []).forEach(function (tg) {
-      var w = tg.t.length * 10.4 + 24;
+      var lines = [tg.t], x = tg.x, y = tg.y;
+      var w = tg.t.length * TAG_CH + TAG_PAD;
+      var room = spec.w - 8 - x;
+      if (w > room) {
+        var most = Math.floor((room - TAG_PAD) / TAG_CH);
+        var wrapped = most >= 8 ? wrapWords(tg.t, most) : null;
+        if (wrapped && wrapped.length <= 3 && wrapped.every(function (l) { return l.length <= most; })) {
+          for (var m = Math.ceil(tg.t.length / wrapped.length); m < most; m++) {   /* the narrowest wrap with the same line count, so the lines are even */
+            var even = wrapWords(tg.t, m);
+            if (even.length <= wrapped.length) { wrapped = even; break; }
+          }
+          lines = wrapped;
+          w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * TAG_CH + TAG_PAD;
+        } else {
+          x = Math.max(6, spec.w - 8 - w);
+        }
+      }
+      var h = 32 + (lines.length - 1) * TAG_LINE;
+      if (y + h > spec.h - 4) y = Math.max(4, spec.h - 4 - h);
       var g = el('g', { class: 'tag c-' + (tg.c || 'air'), 'data-id': tg.id }, lTags);
-      el('rect', { x: tg.x, y: tg.y, width: w, height: 32, rx: 16 }, g);
-      txt(g, 'tgt', tg.x + w / 2, tg.y + 22.5, tg.t, 'middle');
+      el('rect', { x: x, y: y, width: w, height: h, rx: 16 }, g);
+      lines.forEach(function (l, i) { txt(g, 'tgt', x + w / 2, y + 22.5 + i * TAG_LINE, l, 'middle'); });
       tagEl[tg.id] = g;
     });
 
@@ -219,6 +249,15 @@
             addPacket(p.edge, { cls: 'pill ' + (p.cls || ''), label: p.label, dur: Math.max(2.2, len / 120), offset: 0 });
           });
         }
+      },
+      /* The legend says that the number on an arrow is the step number. A scene passes the step that first lights each arrow (edge id to number),
+         so the number on an arrow is the "Step N." of the speech bubble even when one step lights several arrows. An arrow that is not in the map keeps its own n. */
+      numbers: function (byEdge) {
+        Object.keys(badgeEl).forEach(function (id) {
+          var n = byEdge && byEdge[id] !== undefined ? byEdge[id] : edgeById[id].n;
+          var t = badgeEl[id].querySelector('text');
+          if (t) t.textContent = String(n);
+        });
       },
       destroy: function () { host.innerHTML = ''; }
     };

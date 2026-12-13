@@ -27,7 +27,7 @@
       { id: 'e6', a: 'run', b: 'net', d: 'M840 230 C840 330 790 340 730 340', n: 6, bx: 815, by: 318 }
     ],
     tags: [
-      { id: 'tg_push', x: 690, y: 44, t: 'push and pull', c: 'air' },
+      { id: 'tg_push', x: 750, y: 44, t: 'push and pull', c: 'air' },
       { id: 'tg_layer', x: 280, y: 250, t: 'unchanged steps come from the cache', c: 'raw' },
       { id: 'tg_gone', x: 560, y: 246, t: 'rm keeps the image', c: 'qual' }
     ]
@@ -212,7 +212,7 @@
       { id: 'e5', a: 'reg', b: 'k8s', d: 'M600 220 C690 220 690 330 760 330', n: 5, bx: 690, by: 275 }
     ],
     tags: [
-      { id: 'tg_pull', x: 620, y: 112, t: 'pull by tag or by digest', c: 'air' }
+      { id: 'tg_pull', x: 380, y: 112, t: 'pull by tag or by digest', c: 'air' }
     ]
   };
 })();

@@ -239,7 +239,7 @@
       { id: 'dlq', x: 580, y: 230, w: 230, h: 100, t: 'Dead-letter queue', ss: ['after 5 failed tries'], c: 'int' },
       { id: 'al', x: 290, y: 230, w: 230, h: 100, t: 'CloudWatch alarm', ss: ['messages visible > 0'], c: 'mon' },
       { id: 'sn', x: 0, y: 230, w: 230, h: 100, t: 'SNS topic', ss: ['email or chat'], c: 'snap' },
-      { id: 'idem', x: 290, y: 400, w: 520, h: 70, t: 'The same event can arrive twice, so the load must be safe to repeat', c: 'mon', k: 'chip' }
+      { id: 'idem', x: 185, y: 400, w: 720, h: 70, t: 'The same event can arrive twice, so the load must be safe to repeat', c: 'mon', k: 'chip' }
     ],
     edges: [
       { id: 'v1', a: 's3', b: 'eb', d: 'M230 90 H290', n: 1, bx: 260, by: 62, pk: 1 },

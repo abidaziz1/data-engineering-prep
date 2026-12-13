@@ -80,7 +80,7 @@
   /* 3. Anatomy of a Spark job                                           */
   /* ------------------------------------------------------------------ */
   S.spark = {
-    w: 1100, h: 450, label: 'A Spark query: the driver plans it, cuts the plan into stages at each shuffle, runs one task per partition on the executors, and returns or writes the result',
+    w: 1100, h: 480, label: 'A Spark query: the driver plans it, cuts the plan into stages at each shuffle, runs one task per partition on the executors, and returns or writes the result',
     nodes: [
       { id: 'drv', x: 0, y: 20, w: 300, h: 120, t: 'Driver', ss: ['reads your code', 'builds the plan'], c: 'dbt' },
       { id: 'opt', x: 400, y: 20, w: 300, h: 120, t: 'Optimizer', ss: ['picks the join strategy', 'prunes columns and files'], c: 'int' },

@@ -1,6 +1,8 @@
-// Measures every node and tag of every animated diagram of a course in a real browser, and reports text that does not fit:
-//   a label that is wider than its box, and a box that sticks out of the drawing (the viewBox).
+// Measures every node and tag of every animated diagram of a course in a real browser, and reports what does not fit:
+//   a label that is wider than its box, a tag with text wider than its pill, a box that sticks out of the drawing (the viewBox),
+//   and a tag that covers the text of a node, the number on an arrow, or the label of an arrow.
 // A diagram is drawn from a spec in <course>/js/graphs.js, and the width of a label depends on the font, so only a browser can tell.
+// The engine wraps a tag that would run past the right edge (shared/js/graph.js), so a long tag is measured as it is drawn.
 // Run: node dev/diagram-fit.js modeling            one course
 //      node dev/diagram-fit.js --all               every course that has a js/graphs.js
 const { chromium } = require('playwright');
@@ -44,18 +46,47 @@ function serve() {
         holder.style.cssText = 'position:absolute;left:0;top:0;width:1000px;visibility:hidden';
         document.body.appendChild(holder);
         LAB.Graph.mount(holder, spec);
+        const boxes = [];   /* the text of every node, as drawn */
         holder.querySelectorAll('g.node').forEach(function (g) {
           const rect = g.querySelector('rect'), rw = parseFloat(rect.getAttribute('width')), rx = parseFloat(rect.getAttribute('x'));
           g.querySelectorAll('text').forEach(function (t) {
             const b = t.getBBox();
-            if (b.width > rw - 10 || b.x < rx + 2 || b.x + b.width > rx + rw - 2) out.push({ graph: name, node: g.getAttribute('data-id'), text: t.textContent, textW: Math.round(b.width), boxW: rw });
+            boxes.push({ id: g.getAttribute('data-id'), text: t.textContent, x: b.x, y: b.y, w: b.width, h: b.height });
+            if (b.width > rw - 8 || b.x < rx + 2 || b.x + b.width > rx + rw - 2) out.push({ graph: name, node: g.getAttribute('data-id'), text: t.textContent, textW: Math.round(b.width), boxW: rw });
           });
         });
+        const marks = [];   /* arrow numbers and arrow labels, as drawn */
+        holder.querySelectorAll('g.badge').forEach(function (g) {
+          const b = g.getBoundingClientRect(), h = holder.getBoundingClientRect(), svg0 = holder.querySelector('svg'), vb0 = svg0.viewBox.baseVal;
+          const k = vb0.width / h.width;
+          marks.push({ what: 'number ' + g.querySelector('text').textContent + ' on ' + g.getAttribute('data-edge'), round: true, x: (b.left - h.left) * k, y: (b.top - h.top) * k, w: b.width * k, h: b.height * k });
+        });
+        holder.querySelectorAll('g.elabel').forEach(function (g) {
+          const r = g.querySelector('rect');
+          marks.push({ what: 'label "' + g.querySelector('text').textContent + '"', x: parseFloat(r.getAttribute('x')), y: parseFloat(r.getAttribute('y')), w: parseFloat(r.getAttribute('width')), h: parseFloat(r.getAttribute('height')) });
+        });
+        /* tags are hidden until a step shows them, and a hidden element has no size, so show them all to measure */
+        holder.querySelectorAll('g.l-tags g').forEach(function (g) { g.classList.add('show'); });
         holder.querySelectorAll('g.l-tags g').forEach(function (g) {
-          const rect = g.querySelector('rect'), t = g.querySelector('text');
-          if (!rect || !t) return;
-          const rw = parseFloat(rect.getAttribute('width')), b = t.getBBox();
-          if (b.width > rw - 6) out.push({ graph: name, tag: g.getAttribute('data-id'), text: t.textContent, textW: Math.round(b.width), boxW: rw });
+          const rect = g.querySelector('rect');
+          if (!rect) return;
+          const rw = parseFloat(rect.getAttribute('width')), rx = parseFloat(rect.getAttribute('x'));
+          const tx = rx, ty = parseFloat(rect.getAttribute('y')), tw = rw, th = parseFloat(rect.getAttribute('height'));
+          g.querySelectorAll('text').forEach(function (t) {
+            const b = t.getBBox();
+            if (b.width > rw - 8) out.push({ graph: name, tag: g.getAttribute('data-id'), text: t.textContent, textW: Math.round(b.width), boxW: rw });
+          });
+          marks.forEach(function (n) {
+            let hit = tx < n.x + n.w && tx + tw > n.x && ty < n.y + n.h && ty + th > n.y;
+            if (hit && n.round) {   /* a number sits in a circle, so test the circle, not its square */
+              const cx = n.x + n.w / 2, cy = n.y + n.h / 2, nx = Math.max(tx, Math.min(cx, tx + tw)), ny = Math.max(ty, Math.min(cy, ty + th));
+              hit = Math.hypot(cx - nx, cy - ny) < n.w / 2;
+            }
+            if (hit) out.push({ graph: name, tag: g.getAttribute('data-id'), covers: n.what });
+          });
+          boxes.forEach(function (n) {
+            if (tx < n.x + n.w + 2 && tx + tw > n.x - 2 && ty < n.y + n.h + 2 && ty + th > n.y - 2) out.push({ graph: name, tag: g.getAttribute('data-id'), coversText: n.id + ': ' + n.text });
+          });
         });
         const svg = holder.querySelector('svg'), vb = svg.viewBox.baseVal;
         svg.querySelectorAll('g.node rect, g.l-tags rect').forEach(function (r) {

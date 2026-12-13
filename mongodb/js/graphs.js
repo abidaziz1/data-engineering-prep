@@ -5,7 +5,7 @@
 
   /* 1. One order, one document */
   S.model = {
-    w: 1000, h: 400,
+    w: 1060, h: 400,
     label: 'An order is one document in the orders collection. The customer and the lines of the order sit inside it, so one read gets everything. The stores are a separate collection, because many orders share a store and a store changes on its own. A join with $lookup reads them together only when you ask.',
     nodes: [
       { id: 'app', x: 0, y: 150, w: 170, h: 90, t: 'Your app', s: 'writes an order', c: 'src' },

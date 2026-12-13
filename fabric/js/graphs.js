@@ -46,7 +46,7 @@
       { id: 'e4', a: 'pq', b: 'r', d: 'M540 75 C625 75 625 175 710 175', n: 4, bx: 626, by: 125 }
     ],
     tags: [
-      { id: 'tg_add', x: 60, y: 36, t: 'files are added, not changed', c: 'raw' },
+      { id: 'tg_add', x: 565, y: 22, t: 'files are added, not changed', c: 'raw' },
       { id: 'tg_commit', x: 60, y: 356, t: 'the log file is the commit', c: 'air' },
       { id: 'tg_snap', x: 700, y: 262, t: 'a reader sees one version', c: 'mart' }
     ]

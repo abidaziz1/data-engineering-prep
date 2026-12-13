@@ -58,7 +58,7 @@
       ['s_src', 0, 0, 'SOURCES', ['Orders database', 'Web events', 'Supplier files'], 'src', 'layer', { h: 170 }],
       ['s_load', 1, 0, 'LOAD', ['INSERT and COPY', 'MERGE and upsert', 'safe to run twice'], 'ing', 'layer', { h: 170 }],
       ['s_raw', 2, 0, 'RAW AND STAGING', ['raw tables', 'cleaned views', 'types and NULLs'], 'stg', 'layer', { h: 170 }],
-      ['s_mart', 3, 0, 'BUSINESS TABLES', ['joins and groups', 'windows and patterns', 'one grain each'], 'mart', 'layer', { h: 170 }],
+      ['s_mart', 3, 0, 'BUSINESS TABLES', ['joins and groups', 'windows, patterns', 'one grain each'], 'mart', 'layer', { h: 170 }],
       ['s_use', 4, 0, 'USE', ['Dashboards', 'Analysts', 'Other jobs'], 'con', 'layer', { h: 170 }],
       ['x_chk', 0, 1.8, 'Checks', 'counts, keys, NULLs', 'qual', 'pill', { w: 165, h: 56 }],
       ['x_plan', 0.84, 1.8, 'Plans', 'indexes, statistics', 'sf', 'pill', { w: 165, h: 56 }],
@@ -101,7 +101,7 @@
     ],
     tags: [
       { id: 'tg_decl', x: 20, y: 148, t: 'you say what, not how', c: 'qual' },
-      { id: 'tg_est', x: 390, y: 148, t: 'estimates, not facts', c: 'sf' }
+      { id: 'tg_est', x: 440, y: 280, t: 'estimates, not facts', c: 'sf' }
     ]
   });
 
@@ -147,8 +147,8 @@
     label: 'A join that changes the grain. Orders have one row for each order. Payments have one row for each payment. Joining them gives one row for each payment, so an order with two payments appears twice, and a sum of the order total counts it twice.',
     nodes: [
       ['f_o', 0, 0, 'orders', 'a row for each order', 'src'],
-      ['f_p', 0, 1, 'payments', 'a row for each payment', 'raw'],
-      ['f_j', 1.7, 0.5, 'joined rows', 'a row for each payment', 'stg'],
+      ['f_p', 0, 1, 'payments', 'one payment per row', 'raw'],
+      ['f_j', 1.7, 0.5, 'joined rows', 'one payment per row', 'stg'],
       ['f_s', 3.4, 0.5, 'sum(o.total)', 'order 1002 twice', 'int']
     ],
     edges: [
@@ -220,7 +220,7 @@
       ['w_part', 1, 0, 'PARTITION BY', 'groups of rows', 'raw'],
       ['w_order', 2, 0, 'ORDER BY', 'sort inside each group', 'stg'],
       ['w_frame', 3, 0, 'Frame', 'rows the function sees', 'int'],
-      ['w_fn', 4, 0, 'Function', 'sum, rank, lag and more', 'mart'],
+      ['w_fn', 4, 0, 'Function', 'sum, rank, lag, more', 'mart'],
       ['w_out', 4, 1.3, 'New column', 'one value for each row', 'qual']
     ],
     edges: [
@@ -265,12 +265,12 @@
   /* 9. A safe reload: match on the key, update or insert                */
   /* ------------------------------------------------------------------ */
   S.upsert = build({
-    h: 340, cw: 190, dx: 216,
+    h: 360, cw: 190, dx: 216,
     label: 'A reload that is safe to run twice. New and changed rows are loaded into a staging table. Each staging row is matched to the target on its key. A matched row updates the target row. A row with no match is inserted. The target keeps one row for each key, so a second run changes nothing.',
     nodes: [
       ['u_src', 0, 0.65, 'Source file', 'new and changed rows', 'src'],
       ['u_stage', 1, 0.65, 'Staging table', 'loaded as it arrives', 'raw'],
-      ['u_match', 2, 0.65, 'Match on the key', 'staging key = target key', 'stg'],
+      ['u_match', 2, 0.65, 'Match on the key', 'key in both tables', 'stg'],
       ['u_upd', 3, 0, 'Matched: UPDATE', 'replace the values', 'int'],
       ['u_ins', 3, 1.3, 'No match: INSERT', 'add the new row', 'int'],
       ['u_tgt', 4, 0.65, 'Target table', 'one row for each key', 'mart']
@@ -284,8 +284,8 @@
       ['r6', 'u_ins', 'u_tgt', 6]
     ],
     tags: [
-      { id: 'tg_u1', x: 20, y: 150, t: 'the key must be unique in the target', c: 'qual' },
-      { id: 'tg_u2', x: 20, y: 290, t: 'two staging rows with one key are an error, so deduplicate first', c: 'int' }
+      { id: 'tg_u1', x: 220, y: 84, t: 'the key must be unique in the target', c: 'qual' },
+      { id: 'tg_u2', x: 20, y: 322, t: 'two staging rows with one key are an error, so deduplicate first', c: 'int' }
     ]
   });
   /* ------------------------------------------------------------------ */
@@ -296,8 +296,8 @@
     label: 'Row versions and snapshots. A writer does not change a row in place. It adds a new version and marks the old one as replaced after the commit. A reader looks at the versions through a snapshot. With REPEATABLE READ the snapshot is taken at the first statement and stays. With READ COMMITTED a new snapshot is taken for each statement.',
     nodes: [
       ['v_w', 0, 0.65, 'Writer B', 'UPDATE, then COMMIT', 'src'],
-      ['v_old', 1.2, 0, 'Old version', 'balance 100, still stored', 'raw'],
-      ['v_new', 1.2, 1.3, 'New version', 'balance 150 committed', 'stg'],
+      ['v_old', 1.2, 0, 'Old version', 'balance 100, kept', 'raw'],
+      ['v_new', 1.2, 1.3, 'New version', 'balance now 150', 'stg'],
       ['v_rr', 3, 0, 'REPEATABLE READ', 'snapshot of first read', 'int'],
       ['v_rc', 3, 1.3, 'READ COMMITTED', 'snapshot per query', 'mart']
     ],
@@ -308,8 +308,8 @@
       ['m4', 'v_new', 'v_rc', 4]
     ],
     tags: [
-      { id: 'tg_v1', x: 20, y: 150, t: 'readers do not block writers, and writers do not block readers', c: 'qual' },
-      { id: 'tg_v2', x: 20, y: 290, t: 'old versions are cleaned up when no session needs them', c: 'int' }
+      { id: 'tg_v1', x: 300, y: 168, t: 'readers do not block writers, and writers do not block readers', c: 'qual' },
+      { id: 'tg_v2', x: 279, y: 140, t: 'old versions are cleaned up when no session needs them', c: 'int' }
     ]
   });
   /* ------------------------------------------------------------------ */
@@ -321,10 +321,10 @@
     nodes: [
       ['p_sql', 0, 0.65, 'SQL text', 'what you wrote', 'src'],
       ['p_parse', 1, 0.65, 'Parse and rewrite', 'names, types, views', 'raw'],
-      ['p_plan', 2, 0.65, 'Planner', 'picks the cheapest plan', 'stg'],
+      ['p_plan', 2, 0.65, 'Planner', 'chooses by cost', 'stg'],
       ['p_exec', 3, 0.65, 'Executor', 'runs the plan', 'int'],
       ['p_rows', 4, 0.65, 'Result rows', 'plus real row counts', 'mart'],
-      ['p_stats', 2, 1.75, 'Statistics, indexes', 'counts, value spread', 'qual']
+      ['p_stats', 2, 1.75, 'Stats and indexes', 'counts, value spread', 'qual']
     ],
     edges: [
       ['n1', 'p_sql', 'p_parse', 1],
@@ -335,7 +335,7 @@
     ],
     tags: [
       { id: 'tg_p1', x: 20, y: 300, t: 'the planner works from estimates', c: 'int' },
-      { id: 'tg_p2', x: 20, y: 350, t: 'EXPLAIN ANALYZE runs the query and shows real row counts', c: 'qual' }
+      { id: 'tg_p2', x: 668, y: 300, t: 'EXPLAIN ANALYZE runs the query and shows real row counts', c: 'qual' }
     ]
   });
   /* ------------------------------------------------------------------ */
@@ -358,7 +358,7 @@
       ['k4', 'x_prod', 'x_fact', 4]
     ],
     tags: [
-      { id: 'tg_x1', x: 20, y: 150, t: 'grain: one row for each order line', c: 'qual' },
+      { id: 'tg_x1', x: 359, y: 236, t: 'grain: one row for each order line', c: 'qual' },
       { id: 'tg_x2', x: 20, y: 350, t: 'every fact row has exactly one key for each dimension', c: 'int' }
     ]
   });
@@ -370,7 +370,7 @@
     label: 'Where data quality checks sit. Checks run at each layer where a problem can enter: on the source tables (not null, accepted values), in staging (unique keys, duplicates), after joins (foreign keys, no fan-out), on the marts (totals reconcile to the source) and on the dashboards (fresh data, normal volume). A failed check raises an alert or stops the load before the problem moves on.',
     nodes: [
       ['d_src', 0, 0, 'Source tables', 'not null, valid values', 'src'],
-      ['d_stg', 1, 0, 'Staging', 'unique keys, duplicates', 'raw'],
+      ['d_stg', 1, 0, 'Staging', 'keys, duplicates', 'raw'],
       ['d_int', 2, 0, 'After joins', 'foreign keys, fan-out', 'stg'],
       ['d_mart', 3, 0, 'Marts', 'totals reconcile', 'mart'],
       ['d_dash', 4, 0, 'Dashboards', 'fresh, normal volume', 'int'],

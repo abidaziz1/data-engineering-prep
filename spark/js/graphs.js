@@ -207,7 +207,7 @@
       ['jb_sh', 1, 1.5, 'Shuffle both', 'same key, same task', 'air'],
       ['jb_sort', 2, 1.5, 'Sort and merge', 'sort each side, then zip', 'int'],
       ['jb_out', 3, 1.5, 'Joined rows', 'after two shuffles', 'mart'],
-      ['jc_in', 0, 3, 'Bucketed tables', 'same key, same bucket count', 'src'],
+      ['jc_in', 0, 3, 'Bucketed tables', 'same key, same buckets', 'src'],
       ['jc_no', 1, 3, 'No exchange', 'the buckets already line up', 'air'],
       ['jc_sort', 2, 3, 'Merge', 'each bucket is sorted', 'int'],
       ['jc_out', 3, 3, 'Joined rows', 'zero shuffles', 'mart']
@@ -310,7 +310,7 @@
       ['h8', 'm_exec', 'm_stor', 6, { label: 'borrow' }]
     ],
     tags: [
-      { id: 'tg_form', x: 20, y: 290, t: '(heap - 300 MiB) x 0.6', c: 'sf' },
+      { id: 'tg_form', x: 288, y: 284, t: '(heap - 300 MiB) x 0.6', c: 'sf' },
       { id: 'tg_off', x: 20, y: 490, t: 'outside the heap', c: 'ci' }
     ]
   });
@@ -361,7 +361,7 @@
       ['t_wm', 3, 1, 'Watermark', 'closes windows that are old', 'qual'],
       ['t_sink', 2, 1, 'Sink', 'files, tables, foreachBatch', 'mart'],
       ['t_chk', 1, 1, 'Checkpoint', 'offsets, commits, state', 'ci'],
-      ['t_rs', 0, 1, 'Restart', 'resumes from the checkpoint', 'air']
+      ['t_rs', 0, 1, 'Restart', 'resumes at the checkpoint', 'air']
     ],
     edges: [
       ['s1', 't_src', 't_off', 1],
@@ -480,7 +480,7 @@
     h: 330,
     label: 'Testing Spark code. Write small functions that take a DataFrame and return a DataFrame. Unit-test them with a local session and tiny data. Add data checks on counts, nulls and keys. Run a small end-to-end job with spark-submit on a sample. CI runs all of it on every change, and a red test blocks the merge. Production runs the same code on more data, with monitoring of row counts each run.',
     nodes: [
-      ['e_fn', 0, 0, 'Small functions', 'DataFrame in, DataFrame out', 'src'],
+      ['e_fn', 0, 0, 'Small functions', 'DataFrame in and out', 'src'],
       ['e_unit', 1, 0, 'Unit tests', 'local session, tiny data', 'stg'],
       ['e_data', 2, 0, 'Data checks', 'counts, nulls, unique keys', 'qual'],
       ['e_smoke', 3, 0, 'Small run', 'spark-submit on a sample', 'ci'],

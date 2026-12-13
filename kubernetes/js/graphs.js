@@ -25,7 +25,7 @@
       { id: 'e6', a: 'kub', b: 'pod', d: 'M780 190 H820', n: 6, nb: true }
     ],
     tags: [
-      { id: 'tg_state', x: 20, y: 300, t: 'everything is an object in the API', c: 'sf' },
+      { id: 'tg_state', x: 392, y: 318, t: 'everything is an object in the API', c: 'sf' },
       { id: 'tg_loop', x: 600, y: 60, t: 'a controller watches and corrects', c: 'air' },
       { id: 'tg_node', x: 590, y: 250, t: 'the kubelet runs what is assigned to its node', c: 'raw' }
     ]
@@ -53,7 +53,7 @@
       { id: 'e7', a: 'svc', b: 'p3', d: 'M800 210 C730 210 730 325 660 325', n: 3, nb: true }
     ],
     tags: [
-      { id: 'tg_own', x: 190, y: 270, t: 'owner: the Deployment makes the ReplicaSet', c: 'raw' },
+      { id: 'tg_own', x: 60, y: 262, t: 'owned by the Deployment', c: 'raw' },
       { id: 'tg_label', x: 640, y: 365, t: 'a label ties pods to a Service', c: 'air' }
     ]
   };
@@ -110,7 +110,7 @@
 
   /* 5. A Service and its names */
   S.svc = {
-    w: 1000, h: 400,
+    w: 1000, h: 436,
     label: 'A pod asks the cluster DNS for the name of a Service and gets the stable address of the Service. The Service forwards the traffic to the pods that its selector matches and that are ready, which are listed in its endpoints.',
     nodes: [
       { id: 'cli', x: 0, y: 150, w: 170, h: 80, t: 'Client pod', s: 'wants "web"', c: 'src' },
@@ -131,7 +131,7 @@
     ],
     tags: [
       { id: 'tg_none', x: 480, y: 255, t: 'no ready pod: the list is empty', c: 'qual' },
-      { id: 'tg_port', x: 640, y: 365, t: 'targetPort must be the port the pod listens on', c: 'air' }
+      { id: 'tg_port', x: 640, y: 372, t: 'targetPort must be the port the pod listens on', c: 'air' }
     ]
   };
 

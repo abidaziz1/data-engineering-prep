@@ -81,7 +81,7 @@
       }),
 
       B.code({
-        id: 'm8-platform', t: 3, src: 'docs', title: 'The `.platform` file of a notebook', file: '.platform', lang: 'json', code: PLAT,
+        id: 'm8-platform', t: 3, src: 'docs', title: 'The .platform file of a notebook', file: '.platform', lang: 'json', code: PLAT,
         steps: [
           { say: 'This is an example of the file, written from what the documentation says. It is **not an export** from Fabric, so the exact fields can differ. Press Next.', lines: null },
           { say: '`metadata` says what the item is: its **type**, its **display name** and a description.', lines: G.span(PLAT, /"metadata"/, /^  \},?$/) },

@@ -61,7 +61,7 @@
       ['k_brk', 2, 0, 'BROKERS', ['Topics', 'Partitions', 'Replicas'], 'int', 'layer', { h: 170 }],
       ['k_con', 3, 0, 'READERS', ['Consumer groups', 'Kafka Connect', 'Kafka Streams'], 'mart', 'layer', { h: 170 }],
       ['k_use', 4, 0, 'USE', ['Warehouse', 'Dashboards', 'Services'], 'con', 'layer', { h: 170 }],
-      ['x_sch', 0, 1.8, 'Schemas', 'what a record means', 'air', 'pill', { w: 165, h: 56 }],
+      ['x_sch', 0, 1.8, 'Schemas', 'what records mean', 'air', 'pill', { w: 165, h: 56 }],
       ['x_sec', 0.84, 1.8, 'Security', 'logins and ACLs', 'ci', 'pill', { w: 165, h: 56 }],
       ['x_mon', 1.68, 1.8, 'Monitoring', 'lag, ISR, disks', 'mon', 'pill', { w: 165, h: 56 }],
       ['x_test', 2.52, 1.8, 'Tests', 'pytest, a real broker', 'qual', 'pill', { w: 165, h: 56 }],
@@ -220,7 +220,7 @@
     label: 'A consumer group. A topic has six partitions. The group coordinator, a broker, hands each partition to one consumer of the group. Each consumer reads its partitions and commits its position to the internal topic __consumer_offsets. Lag is the end of a partition minus the committed offset.',
     nodes: [
       ['g_topic', 0, 0, 'Topic orders', 'six partitions', 'src'],
-      ['g_coord', 1, 0, 'Group coordinator', 'a broker, by hash of the group', 'ci'],
+      ['g_coord', 1, 0, 'Group coordinator', 'a broker chosen by hash', 'ci'],
       ['g_c1', 2, 0, 'Consumer 1', 'partitions 0, 1, 2', 'mart'],
       ['g_c2', 3, 0, 'Consumer 2', 'partitions 3, 4, 5', 'mart'],
       ['g_off', 2, 1, '__consumer_offsets', 'the committed positions', 'snap'],
@@ -305,7 +305,7 @@
       ['t_out', 2, 0, 'Output records', 'in several partitions', 'int'],
       ['t_off', 3, 0, 'Send offsets', 'the input positions', 'snap'],
       ['t_com', 3, 1, 'Commit', 'a marker in each partition', 'ci'],
-      ['t_coord', 2, 1, 'Coordinator', 'state in __transaction_state', 'mon'],
+      ['t_coord', 2, 1, 'Coordinator', 'state: __transaction_state', 'mon'],
       ['t_rc', 1, 1, 'read_committed', 'stops at the first open one', 'mart'],
       ['t_abort', 0, 1, 'Abort', 'records are skipped', 'qual']
     ],

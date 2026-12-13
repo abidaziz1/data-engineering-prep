@@ -283,6 +283,7 @@ node dev/lint-content.js snowflake        # ids, tiers, code line ranges, diagra
 node dev/smoke.js snowflake --path all    # walks every frame: errors, overflow, text size, stray undefined, markup shown as text
 node dev/e2e.js snowflake                 # clicks every interactive element and asserts the result
 node dev/stats.js snowflake               # minutes per mission and path, content counts
+npm run diagrams                          # every diagram of every tutorial: node and tag text fit inside their boxes, no tag covers a title or an arrow number, and the number on a lit arrow never runs ahead of the "Step N." in the speech bubble
 node dev/analytics-test.js                # the optional visit counting, against a stub
 node dev/build-library.js --check         # the generated library data is current, and the card times match the welcome screens
 node dev/library-test.js                  # the finder, progress bars, the drill (a whole set and the repetition rules) and the paths, in a browser
@@ -383,7 +384,7 @@ Tests intercept analytics requests and send no fabricated traffic to the account
 
 1. Copy `snowflake/` to a new folder and remove its `content/`, `verify/` and the diagram and widget bodies.
 2. Edit `js/config.js`: a new `id` and `storageKey`, the welcome text, the three paths and the map chips. Set `coach` to give the tutorial its own coach (Azure sets Noor, AI sets Ada, and the others keep Sam). A tutorial with many labs can split them over `widgets.js` and `widgets2.js`.
-3. Write diagrams in `js/graphs.js`, labs in `js/widgets.js`, and one file per mission in `js/content/`. Give every scene a tier `t` of 1, 2 or 3. The lint refuses a mission that has no Junior content.
+3. Write diagrams in `js/graphs.js`, labs in `js/widgets.js`, and one file per mission in `js/content/`. Give every scene a tier `t` of 1, 2 or 3. The lint refuses a mission that has no Junior content. A tag that would run past the right edge of a diagram wraps on its own (up to three lines), and the number on an arrow comes from the "Step N." in the speech bubble that lights it. `npm run diagrams` refuses a node or tag text that does not fit, a tag that covers a node title or an arrow number, and an arrow whose number runs ahead of the step.
 4. List each content file in the folder's `index.html`. The lint checks that you did.
 5. Run the check tools above, then add the folder to the front page.
 

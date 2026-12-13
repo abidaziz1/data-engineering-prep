@@ -51,7 +51,7 @@
     ],
     tags: [
       { id: 'tg_replay', x: 20, y: 300, t: 'a batch that runs again', c: 'raw' },
-      { id: 'tg_gone', x: 560, y: 300, t: 'a deleted row keeps its lsn', c: 'mon' }
+      { id: 'tg_gone', x: 640, y: 352, t: 'a deleted row keeps its lsn', c: 'mon' }
     ]
   };
 })();

@@ -25,7 +25,7 @@
       { id: 'mart', x: 890, y: 140, w: 150, h: 172, t: 'MARTS', s: 'tables', c: 'mart', k: 'layer' },
       { id: 'dbt', x: 310, y: 392, w: 250, h: 58, t: 'dbt', s: 'writes the SQL, holds no data', c: 'dbt', k: 'chip' },
       { id: 'bi', x: 640, y: 392, w: 200, h: 58, t: 'BI dashboards', s: 'read the marts', c: 'con', k: 'chip' },
-      { id: 'sh', x: 870, y: 392, w: 200, h: 58, t: 'Secure shares', s: 'partners, other accounts', c: 'con', k: 'chip' },
+      { id: 'sh', x: 870, y: 392, w: 200, h: 58, t: 'Secure shares', s: 'partner accounts', c: 'con', k: 'chip' },
       { id: 'c_roles', x: 0, y: 520, w: 208, h: 52, t: 'ROLES + GRANTS', s: 'who may do what', c: 'sf', k: 'pill' },
       { id: 'c_cost', x: 223, y: 520, w: 208, h: 52, t: 'COST', s: 'warehouse size, credits', c: 'air', k: 'pill' },
       { id: 'c_sec', x: 446, y: 520, w: 208, h: 52, t: 'SECURITY', s: 'keys, masking', c: 'qual', k: 'pill' },
@@ -56,7 +56,7 @@
       { id: 'look', x: 800, y: 20, w: 300, h: 120, t: 'Look around', ss: ['show schemas, show objects', 'what exists already'], c: 'mon' },
       { id: 'gen', x: 800, y: 290, w: 300, h: 120, t: 'Generate the SQL', ss: ['compile the Jinja', 'wrap it in create or merge'], c: 'dbt' },
       { id: 'exec', x: 400, y: 290, w: 300, h: 120, t: 'Run in the warehouse', ss: ['statements in graph order', 'up to the thread count at once'], c: 'air' },
-      { id: 'trail', x: 0, y: 290, w: 300, h: 120, t: 'Leave a trail', ss: ['query comment on each statement', 'run_results.json'], c: 'qual' }
+      { id: 'trail', x: 0, y: 290, w: 300, h: 120, t: 'Leave a trail', ss: ['a comment on each query', 'run_results.json'], c: 'qual' }
     ],
     edges: [
       { id: 's1', a: 'prof', b: 'conn', d: 'M300 80 H400', n: 1, bx: 350, by: 52, pk: 1 },
@@ -66,7 +66,7 @@
       { id: 's5', a: 'exec', b: 'trail', d: 'M400 350 H300', n: 5, bx: 350, by: 322, pk: 1 }
     ],
     tags: [
-      { id: 'tg_meta', x: 800, y: 160, t: 'metadata calls need no running warehouse', c: 'mon' },
+      { id: 'tg_meta', x: 470, y: 170, t: 'metadata calls need no running warehouse', c: 'mon' },
       { id: 'tg_bill', x: 400, y: 430 - 12, t: 'credits are used here, while a statement runs', c: 'air' }
     ]
   };
