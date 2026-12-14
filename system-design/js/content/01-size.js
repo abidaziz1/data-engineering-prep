@@ -24,6 +24,8 @@
   var SIZE30 = { avg: 30e6 / 86400 };
   SIZE30.peak = SIZE30.avg * PEAKX;
   var PARQ_DAY30 = 30e6 * PQ.per_event, JSON_DAY30 = 30e6 * JSONL.per_event;
+  var SIZE_PEAK3 = Math.round(T3.events_per_day / 86400 * PEAKX * 10) / 10, GAP3 = (SIZE_PEAK3 / T3.peak_per_s - 1) * 100;
+  G.expect(SIZE_PEAK3 === 1657.1 && T3.peak_per_s === 1645 && GAP3 > 0 && GAP3 < 1, 'the peak of size_it is within 1% of the peak of the ladder: ' + SIZE_PEAK3 + ' and ' + T3.peak_per_s);
 
   LAB.addChapter({
     id: 'm1', n: 1, title: 'Ask, then size it', short: 'Size', blurb: 'The questions that fix a design, and the numbers that size it', minutes: 55,
@@ -245,7 +247,7 @@
         expl: [
           'The average is the day over 86,400 seconds. The peak is a multiple of it, so one number is enough to carry the shape of the day: the factor from the busiest minute.',
           'Bytes are events times a size, and the size depends on the format. The same call with **' + one(JSONL.per_event) + '** bytes an event shows what JSON lines would cost.',
-          'The numbers are close to the ladder of this mission (' + one(T3.avg_per_s) + ' and ' + one(T3.peak_per_s) + ' a second at year 3). They differ in the last digit, because the ladder rounds the factor and the bytes in whole tenths. Both are estimates.',
+          'The average and the bytes a day are the ladder of this mission at year 3: **' + one(T3.avg_per_s) + '** a second and **' + G.bytes(T3.parquet_bytes_day) + '** a day. The peak is **' + n(SIZE_PEAK3) + '** here and **' + n(T3.peak_per_s) + '** in the ladder. The ladder takes the busiest minute itself, and this function takes the factor **' + one(PEAKX) + '**, which is that minute over the average, rounded to one decimal. A gap of **' + one(GAP3) + '%** is small next to the assumptions, and it is a reason to say "about" aloud.',
           'The checker is you: say the two rates and the two sizes aloud, name the assumptions (the factor, the event size, one copy), and say what you would measure first.'
         ],
         cx: 'The follow-up: **what changes if the app doubles?** The rates double, and the day and the storage double. The factor and the bytes an event do not change, unless the new events have another shape.'
