@@ -19,8 +19,8 @@ PY = sys.executable
 
 # Random ids. A UUID is in the names of files and in the log of Delta. A snapshot id is a number of 15 to 19 digits. A time in the metadata is milliseconds since 1970.
 UUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
-SNAPSHOT = r'(?<![\d.])\d{15,19}(?![\d.])'
-MILLIS = r'(?<![\d.])1[5-9]\d{11}(?![\d.])'
+SNAPSHOT = r'(?<![\d.x])\d{15,19}(?![\d.])'          # the x keeps the hex text of an 8 byte number (0x0100000000000000) from looking like a snapshot id
+MILLIS = r'(?<![\d.x])1[5-9]\d{11}(?![\d.])'
 IDS = re.compile('(?P<u>%s)|(?P<m>%s)|(?P<s>%s)' % (UUID, MILLIS, SNAPSHOT))
 
 

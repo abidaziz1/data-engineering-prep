@@ -2,6 +2,8 @@
 
 Starts from the table of iceberg_tour.py (three days, 150 orders).
 """
+import pathlib
+
 import pyarrow as pa
 from pyiceberg.expressions import And, EqualTo, GreaterThanOrEqual, LessThan
 
@@ -14,6 +16,11 @@ LOCATION = table.location()
 
 def reload():
     return catalog.load_table('sales.orders')
+
+
+def commits():
+    """Every commit writes one metadata file, so the files count the commits (the first one created the table)."""
+    return len(list(pathlib.Path(LOCATION.replace('file://', '')).joinpath('metadata').glob('*.metadata.json')))
 
 
 def rel(uri):
@@ -56,10 +63,11 @@ for status, path, records in entries(table):
 changes = shop.with_status(shop.orders(1, count=10), set(range(1, 11)), 'SHIPPED')
 batch = pa.concat_tables([changes, shop.orders(4, count=5)])
 before = len(table.snapshots())
+commits_before = commits()
 result = table.upsert(batch, join_cols=['order_id'])
 table = reload()
 print('upsert: %d rows in | updated %d | inserted %d | the table has %d rows' % (batch.num_rows, result.rows_updated, result.rows_inserted, rows(table)))
-print('upsert: one call made %d snapshots | %s' % (len(table.snapshots()) - before, ', '.join(s.summary.operation.value for s in table.snapshots()[before:])))
+print('upsert: one call made %d snapshots in %d commit | %s' % (len(table.snapshots()) - before, commits() - commits_before, ', '.join(s.summary.operation.value for s in table.snapshots()[before:])))
 print('upsert: order 5 is %s' % ('back in the table' if 5 in order_ids(table) else 'still gone'))
 
 # 4. Name the snapshot before the upsert, and go back to it.
