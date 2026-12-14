@@ -204,6 +204,323 @@ LAB.real = {
   },
   "tests": {
    "passed": 5
+  },
+  "zone": {
+   "pinned": {
+    "days": [
+     {
+      "day": 1,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 200",
+       "PASS raw.orders: orders equal the orders of the shop: 200",
+       "PASS raw.orders: revenue equals the revenue of the shop: 1584500",
+       "PASS fct_orders: one row for each order: 200",
+       "PASS fct_orders: revenue equals raw.orders: 1584500",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 1584500"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 1: orders 200, order lines 401, stores 12"
+     },
+     {
+      "day": 2,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 230",
+       "PASS raw.orders: orders equal the orders of the shop: 230",
+       "PASS raw.orders: revenue equals the revenue of the shop: 1825000",
+       "PASS fct_orders: one row for each order: 230",
+       "PASS fct_orders: revenue equals raw.orders: 1825000",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 1823200"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 2: orders 60, order lines 120, stores 12"
+     },
+     {
+      "day": 3,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 255",
+       "PASS raw.orders: orders equal the orders of the shop: 255",
+       "PASS raw.orders: revenue equals the revenue of the shop: 2021900",
+       "PASS fct_orders: one row for each order: 255",
+       "PASS fct_orders: revenue equals raw.orders: 2021900",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 2020100"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 3: orders 35, order lines 70, stores 12"
+     },
+     {
+      "day": 2,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 255",
+       "PASS raw.orders: orders equal the orders of the shop: 255",
+       "PASS raw.orders: revenue equals the revenue of the shop: 2021900",
+       "PASS fct_orders: one row for each order: 255",
+       "PASS fct_orders: revenue equals raw.orders: 2021900",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 2020100"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 2: orders 0, order lines 0, stores 12"
+     }
+    ],
+    "from_orders": [
+     [
+      "2026-03-01",
+      174,
+      1375100
+     ],
+     [
+      "2026-03-02",
+      50,
+      394000
+     ],
+     [
+      "2026-03-03",
+      30,
+      251000
+     ]
+    ],
+    "orders_daily": [
+     [
+      "2026-03-01",
+      "east",
+      58,
+      568350
+     ],
+     [
+      "2026-03-01",
+      "north",
+      58,
+      691100
+     ],
+     [
+      "2026-03-01",
+      "south",
+      58,
+      115650
+     ],
+     [
+      "2026-03-02",
+      "east",
+      17,
+      163650
+     ],
+     [
+      "2026-03-02",
+      "north",
+      17,
+      198550
+     ],
+     [
+      "2026-03-02",
+      "south",
+      16,
+      31800
+     ],
+     [
+      "2026-03-03",
+      "east",
+      10,
+      107400
+     ],
+     [
+      "2026-03-03",
+      "north",
+      10,
+      119800
+     ],
+     [
+      "2026-03-03",
+      "south",
+      10,
+      23800
+     ]
+    ]
+   },
+   "unpinned": {
+    "days": [
+     {
+      "day": 1,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 200",
+       "PASS raw.orders: orders equal the orders of the shop: 200",
+       "PASS raw.orders: revenue equals the revenue of the shop: 1584500",
+       "PASS fct_orders: one row for each order: 200",
+       "PASS fct_orders: revenue equals raw.orders: 1584500",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 1584500"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 1: orders 200, order lines 401, stores 12"
+     },
+     {
+      "day": 2,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 230",
+       "PASS raw.orders: orders equal the orders of the shop: 230",
+       "PASS raw.orders: revenue equals the revenue of the shop: 1825000",
+       "PASS fct_orders: one row for each order: 230",
+       "PASS fct_orders: revenue equals raw.orders: 1825000",
+       "PASS orders_daily: revenue equals the orders that were not refunded: 1823200"
+      ],
+      "gate_exit": 0,
+      "load": "loaded day 2: orders 60, order lines 120, stores 12"
+     },
+     {
+      "day": 3,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 255",
+       "PASS raw.orders: orders equal the orders of the shop: 255",
+       "PASS raw.orders: revenue equals the revenue of the shop: 2021900",
+       "PASS fct_orders: one row for each order: 255",
+       "PASS fct_orders: revenue equals raw.orders: 2021900",
+       "FAIL orders_daily: revenue equals the orders that were not refunded: 2074200 (expected 2020100)"
+      ],
+      "gate_exit": 1,
+      "load": "loaded day 3: orders 35, order lines 70, stores 12"
+     },
+     {
+      "day": 2,
+      "dbt": {
+       "ERROR": 0,
+       "PASS": 22,
+       "SKIP": 0,
+       "TOTAL": 22,
+       "WARN": 0
+      },
+      "gate": [
+       "PASS raw.orders: rows equal distinct ids: 255",
+       "PASS raw.orders: orders equal the orders of the shop: 255",
+       "PASS raw.orders: revenue equals the revenue of the shop: 2021900",
+       "PASS fct_orders: one row for each order: 255",
+       "PASS fct_orders: revenue equals raw.orders: 2021900",
+       "FAIL orders_daily: revenue equals the orders that were not refunded: 2074200 (expected 2020100)"
+      ],
+      "gate_exit": 1,
+      "load": "loaded day 2: orders 0, order lines 0, stores 12"
+     }
+    ],
+    "from_orders": [
+     [
+      "2026-02-28",
+      25,
+      189500
+     ],
+     [
+      "2026-03-01",
+      194,
+      1537650
+     ],
+     [
+      "2026-03-02",
+      35,
+      292950
+     ]
+    ],
+    "orders_daily": [
+     [
+      "2026-02-28",
+      "east",
+      10,
+      99550
+     ],
+     [
+      "2026-02-28",
+      "north",
+      10,
+      122350
+     ],
+     [
+      "2026-02-28",
+      "south",
+      10,
+      21700
+     ],
+     [
+      "2026-03-01",
+      "east",
+      65,
+      640300
+     ],
+     [
+      "2026-03-01",
+      "north",
+      66,
+      772500
+     ],
+     [
+      "2026-03-01",
+      "south",
+      63,
+      124850
+     ],
+     [
+      "2026-03-02",
+      "east",
+      12,
+      127450
+     ],
+     [
+      "2026-03-02",
+      "north",
+      11,
+      139000
+     ],
+     [
+      "2026-03-02",
+      "south",
+      12,
+      26500
+     ]
+    ]
+   },
+   "zone": "America/Chicago"
   }
  },
  "files": {
@@ -395,6 +712,8 @@ LAB.real = {
   "run.day3_fail": "airflow dags test brewline_daily 2026-03-03\nDAG run: failed\n  extract_load  success\n  dbt_build     failed\n  quality_gate  not run\n  publish       not run\n  loaded day 3: orders 35, order lines 70, stores 12\n  dbt: PASS=14 ERROR=1 SKIP=7 of 22\n  failed test: relationships_stg_order_lines_sku__sku__ref_product_prices_",
   "run.day3_fix": "airflow dags test brewline_daily 2026-03-03\nDAG run: success\n  extract_load  success\n  dbt_build     success\n  quality_gate  success\n  publish       success\n  loaded day 3: orders 9, order lines 18, stores 12\n  dbt: PASS=22 ERROR=0 SKIP=0 of 22\n  PASS raw.orders: rows equal distinct ids: 255\n  PASS raw.orders: orders equal the orders of the shop: 255\n  PASS raw.orders: revenue equals the revenue of the shop: 2021900\n  PASS fct_orders: one row for each order: 255\n  PASS fct_orders: revenue equals raw.orders: 2021900\n  PASS orders_daily: revenue equals the orders that were not refunded: 2020100\n  published orders_daily: 9 rows\n  published fct_orders: 255 rows\n  published dim_store: 12 rows",
   "tests.run": "pytest -q tests\n5 passed",
-  "tool.versions": "dlt 1.33.0 with DuckDB 2.0.1, dbt 1.12.8 with dbt-duckdb 1.11.1, Airflow 3.4.0"
+  "tool.versions": "dlt 1.33.0 with DuckDB 2.0.1, dbt 1.12.8 with dbt-duckdb 1.11.1, Airflow 3.4.0",
+  "zone.pinned": "TZ=America/Chicago make manual-3        # the profile as it ships\n  loaded day 3: orders 35, order lines 70, stores 12\n  dbt: PASS=22 ERROR=0 SKIP=0 of 22\n  PASS raw.orders: rows equal distinct ids: 255\n  PASS raw.orders: orders equal the orders of the shop: 255\n  PASS raw.orders: revenue equals the revenue of the shop: 2021900\n  PASS fct_orders: one row for each order: 255\n  PASS fct_orders: revenue equals raw.orders: 2021900\n  PASS orders_daily: revenue equals the orders that were not refunded: 2020100\nexit code 0",
+  "zone.unpinned": "TZ=America/Chicago make manual-3        # the profile without the TimeZone line\n  loaded day 3: orders 35, order lines 70, stores 12\n  dbt: PASS=22 ERROR=0 SKIP=0 of 22\n  PASS raw.orders: rows equal distinct ids: 255\n  PASS raw.orders: orders equal the orders of the shop: 255\n  PASS raw.orders: revenue equals the revenue of the shop: 2021900\n  PASS fct_orders: one row for each order: 255\n  PASS fct_orders: revenue equals raw.orders: 2021900\n  FAIL orders_daily: revenue equals the orders that were not refunded: 2074200 (expected 2020100)\nexit code 1"
  }
 };

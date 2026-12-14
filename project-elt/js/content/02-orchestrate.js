@@ -48,7 +48,7 @@
         id: 'm2-gate', t: 1, src: 'rec', title: 'source_vs_warehouse.py: the gate', file: 'source_vs_warehouse.py', lang: 'python', code: GATE,
         steps: [
           { say: 'The gate is a short program that compares two things that dbt cannot compare: the warehouse and the **source**. Press Next.', lines: null },
-          { say: 'It first finds the **newest day that the warehouse holds**. A run for an old day (a backfill) must compare with the shop as of that day, because the warehouse is already there.', lines: G.span(GATE, /^def latest_day/, /return \(newest/) },
+          { say: 'It first finds the **newest day that the warehouse holds**. A run for an old day (a backfill) must compare with the shop as of that day, because the warehouse is already there. The date is taken **in UTC**, like the days of the shop.', lines: G.span(GATE, /^def latest_day/, /return \(newest/) },
           { say: 'Then it compares: **rows against distinct ids**, the **orders** and the **revenue** of the shop with the raw table, and the marts with the raw table.', lines: G.span(GATE, /raw_rows, raw_distinct = /, /orders_daily: revenue equals/) },
           { say: 'Each check prints `PASS` or `FAIL`, and the program **exits with 1** if any failed. That exit code is what makes Airflow stop before the publish step.', lines: G.span(GATE, /for name, ok, got, want in checks/, /return all\(/) }
         ]

@@ -56,3 +56,25 @@ module.exports.daily = table => {
   [...table.values()].filter(o => o.status !== 'REFUNDED').forEach(o => { const day = new Date(o.ts).toISOString().slice(0, 10), k = day + '|' + REGIONS[o.store % 3], r = g.get(k) || [0, 0]; r[0]++; r[1] += o.total; g.set(k, r); });
   return [...g.keys()].sort().map(k => { const [d, reg] = k.split('|'); return [d, reg, g.get(k)[0], g.get(k)[1]]; });
 };
+// The date of an order on a machine whose clock is `offsetMin` minutes away from UTC (Chicago in March is -360): the date of its last change on that clock.
+const dateOn = (o, offsetMin) => new Date(o.ts + offsetMin * 60000).toISOString().slice(0, 10);
+// What the orders say for each date, without the refunded orders: [date, orders, revenue].
+module.exports.byDate = (table, offsetMin) => {
+  const g = new Map();
+  [...table.values()].filter(o => o.status !== 'REFUNDED').forEach(o => { const k = dateOn(o, offsetMin), r = g.get(k) || [0, 0]; r[0]++; r[1] += o.total; g.set(k, r); });
+  return [...g.keys()].sort().map(k => [k, g.get(k)[0], g.get(k)[1]]);
+};
+// The incremental daily mart as dbt builds it after each of the loads in `days`, on a machine at `offsetMin` from UTC. The first build takes every order. A later build takes only the orders whose date is
+// at least one day before the newest date that the mart holds, deletes the rows whose key (date, region) it is about to write, and inserts them. A row whose key it does not write stays as it is.
+module.exports.incrementalDaily = (days, offsetMin) => {
+  const REGIONS = ['north', 'south', 'east'], mart = new Map();
+  days.forEach((d, i) => {
+    const live = [...runs(days.slice(0, i + 1)).table.values()].filter(o => o.status !== 'REFUNDED');
+    const newest = [...mart.keys()].map(k => k.split('|')[0]).sort().pop();
+    const from = i === 0 ? null : new Date(Date.parse(newest + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+    const g = new Map();
+    live.filter(o => from === null || dateOn(o, offsetMin) >= from).forEach(o => { const k = dateOn(o, offsetMin) + '|' + REGIONS[o.store % 3], r = g.get(k) || [0, 0]; r[0]++; r[1] += o.total; g.set(k, r); });
+    g.forEach((v, k) => mart.set(k, v));
+  });
+  return [...mart.keys()].sort().map(k => { const [dt, reg] = k.split('|'); return [dt, reg, mart.get(k)[0], mart.get(k)[1]]; });
+};

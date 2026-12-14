@@ -4,6 +4,15 @@
   var C = G.counts, X = G.text, n = G.n;
   var RUNS = C('runs'), F3 = RUNS.day3_fail, X3 = RUNS.day3_fix, AF = C('after_failed_day3'), A3 = C('after_day3'), A2 = C('after_day2');
   var SNAP = G.table('snapshot.store4').rows, OD = G.table('orders_daily').rows, ODF = G.file('dbt/models/marts/orders_daily.sql');
+  var Z = C('zone'), ZU = Z.unpinned, ZP = Z.pinned;
+  var sumCol = function (rows, i) { return rows.reduce(function (a, r) { return a + r[i]; }, 0); };
+  var martOn = function (rows, date, i) { return sumCol(rows.filter(function (r) { return r[0] === date; }), i); };
+  var Z_REV = sumCol(ZU.orders_daily, 3), Z_TRUE = sumCol(ZU.from_orders, 2), Z_OLD = martOn(ZU.orders_daily, '2026-02-28', 2) - ZU.from_orders[0][1];
+  G.expect(Z.zone === 'America/Chicago' && ZU.days.map(function (d) { return d.gate_exit; }).join() === '0,0,1,1' && ZU.days[2].gate.filter(function (l) { return /^FAIL/.test(l); }).length === 1 && /^FAIL orders_daily/.test(ZU.days[2].gate[5]) && ZU.days[2].dbt.PASS === 22,
+    'on a clock in Chicago and without the setting, dbt passes 22 of 22 and the gate fails only its sixth check, on day 3 and on the backfill');
+  G.expect(ZU.from_orders[0][0] === '2026-02-28' && ZU.from_orders[0][1] === 25 && martOn(ZU.orders_daily, '2026-02-28', 2) === 30 && Z_OLD === 5 && Z_REV === 2074200 && Z_TRUE === 2020100 && Z_REV - Z_TRUE === 54100,
+    'without the setting the bucket of 28 February holds 30 orders where 25 belong, and the mart is 54,100 cents above the orders');
+  G.expect(ZP.days.every(function (d) { return d.gate_exit === 0 && d.dbt.PASS === 22; }) && JSON.stringify(ZP.orders_daily) === JSON.stringify(OD), 'with the setting, a clock in Chicago gives the mart of the UTC runs and passes the gate');
   G.expect(F3.state === 'failed' && F3.tasks.extract_load === 'success' && F3.tasks.dbt_build === 'failed' && F3.tasks.quality_gate === 'not run' && F3.tasks.publish === 'not run' && F3.dbt.PASS === 14 && F3.dbt.ERROR === 1 && F3.dbt.SKIP === 7 && F3.dbt_fail.join() === 'relationships_stg_order_lines_sku__sku__ref_product_prices_', 'day 3 fails at dbt_build: 14 pass, 1 error, 7 skipped, and the gate and the publish step do not run');
   G.expect(F3.dbt_skip.length === 7 && F3.dbt_skip.indexOf('main.fct_orders') >= 0 && F3.dbt_skip.indexOf('main.orders_daily') >= 0 && F3.dbt_skip.indexOf('main.dim_store') < 0, 'dbt skipped fct_orders, its tests and orders_daily, and not dim_store');
   G.expect(AF.raw_orders === 255 && AF.fct_orders === 230 && AF.orders_daily === 6 && AF.unpriced_lines === 1 && AF.unpriced_sku === 'CAPSULE-10', 'after the failed day 3 the raw table has 255 orders and the marts 230, and one line has an unpriced SKU');
@@ -205,6 +214,61 @@
         ],
         tell: 'The pipeline failed closed as designed, but nothing told anyone, so the dashboard was stale for two days. I added a failure callback to the team channel and a freshness check on the marts, and I put the date of the data on the dashboard.',
         prevent: ['A **failure callback** on the DAG', 'A **freshness check** that alerts on old data', 'Show the **age of the data** on every dashboard']
+      }),
+
+      B.term({
+        id: 'm3-tz-run', t: 2, src: 'rec', title: 'Day 3 on a laptop in Chicago',
+        say: 'The same code and the same three days, on a laptop whose clock is in Chicago, with the dbt profile as it was before it set the time zone. Read the last check.',
+        lines: function () { return G.plain(X('zone.unpinned')); },
+        after: 'dbt passed **22** of **22**, and the raw table matches the shop. Only the sixth check fails: the daily mart holds **' + n(Z_REV) + '** cents, and the orders say **' + n(Z_TRUE) + '**. It is **' + n(Z_REV - Z_TRUE) + '** cents too high. On a clock set to UTC the same days pass all six checks.',
+        afterKind: 'warn',
+        doneSay: 'The gate caught what dbt could not see.'
+      }),
+
+      B.cmp({
+        id: 'm3-tz-cmp', t: 2, src: 'rec', title: 'The daily mart in Chicago, next to what the orders say',
+        say: 'Three dates, on the Chicago clock. Press Next to compare the mart with the orders.',
+        cols: ['Date in Chicago', 'Orders in the mart', 'Orders that belong there', 'Cents too high'],
+        hl: 3,
+        rows: ZU.from_orders.map(function (r) { return [r[0], String(martOn(ZU.orders_daily, r[0], 2)), String(r[1]), n(martOn(ZU.orders_daily, r[0], 3) - r[2])]; }),
+        steps: [
+          { upto: 1, say: 'On a Chicago clock, **28 February** lasts until 06:00 UTC on 1 March, so the early orders of day 1 got that date. The mart holds **' + martOn(ZU.orders_daily, '2026-02-28', 2) + '** orders for it, and only **' + ZU.from_orders[0][1] + '** belong there. **' + Z_OLD + '** orders are counted twice.' },
+          { upto: 3, say: 'The other two dates agree. The mart is right everywhere except in one bucket that the rebuild never reached.' }
+        ]
+      }),
+
+      B.quiz({
+        id: 'm3-tz-q', t: 2, src: 'rec',
+        q: 'On the Chicago clock, five orders are counted twice in the mart, and the raw table is right. What happened?',
+        opts: [
+          { t: 'The load wrote five orders twice', fb: 'The first check of the gate passed: the raw table has 255 rows and 255 distinct ids.' },
+          { t: 'The model rebuilds only the dates from one day before its newest date. It never rebuilt 28 February, where five orders that changed on day 3 still stood', fb: '' },
+          { t: 'dbt skipped a test', fb: 'dbt passed 22 of 22.' },
+          { t: 'The shop sent a wrong total', fb: 'The revenue of the raw table equals the shop: the third check passed.' }
+        ],
+        ok: 1, why: 'On day 3 the incremental model rebuilds only the dates from **one day before the newest date** in the mart. On the Chicago clock the newest date was **2 March**, so it rebuilt 1 and 2 March and never 28 February. Five orders that changed on day 3 moved to 2 March, and their old rows stayed in the bucket of 28 February. On a UTC clock the same five orders stood on **1 March**, which is inside the window.'
+      }),
+
+      B.incident({
+        id: 'm3-inc3', t: 2, src: 'rec', title: 'Incident: the gate fails on one laptop and nowhere else', time: '09:15',
+        alert: '**A colleague in Chicago runs the pipeline for 3 March, and the gate fails on the daily mart.** The same code passes in CI, where the clock is UTC. dbt is green: 22 of 22.',
+        clues: ['Only the sixth check fails, and it is about the mart', 'The load, the models and the tests are right', 'The two machines differ in one thing: the clock'],
+        opts: [
+          { t: 'Set the time zone of the dbt session to UTC in the profile, and run the three days again on the Chicago machine', fb: '' },
+          { t: 'Rebuild `orders_daily` with a full refresh on that laptop', fb: 'It gives the right numbers once. The next incremental run on that machine builds the wrong buckets again.' },
+          { t: 'Tell the colleague to run the pipeline in CI only', fb: 'The bug stays in the code, and every machine with another clock gets it.' },
+          { t: 'Loosen the sixth check so that small differences pass', fb: 'The difference is 54,100 cents. A gate that lets that pass is not a gate.' }
+        ],
+        best: 0,
+        why: 'The recording shows both halves. Without the setting, the gate failed on day 3 and on the backfill: the mart held **' + n(Z_REV) + '** cents and the orders **' + n(Z_TRUE) + '**. With one line in the profile, `TimeZone: UTC`, the same days on the same Chicago clock gave the mart of the UTC runs, and all **6** checks passed.',
+        checks: [
+          ['Find which check fails', 'The sixth: the mart, not the raw table.'],
+          ['Compare the machines', 'Same code, same data. The clock differs.'],
+          ['Find the cast', '`cast(updated_at as date)` uses the time zone of the session.'],
+          ['Fix and prove', 'Set TimeZone to UTC, run the days again, read the gate.']
+        ],
+        tell: 'The gate failed on one laptop, dbt was green, and the raw table matched the shop, so the load was right. The mart was ' + n(Z_REV - Z_TRUE) + ' cents too high, and the only difference between the machines was the clock. A cast from a timestamp with a time zone to a date uses the time zone of the session, so a laptop in Chicago put the early orders of 1 March on 28 February, and the incremental model never rebuilt that date. I set the time zone to UTC in the dbt profile, so that every machine counts days the way the shop does, and I ran the three days again on a Chicago clock to prove it.',
+        prevent: ['Set the **time zone of the session** in the profile, and take dates in UTC in code', 'Run the tests in **two time zones** in CI', 'Keep the **lookback** wide enough for the oldest change that the source can send']
       }),
 
       B.recap({

@@ -75,8 +75,8 @@
       var out = [];
       if (o.cmd) out.push({ c: 'cmd', t: '$ ' + o.cmd, d: 350 });
       text.split('\n').forEach(function (ln) {
-        if (/^(python|airflow|pytest|dbt|make)( |$)/.test(ln)) { out.push({ c: 'cmd', t: '$ ' + ln, d: 350 }); return; }      /* a recorded text holds the command that ran, then what it printed */
-        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|Error|failed|^E |Traceback|ERROR/.test(ln) ? 'err' : 'out';
+        if (/^(TZ=\S+ )?(python|airflow|pytest|dbt|make)( |$)/.test(ln)) { out.push({ c: 'cmd', t: '$ ' + ln, d: 350 }); return; }      /* a recorded text holds the command that ran, then what it printed */
+        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|FAIL\b|Error|failed|^E |Traceback|ERROR|^exit code [1-9]/.test(ln) ? 'err' : 'out';
         out.push({ c: c, t: ln, d: o.d || 40 });
       });
       return out;

@@ -55,6 +55,32 @@ eq(RUNS.day3_fail.gate, [], 'the gate did not run on the failed day');
 eq(C('first_gate').lines, ['PASS raw.orders: rows equal distinct ids: 255', 'FAIL raw.orders: orders equal the orders of the shop: 255 (expected 230)', 'FAIL raw.orders: revenue equals the revenue of the shop: ' + M.revenue(M.sorted(3)) + ' (expected ' + M.revenue(M.sorted(2)) + ')',
   'FAIL fct_orders: one row for each order: 255 (expected 230)', 'PASS fct_orders: revenue equals raw.orders: ' + M.revenue(M.sorted(3)), 'FAIL orders_daily: revenue equals the orders that were not refunded: ' + nonRef(3) + ' (expected ' + nonRef(2) + ')'], 'the first version of the gate compares day 3 with day 2');
 eq(C('first_gate').exit, 1, 'the first version of the gate exits with 1');
+// ---- the same pipeline on a machine in another time zone ----------------------------------------------------------------------------------------------------------------------------------------
+// Chicago is six hours behind UTC in March (summer time starts on 8 March). The days are the same: 1, 2 and 3, and then the backfill of day 2, with the price already in the seed.
+const Z = C('zone'), CHI = -360, zdays = [1, 2, 3, 2], zdetail = M.runDetail(zdays).out, zfinal = M.runDetail(zdays.slice(0, 3)).table;
+eq(Z.zone, 'America/Chicago', 'the recorded time zone is the one that the lessons name');
+['unpinned', 'pinned'].forEach(w => {
+  eq(Z[w].days.map(d => d.day), zdays, 'the ' + w + ' runs are the days 1, 2, 3 and the backfill of day 2');
+  eq(Z[w].days.map(d => d.load), zdays.map((d, i) => 'loaded day ' + d + ': orders ' + zdetail[i].orders + ', order lines ' + zdetail[i].lines + ', stores 12'), 'the ' + w + ' loads wrote what the cursor and the lookback give (200, 60, 35 and 0 orders)');
+  Z[w].days.forEach(d => eq(d.dbt, { ERROR: 0, PASS: 22, SKIP: 0, TOTAL: 22, WARN: 0 }, 'dbt passes all 22 on day ' + d.day + ' in the ' + w + ' run: the time zone breaks no test'));
+});
+// with the setting, a machine in Chicago gives the numbers of the UTC runs
+eq(Z.pinned.orders_daily, M.incrementalDaily(zdays, 0), 'with TimeZone set to UTC the mart in Chicago equals the model of the mart in UTC');
+eq(Z.pinned.orders_daily, T('orders_daily').rows, 'with TimeZone set to UTC the mart in Chicago equals the mart of the five runs through Airflow');
+eq(Z.pinned.from_orders, M.byDate(zfinal, 0), 'with TimeZone set to UTC the orders say the same as the mart');
+eq(Z.pinned.days.map(d => d.gate_exit), [0, 0, 0, 0], 'with TimeZone set to UTC the gate passes on all four runs');
+eq(Z.pinned.days.map(d => d.gate), [gate(200, M.revenue(M.sorted(1)), nonRef(1)), gate(230, M.revenue(M.sorted(2)), nonRef(2)), gate(255, M.revenue(M.sorted(3)), nonRef(3)), gate(255, M.revenue(M.sorted(3)), nonRef(3))], 'with TimeZone set to UTC the six lines of each gate');
+// without it, the dates are Chicago dates, and the rebuild of the last two dates never touches the rows of 28 February that no order owns any more
+const stale = M.incrementalDaily(zdays, CHI), staleRevenue = stale.reduce((a, r) => a + r[3], 0);
+eq(Z.unpinned.orders_daily, stale, 'without the setting the mart in Chicago is what the incremental rule gives on Chicago dates: a bucket of 28 February that the rebuild never reaches');
+eq(Z.unpinned.from_orders, M.byDate(zfinal, CHI), 'without the setting the orders say 25 orders for 28 February, 194 for 1 March and 35 for 2 March');
+eq(stale.filter(r => r[0] === '2026-02-28').reduce((a, r) => a + r[2], 0) - M.byDate(zfinal, CHI)[0][1], 5, 'five orders are counted twice: in the old bucket of 28 February and in the bucket of their last change');
+eq(staleRevenue - nonRef(3), 54100, 'the mart is 54,100 cents above the orders');
+eq(Z.unpinned.days.map(d => d.gate_exit), [0, 0, 1, 1], 'without the setting the gate passes on days 1 and 2 and fails on day 3 and on the backfill');
+const bad = 'FAIL orders_daily: revenue equals the orders that were not refunded: ' + staleRevenue + ' (expected ' + nonRef(3) + ')', g3 = gate(255, M.revenue(M.sorted(3)), nonRef(3)).slice(0, 5).concat([bad]);
+eq(Z.unpinned.days.map(d => d.gate), [gate(200, M.revenue(M.sorted(1)), nonRef(1)), gate(230, M.revenue(M.sorted(2)), nonRef(2)), g3, g3], 'without the setting only the sixth check of the gate fails, on day 3 and on the backfill');
+eq(X('zone.unpinned').split('\n'), ['TZ=America/Chicago make manual-3        # the profile without the TimeZone line', '  loaded day 3: orders 35, order lines 70, stores 12', '  dbt: PASS=22 ERROR=0 SKIP=0 of 22'].concat(g3.map(l => '  ' + l), ['exit code 1']), 'the replay of the unpinned day 3');
+eq(X('zone.pinned').split('\n'), ['TZ=America/Chicago make manual-3        # the profile as it ships', '  loaded day 3: orders 35, order lines 70, stores 12', '  dbt: PASS=22 ERROR=0 SKIP=0 of 22'].concat(gate(255, M.revenue(M.sorted(3)), nonRef(3)).map(l => '  ' + l), ['exit code 0']), 'the replay of the pinned day 3');
 // ---- the rest -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 eq(RUNS.day1.publish, ['published orders_daily: 3 rows', 'published fct_orders: 200 rows', 'published dim_store: 12 rows'], 'what the first run published');
 eq(RUNS.day3_fail.publish, [], 'nothing was published on the failed day');

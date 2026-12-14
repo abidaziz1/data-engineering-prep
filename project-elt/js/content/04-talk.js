@@ -5,7 +5,10 @@
   var RUNS = C('runs'), D1 = RUNS.day1, F3 = RUNS.day3_fail, X3 = RUNS.day3_fix, BF = RUNS.backfill2, A1 = C('after_day1'), A2 = C('after_day2'), AF = C('after_failed_day3'), A3 = C('after_day3'), FG = C('first_gate'), T = C('tests');
   G.expect(T.passed === 5, 'the five tests of the shop pass');
 
-  var QA = [['qa-walk', 1], ['qa-merge', 1], ['qa-tests', 1], ['qa-orch', 1], ['qa-backfill', 1], ['qa-failclosed', 2], ['qa-gate', 2], ['qa-scale', 2], ['qa-monitor', 2], ['qa-change', 2]];
+  var ZU = C('zone').unpinned, ZU_REV = ZU.orders_daily.reduce(function (a, r) { return a + r[3]; }, 0), ZU_TRUE = ZU.from_orders.reduce(function (a, r) { return a + r[2]; }, 0);
+  G.expect(ZU_REV - ZU_TRUE === 54100, 'the mart on the Chicago clock without the setting is 54,100 cents above the orders');
+
+  var QA = [['qa-walk', 1], ['qa-merge', 1], ['qa-tests', 1], ['qa-orch', 1], ['qa-backfill', 1], ['qa-failclosed', 2], ['qa-gate', 2], ['qa-scale', 2], ['qa-monitor', 2], ['qa-timezone', 2], ['qa-change', 2]];
 
   LAB.addChapter({
     id: 'm4', n: 4, title: 'Defend it', short: 'Defend', blurb: 'The two-minute story, the questions of a review, and what you would change', minutes: 28,
@@ -118,6 +121,16 @@
         fu: [['Page or message?', 'A message in working hours for a stale mart, a page only when a deadline is at risk.'], ['What is a good SLA?', 'The one that the readers asked for, and measured.']],
         trap: 'Alerting on everything.',
         real: 'Describe an alert that you tuned.'
+      }),
+
+      B.qa({
+        id: 'qa-timezone', t: 2, tag: 'Project', secs: 60,
+        q: 'The same pipeline gives different numbers on two machines. Where do you look first, and how do you stop it?',
+        pts: ['The clock', 'A cast of a timestamp to a date', 'The incremental window', 'Pin the zone, test two'],
+        short: 'I start with what differs between the machines, and the **clock** is the first suspect. In this project a laptop in **Chicago** failed the gate on day 3. dbt passed **22** of **22** and the raw table matched the shop, so only the daily mart was wrong: **' + n(ZU_REV - ZU_TRUE) + '** cents too high. A cast from a timestamp with a time zone to a date uses the time zone of the **session**, so the early orders of 1 March landed on 28 February, and the incremental model never rebuilt that date: **5** orders were counted twice. The fix was one line in the dbt profile, `TimeZone: UTC`. The gate had the same plain cast, so it takes its dates in UTC now too. I ran the three days again on the Chicago clock to prove it: the mart equals the UTC mart, and all **6** checks pass. To keep it fixed I would run the tests in **two time zones**.',
+        fu: [['Why UTC and not the time zone of the business?', 'Store the instant in UTC. A report for a business in one time zone may need local dates, and then I convert at the edge, on purpose, and test it.'], ['What about daylight saving?', 'A local day can have 23 or 25 hours. The recording ran in March before the change of clock, so it says nothing about it.']],
+        trap: 'Saying "we store everything in UTC" and never saying where the cast to a date happens.',
+        real: 'Describe a bug that appeared on one machine, one region or one time zone.'
       }),
 
       B.qa({

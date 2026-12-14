@@ -5,7 +5,7 @@
  2. Every Python snippet of the lessons is parsed by Python, which checks the syntax and nothing else. The tests of the project (pytest) pass.
  3. The four bug hunts are run on the real project, next to their fixes: the bad snippet replaces the file of the project, the pipeline runs with dlt and dbt, and the result must be what the lesson says.
     The fix of each hunt is the file as it ships.
- 4. The lab data: check_widgets.js works the numbers out again with model.js, which shares nothing with the lab, and fourteen changes to the recording must make it fail.
+ 4. The lab data: check_widgets.js works the numbers out again with model.js, which shares nothing with the lab (the five runs through Airflow, and the same days on a machine in Chicago), and twenty changes to the recording must make it fail.
  5. The lint of the walkthrough (dev/lint-content.js).
  6. With --recapture the whole recording is made again (the DAG runs five times through Airflow, about 2 minutes) and compared with js/real.js. Nothing is timed. The only allowance is the date.
  7. With --browser the run lab is driven in Chromium (e2e_labs.js), and six changes to the lab code must make that test fail.
@@ -111,7 +111,9 @@ for sc in DUMP['code']:
 shown = {sc['file'] for sc in DUMP['code'] if sc['type'] == 'code'}
 expect({'shop_api.py', 'load_orders.py', 'fct_orders.sql', 'brewline_daily.py', 'source_vs_warehouse.py'} <= shown, 'the lessons show the main files of the project', 'code screens')
 for c in DUMP['commands']:
-    expect(re.match(r'^(airflow dags test brewline_daily \d{4}-\d\d-\d\d|pytest -q tests|python quality/source_vs_warehouse\.py --day \d)', c['cmd']) is not None, 'the command of %s is a command of the project: %s' % (c['id'], c['cmd']), 'commands')
+    expect(re.match(r'^(airflow dags test brewline_daily \d{4}-\d\d-\d\d|pytest -q tests|python quality/source_vs_warehouse\.py --day \d|TZ=America/Chicago make manual-\d( |$))', c['cmd']) is not None, 'the command of %s is a command of the project: %s' % (c['id'], c['cmd']), 'commands')
+
+expect('\nmanual-%:' in F['Makefile'], 'the Makefile has the target manual-N that the replay of the Chicago run shows', 'commands')
 
 
 def parses(text):
@@ -258,6 +260,12 @@ MUTATIONS = [
     ('a first gate that failed 3 checks', lambda d: d['counts']['first_gate']['lines'].__setitem__(1, 'PASS raw.orders: orders equal the orders of the shop: 255')),
     ('a daily mart with one order too many', lambda d: d['tables']['orders_daily']['rows'][0].__setitem__(2, 59)),
     ('four pytest tests', lambda d: d['counts']['tests'].__setitem__('passed', 4)),
+    ('a mart in Chicago, without the setting, with 8 orders on 28 February', lambda d: d['counts']['zone']['unpinned']['orders_daily'][0].__setitem__(2, 8)),
+    ('a run in Chicago, without the setting, where the gate passed on day 3', lambda d: d['counts']['zone']['unpinned']['days'][2].__setitem__('gate_exit', 0)),
+    ('a gate line in Chicago, without the setting, with the revenue off by one cent', lambda d: d['counts']['zone']['unpinned']['days'][2]['gate'].__setitem__(5, d['counts']['zone']['unpinned']['days'][2]['gate'][5].replace('2074200', '2074201'))),
+    ('the orders in Chicago, without the setting, saying 30 orders for 28 February', lambda d: d['counts']['zone']['unpinned']['from_orders'][0].__setitem__(1, 30)),
+    ('a mart in Chicago, with the setting, with one order too many', lambda d: d['counts']['zone']['pinned']['orders_daily'][0].__setitem__(2, 59)),
+    ('a replay that says the gate passed without the setting', lambda d: d['text'].__setitem__('zone.unpinned', d['text']['zone.unpinned'].replace('FAIL', 'PASS'))),
 ]
 for label, fn in MUTATIONS:
     data = mut(fn)
