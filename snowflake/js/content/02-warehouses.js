@@ -92,14 +92,14 @@
       B.cmp({
         id: 'm2-tools', t: 1, title: 'Scale up, scale out, or something else',
         say: 'When a workload is slow, there are four common levers. Interviewers love asking which one you would pull. Press Next to see each row.',
-        cols: ['', 'Scale up (bigger size)', 'Scale out (multi-cluster)', 'Query acceleration', 'Fix the data access'],
+        cols: ['', 'Scale up', 'Scale out', 'Query acceleration', 'Fix data access'],
         rows: [
           ['Use it for', 'One big slow query: large scans, heavy joins, spilling', 'Many users at once, queries waiting in a queue', 'A few very large scans on a warehouse that otherwise runs small queries', 'Queries that read far more data than they need'],
           ['It does not help', 'Concurrency. Fifty queries still queue', 'A single slow query', 'Queries that are already short', 'Compute-bound work on well-pruned data'],
           ['What it costs', 'Credits per hour double with each size', 'Each running cluster bills at the full rate', 'Extra serverless credits', 'Engineering time, plus clustering credits if you recluster']
         ],
         steps: [
-          { upto: 1, say: 'What each lever is for. A bigger warehouse helps one heavy query. More clusters help many users. Query acceleration offloads big scans. Fixing data access makes every query read less.' },
+          { upto: 1, say: 'What each lever is for. Scale up is a bigger size and helps one heavy query. Scale out is more clusters and helps many users. Query acceleration offloads big scans. Fixing data access makes every query read less.' },
           { upto: 2, say: 'What each one does not fix. Most wrong answers in interviews are here: a bigger warehouse does not fix queueing, and more clusters do not fix a slow query.' },
           { upto: 3, say: 'And what each costs. Say the cost every time you recommend one.' }
         ],

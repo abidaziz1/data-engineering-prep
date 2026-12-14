@@ -203,7 +203,7 @@
       B.cmp({
         id: 'm6-compare', t: 2, title: 'Streams and tasks, dynamic tables, dbt, or an orchestrator',
         say: 'Four ways to build the same pipeline. Interviewers want to hear that you can choose, and that you know what each one costs. Press Next to see each row.',
-        cols: ['', 'Streams and tasks', 'Dynamic tables', 'dbt incremental models', 'Orchestrator (Airflow)'],
+        cols: ['', 'Streams and tasks', 'Dynamic tables', 'dbt incremental', 'Orchestrator'],
         rows: [
           ['You write', 'A stream, a task, the MERGE and the schedule', 'One SELECT and a target lag', 'A SELECT with incremental logic, tests and docs', 'DAGs that call SQL, dbt or Snowflake'],
           ['Best for', 'Custom change handling, deletes, procedural steps', 'Declarative transformations with a freshness target', 'Tested, documented, reviewed transformations', 'Workflows across several systems'],
