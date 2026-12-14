@@ -224,7 +224,7 @@
   W.layoutlab = (function () {
     var LAY = ['by day', 'by hour', 'by five minutes'], QS = ['one day', 'one hour', 'one user, all month'];
     function q(l, k) { var r = G.table('layout.queries').rows.filter(function (x) { return x[0] === l && x[1] === k; })[0]; if (!r) throw new Error('layout.queries has no row ' + l + ' / ' + k); return { read: r[2], total: r[3], data: r[4], bytes: r[5], matched: r[6] }; }
-    function sortRow(f, k) { var r = G.table('layout.sorts').rows.filter(function (x) { return x[0] === f && x[1] === k; })[0]; if (!r) throw new Error('layout.sorts has no row ' + f + ' / ' + k); return { groups: r[2], kept: r[3], data: r[4], bytes: r[5] }; }
+    function sortRow(f, k) { var r = G.table('layout.sorts').rows.filter(function (x) { return x[0] === f && x[1] === k; })[0]; if (!r) throw new Error('layout.sorts has no row ' + f + ' / ' + k); return { groups: r[2], kept: r[3], bytes: r[4], data: G.bytes(r[4]) }; }
     return {
       steps: function () { return 1; },
       hint: 'Pick what to look at, then a layout and a question.',
@@ -247,7 +247,7 @@
           var sr = sortRow(st.f, st.sq), tot = sr.groups;
           out += row('File', chips(['in arrival order', 'sorted by user'], st.f, 'lo-f'));
           out += row('Question', chips(['one user', 'one hour'], st.sq, 'lo-sq'));
-          out += big([[sr.kept + ' of ' + tot, 'row groups that the footer cannot rule out', sr.kept === tot ? 'bad' : 'good'], [sr.data, 'data read'], [n(tot * 10000) + ' rows', 'in ' + tot + ' row groups of 10,000']]);
+          out += big([[sr.kept + ' of ' + tot, 'row groups that the footer cannot rule out', sr.kept === tot ? 'bad' : 'good'], [sr.data, 'the two columns that the question needs, in those groups'], [n(G.counts('events').events) + ' rows', 'in ' + tot + ' row groups of about 10,000']]);
           out += callout(sr.kept === tot ? 'bad' : 'good', sr.kept === tot ? 'The minimum and maximum in every row group cover the value, so nothing can be skipped. In **' + st.f + '** order the footer of each group says "from the smallest to the largest ' + (st.sq === 'one user' ? 'user id' : 'time') + '", and that is the whole range.' :
             'The footer rules out all but **' + sr.kept + '** of **' + tot + '** row groups, because in this order the values of a group sit close together. A sort order helps the question that matches it, and hurts the other one.');
         } else {
@@ -256,7 +256,9 @@
           out += '<div class="lab-h">Bytes to rewrite to erase one user</div>' + E.map(function (r) { return bar(r[0], r[3], mxe, G.bytes(r[3]) + ' in ' + n(r[1]) + ' files', ''); }).join('');
           out += callout('tip', 'An erasure request means rewriting **every file that holds the user**. A folder for each day puts the whole day in the file, so **' + G.bytes(E[0][3]) + '** is rewritten for a user with a few dozen events. Smaller files make that cheap and make every other question open more files.');
         }
-        out += note(' Real files written by DuckDB ' + G.meta('duckdb') + ' with zstd, and the files and bytes that `EXPLAIN ANALYZE` reports. The events are made up. The sizes belong to this data, and the pattern is what carries over.');
+        out += note(st.mode === 'sort' ?
+          ' Real files written by DuckDB ' + G.meta('duckdb') + ' with zstd. The row groups come from the minimum and maximum in the footer of each file. The bytes are the compressed size of the two columns that the question needs in the groups that stay, read from the same footer. The engine reports a "data read" too, but it differs from run to run when many groups are scanned, so it is not used. The events are made up. The sizes belong to this data, and the pattern is what carries over.' :
+          ' Real files written by DuckDB ' + G.meta('duckdb') + ' with zstd, and the files and bytes that `EXPLAIN ANALYZE` reports. The events are made up. The sizes belong to this data, and the pattern is what carries over.');
         box.innerHTML = out + '</div>';
         A.bindWidget = function (act, el) {
           var v = el.getAttribute('data-v');

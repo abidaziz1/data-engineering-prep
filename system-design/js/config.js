@@ -28,7 +28,7 @@ LAB.config = {
   ],
   tierLabels: { 2: 'Senior', 3: 'Extra' },
   srcLabels: { rec: 'Recorded', docs: 'From documentation' },
-  levels: ['Newcomer', 'Question Asker', 'Sizer', 'Pipeline Chooser', 'Storage Planner', 'Correctness Keeper', 'Design Lead'],
+  levels: ['Newcomer', 'Sizer', 'Pipeline Chooser', 'Storage Planner', 'Correctness Keeper', 'Operator', 'Case Builder', 'Design Lead'],
   miniMap: {
     caption: 'You are here in the Brewline system design course:',
     row1: [['src', 'Ask and size'], ['stg', 'Batch or stream'], ['ing', 'Store and serve']],

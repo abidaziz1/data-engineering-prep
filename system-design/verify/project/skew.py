@@ -25,12 +25,13 @@ for pct in (1, 10):
     print('users: the heaviest %d%% of users (%d users) sent %.1f%% of all events' % (pct, k, 100 * sum(u[0] for u in users[:k]) / total))
 
 
-def spread(label, bucket_sql, partitions):
+def spread(label, bucket_sql, partitions, where=''):
     """Count the events in each partition. The ratio is the biggest partition against the average partition."""
-    counts = [r[0] for r in con.execute("SELECT count(*) FROM (SELECT %s AS b FROM events) GROUP BY b" % bucket_sql).fetchall()]
+    rows = con.execute("SELECT count(*) FROM events %s" % where).fetchone()[0]
+    counts = [r[0] for r in con.execute("SELECT count(*) FROM (SELECT %s AS b FROM events %s) GROUP BY b" % (bucket_sql, where)).fetchall()]
     counts += [0] * (partitions - len(counts))                    # a partition that no key reached
-    mean = total / partitions
-    print('skew: %s | %d | %.1f | %.1f | %.1f' % (label, partitions, 100 * max(counts) / total, 100 * mean / total, max(counts) / mean))
+    mean = rows / partitions
+    print('skew: %s | %d | %.1f | %.1f | %.1f' % (label, partitions, 100 * max(counts) / rows, 100 * mean / rows, max(counts) / mean))
 
 
 spread('event_id, hashed', "hash(event_id) % 64", 64)
@@ -41,4 +42,7 @@ spread('user_id plus a salt of 8, hashed', "hash(user_id, hash(event_id) % 8) % 
 spread('country, one partition each', "country", con.execute("SELECT count(DISTINCT country) FROM events").fetchone()[0])
 spread('event_type, one partition each', "event_type", con.execute("SELECT count(DISTINCT event_type) FROM events").fetchone()[0])
 spread('hour of the day, one partition each', "hour(ts)", 24)
+# the orders only: twelve stores cannot fill sixty four partitions
+spread('store_id of the orders, one partition each', "store_id", con.execute("SELECT count(DISTINCT store_id) FROM events WHERE event_type = 'order_placed'").fetchone()[0], "WHERE event_type = 'order_placed'")
+spread('store_id of the orders, hashed', "hash(store_id) % 64", 64, "WHERE event_type = 'order_placed'")
 print('done')

@@ -5,7 +5,7 @@ The programs of system-design/verify/project run as they are, from a scratch cop
 users, a daily rhythm, a few late events). formats.py writes the same events as CSV, JSON lines, Avro and Parquet and measures the bytes. layout.py writes them in three folder
 layouts and asks DuckDB how many files and how much data each question reads. skew.py hashes keys into partitions. traffic.py counts the busiest second, minute and hour. backlog.py
 runs a consumer of fixed speed over one day at today's size. semantics.py crashes a consumer at every point and counts the rows. windows.py counts events per five minute window
-with a watermark and compares it with the truth. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
+with a watermark and compares it with the truth. features.py builds one feature three ways and counts the orders where the versions differ. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
 
 Not recorded: Kafka, Kinesis, Flink, Spark, S3, Snowflake, BigQuery, Redshift, Airflow or any cloud. The lessons say which is which.
 
@@ -107,8 +107,8 @@ for p in parts(out, 'query'):
     a, b = p[2].split(' of ')
     qrows.append([p[0], p[1], int(a), int(b), p[3], to_bytes(p[3]), int(p[4])])
 R['tables']['layout.queries'] = table(['layout', 'question', 'files_read', 'files_total', 'data_read', 'data_bytes', 'matched'], qrows)
-R['tables']['layout.sorts'] = table(['file', 'question', 'row_groups', 'not_ruled_out', 'data_read', 'data_bytes'],
-                                    [[p[0], p[1], int(p[2]), int(p[3]), p[4], to_bytes(p[4])] for p in parts(out, 'sort')])
+R['tables']['layout.sorts'] = table(['file', 'question', 'row_groups', 'not_ruled_out', 'bytes_needed'],
+                                    [[p[0], p[1], int(p[2]), int(p[3]), int(p[4])] for p in parts(out, 'sort')])
 R['tables']['layout.erase'] = table(['layout', 'files_holding_the_user', 'files_total', 'bytes_to_rewrite'], [[p[0], int(p[1]), int(p[2]), int(p[3])] for p in parts(out, 'erase')])
 R['tables']['layout.tree'] = table(['layout', 'path', 'bytes'], [[p[0], p[1], int(p[2])] for p in parts(out, 'tree')])
 c = parts(out, 'compact')[0]
@@ -137,6 +137,8 @@ R['counts']['traffic'] = dict(TR, rhythm={'busiest_hour': rh[0][1], 'busiest_sha
                                           'quietest_hour': rh[1][1], 'quietest_share': float(rh[1][2].split('%')[0]), 'quietest_times': float(rh[1][3].split()[0])},
                               order=int(parts(out, 'order')[0][1]), order_share=float(parts(out, 'order')[0][2]))
 R['tables']['traffic.late'] = table(['arrived', 'events', 'share'], [[p[0].replace(' after it happened', ''), int(p[1]), float(p[2])] for p in parts(out, 'late')])
+R['tables']['traffic.hours'] = table(['hour', 'events', 'share'], [[p[0], int(p[1]), float(p[2])] for p in parts(out, 'hour')])
+assert len(R['tables']['traffic.hours']['rows']) == 24
 
 # ---- backlog ---------------------------------------------------------------------------------------------------------------------------------------------
 out = run('backlog.py', 'backlog.run', hide='curve: ')
@@ -180,6 +182,12 @@ R['tables']['windows.strategies'] = table(['strategy', 'dropped', 'share', 'corr
 R['tables']['windows.checks'] = table(['settings', 'windows', 'different'], [[p[0], int(p[1]), int(p[2])] for p in parts(out, 'check')])
 R['counts']['windows'] = {'windows': wn, 'events': we, 'size': 300, 'processing': {'moved': int(pr[1]), 'moved_share': float(pr[2]), 'wrong_windows': int(pr[4]), 'wrong_share': float(pr[5])}}
 
+# ---- features --------------------------------------------------------------------------------------------------------------------------------------------
+out = run('features.py', 'features.run')
+fo, fu = one(out, r'^sample: (\d+) orders by (\d+) users', int)
+R['tables']['features.orders'] = table(['what is counted', 'orders', 'share'], [[p[0], int(p[1]), float(p[2])] for p in parts(out, 'orders')])
+R['counts']['features'] = {'orders': fo, 'users': fu, 'mean': {p[0]: float(p[1]) for p in parts(out, 'mean')}}
+
 # ---- the ladder ------------------------------------------------------------------------------------------------------------------------------------------
 per_event_tenths = {'json': round(per['json lines'] * 10), 'avro': round(per['avro, deflate'] * 10), 'parquet': round(per['parquet, zstd'] * 10)}
 events_today = TR['today']['events']
@@ -187,7 +195,7 @@ minute_events = TR['today']['busiest']['minute'][1]
 R['tables']['ladder'] = sdlib.ladder(events_today, minute_events, per_event_tenths)
 R['counts']['ladder'] = {'events_today': events_today, 'minute_events': minute_events, 'per_event_tenths': per_event_tenths, 'scales': [list(x) for x in sdlib.LADDER]}
 
-R['counts']['recorded'] = {'programs': 9, 'files': len(R['files'])}
+R['counts']['recorded'] = {'programs': 10, 'files': len(R['files'])}
 path = sdlib.write_real(args.out)
 print('wrote %s (%d bytes): %d files, %d texts, %d tables, %d count sets' % (path, path.stat().st_size, len(R['files']), len(R['text']), len(R['tables']), len(R['counts'])))
 shutil.rmtree(work, ignore_errors=True)

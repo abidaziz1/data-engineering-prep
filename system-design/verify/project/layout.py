@@ -1,7 +1,7 @@
 """Write the same Brewline events as Parquet in different layouts, ask the same questions, and read what DuckDB says it opened.
 
 Part 1 puts the events in folders by day, by hour and by five minutes. Part 2 writes one file twice, sorted two ways.
-Part 3 compacts the small files of one day into one file. The numbers come from the files and from EXPLAIN ANALYZE. Nothing is timed.
+Part 3 compacts the small files of one day into one file. The numbers come from the files, from EXPLAIN ANALYZE and from the footers. Nothing is timed.
 """
 import os
 import re
@@ -72,11 +72,14 @@ for name, order in (('in arrival order', 'received_at, event_id'), ('sorted by u
                                       ('one hour', "ts >= TIMESTAMP '2026-03-15 08:00:00' AND ts < TIMESTAMP '2026-03-15 09:00:00'", 'ts', '2026-03-15 08:00:00', '2026-03-15 08:59:59.999')):
         # a row group can be skipped when the min and the max in its footer rule the filter out
         if col == 'user_id':
-            keep = con.execute("SELECT count(*) FROM parquet_metadata('%s') WHERE path_in_schema = 'user_id' AND CAST(stats_min AS BIGINT) <= %s AND CAST(stats_max AS BIGINT) >= %s" % (path, lo, hi)).fetchone()[0]
+            kept = [r[0] for r in con.execute("SELECT row_group_id FROM parquet_metadata('%s') WHERE path_in_schema = 'user_id' AND CAST(stats_min AS BIGINT) <= %s AND CAST(stats_max AS BIGINT) >= %s" % (path, lo, hi)).fetchall()]
         else:
-            keep = con.execute("SELECT count(*) FROM parquet_metadata('%s') WHERE path_in_schema = 'ts' AND CAST(stats_min AS TIMESTAMP) <= TIMESTAMP '%s' AND CAST(stats_max AS TIMESTAMP) >= TIMESTAMP '%s'" % (path, hi, lo)).fetchone()[0]
-        r = reads("SELECT event_type, count(*) FROM read_parquet('%s') WHERE %s GROUP BY 1" % (path, where))
-        print('sort: %s | %s | %d | %d | %s' % (name, label, groups, keep, r['Data Read']))
+            kept = [r[0] for r in con.execute("SELECT row_group_id FROM parquet_metadata('%s') WHERE path_in_schema = 'ts' AND CAST(stats_min AS TIMESTAMP) <= TIMESTAMP '%s' AND CAST(stats_max AS TIMESTAMP) >= TIMESTAMP '%s'" % (path, hi, lo)).fetchall()]
+        # the bytes of the two columns that the question needs (event_type and the filter column) in the groups that stay, from the footer.
+        # The engine's own "Data Read" is not quoted here: it differs from run to run when many groups are scanned.
+        need = con.execute("SELECT coalesce(sum(total_compressed_size), 0) FROM parquet_metadata('%s') WHERE path_in_schema IN ('event_type', '%s') AND row_group_id IN (%s)"
+                           % (path, col, ','.join(str(k) for k in kept) or '-1')).fetchone()[0]
+        print('sort: %s | %s | %d | %d | %d' % (name, label, groups, len(kept), need))
 
 # ---- part 3: compact the small files of one day -------------------------------------------------------------------------------
 day = os.path.join(work, 'by_five_minutes', 'day=2026-03-15')

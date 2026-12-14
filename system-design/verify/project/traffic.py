@@ -39,6 +39,8 @@ peak_h, peak_n = max(rows, key=lambda r: (r[1], -r[0]))
 quiet_h, quiet_n = min(rows, key=lambda r: (r[1], r[0]))
 print('rhythm: busiest hour of the day | %02d:00 | %.1f%% of the day | %.1f times an average hour' % (peak_h, 100 * peak_n / total, peak_n / (total / 24)))
 print('rhythm: quietest hour of the day | %02d:00 | %.1f%% of the day | %.2f times an average hour' % (quiet_h, 100 * quiet_n / total, quiet_n / (total / 24)))
+for h, n in rows:                                    # the whole rhythm: what a normal hour of the day looks like
+    print('hour: %02d:00 | %d | %.2f' % (h, n, 100 * n / total))
 
 # late and out of order
 for label, secs in (('more than 5 seconds', 5), ('more than 1 minute', 60), ('more than 1 hour', 3600)):
