@@ -1,0 +1,110 @@
+/* Iceberg and Delta Lake course: styles for the lab widgets. The engine styles are in shared/css/app.css. */
+:root{--blue:#0369A1;--blue-bg:#E0F2FE}
+a.logo{background:#0369A1}
+a.logo:hover{background:#0C4A6E}
+
+.lab{display:flex;flex-direction:column;gap:.7rem}
+.lab-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem}
+.lab-l{font-weight:800;min-width:8rem}
+.lab-note{font-size:.9rem;font-weight:600;color:var(--ink2);margin:.1rem 0 0}
+.lab button:disabled{opacity:.45}
+.lab-out{display:flex;flex-wrap:wrap;gap:.6rem}
+.lab-out .big{flex:1 1 9rem;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.4rem .8rem;box-shadow:0 3px 0 var(--ink)}
+.lab-out .big b{display:block;font:800 1.5rem Manrope,sans-serif}
+.lab-out .big.mid b{font-size:1.2rem}
+.lab-out .big.long b{font-size:1.05rem;overflow-wrap:anywhere}
+@media (min-width:760px){.lab-out.n3 .big,.lab-out.n5 .big,.lab-out.n6 .big{flex-basis:30%}}
+.lab-out .big span{font-size:.9rem;font-weight:700;color:var(--ink2)}
+.lab-out .big.warn{background:#FEF3C7}
+.lab-out .big.bad{background:#FEE2E2}
+.lab-out .big.good{background:#DCFCE7}
+.lab-h{font:800 1.05rem Manrope,sans-serif;margin:.3rem 0 .1rem}
+.tbl td code{font-size:.96em}
+.tbl td.wbad{background:#FEE2E2;font-weight:800}
+.tbl td.wgood{background:#DCFCE7;font-weight:800}
+.tbl tr.dup td{background:#FEE2E2}
+.tbl tr.old td{color:#64748B;text-decoration:line-through}
+.tbl tr.new td{background:#DCFCE7}
+.tbl td.rnum,.tbl th.rnum{text-align:right;font-family:'IBM Plex Mono',monospace}
+
+/* two panels side by side */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.pair .code{margin:0}
+@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+.pair h4{font:800 1rem Manrope,sans-serif;margin:0 0 .3rem}
+
+/* selector chips */
+.sel-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.sel-chip{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.35rem .7rem;font:600 .9rem 'IBM Plex Mono',monospace;cursor:pointer;text-align:left}
+.sel-chip:hover{background:var(--blue-bg)}
+.sel-chip.on{background:#BAE6FD;box-shadow:0 3px 0 var(--ink)}
+.sel-chip small{display:block;font:600 .84rem 'DM Sans',sans-serif}
+/* long identifiers and long paths must wrap on a phone */
+.qtext,.alertbox,.alertbox *,.prompt,.opt .ot,.callout,.clues li,.triage li,.lab-out .big span{overflow-wrap:anywhere}
+.tbl td,.tbl th,.lname,.layer-h,.note,.notes li,.callout,.lab-note{overflow-wrap:anywhere}
+.callout code,.lab-note code{overflow-wrap:anywhere}
+/* the programs print long lines: wrap them in the replay, so nobody scrolls sideways to read the end of a number */
+.tl{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;font:800 .84rem Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff;margin-right:.3rem}
+.pill.real{background:#DBEAFE}
+.stamp{display:inline-block;border:3px solid var(--ink);border-radius:8px;padding:.1rem .6rem;font:800 .95rem Manrope,sans-serif}
+.stamp.good{background:#DCFCE7}
+.stamp.bad{background:#FEE2E2}
+.stamp.warn{background:#FEF3C7}
+
+/* a bar for a number: label, track, value */
+.lane{display:flex;align-items:center;gap:.6rem}
+.lane-n{flex:none;width:15rem;font-weight:800;font-size:.95rem}
+.lane-track{position:relative;flex:1;height:2rem;background:#E2E8F0;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.lane-track i{position:absolute;left:0;top:0;bottom:0;background:#7DD3FC}
+.lane-track i.bad{background:#F87171}
+.lane-track i.good{background:#34D399}
+.lane-v{min-width:7.5rem;text-align:right;font:700 .95rem 'IBM Plex Mono',monospace}
+@media (max-width:700px){
+  .lane{flex-wrap:wrap}
+  .lane-n{width:auto;flex:1 1 auto}
+  .lane-v{min-width:0}
+  .lane-track{order:3;flex:1 0 100%}
+}
+
+/* data files drawn as boxes: live, opened, skipped, removed, listed by nobody */
+.files{display:flex;flex-wrap:wrap;gap:.5rem}
+.fbox{flex:1 1 12rem;max-width:17rem;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:.35rem .6rem;font:600 .86rem 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.fbox b{display:block;font:800 .95rem Manrope,sans-serif}
+.fbox small{display:block;font:600 .84rem 'DM Sans',sans-serif;color:var(--ink2)}
+.fbox .verdict{display:inline-block;margin-top:.2rem;border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;font:800 .8rem Manrope,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#fff}
+.fbox.live{background:#DCFCE7}
+.fbox.open{background:#BAE6FD}
+.fbox.skip{background:#F1F5F9;border-style:dashed;color:#64748B}
+.fbox.gone{background:#FEE2E2;color:#7F1D1D}
+.fbox.gone b{text-decoration:line-through}
+.fbox.orph{background:#FEF3C7;border-style:dashed}
+
+/* a strip of versions: one cell for each commit */
+.vstrip{display:flex;flex-wrap:wrap;gap:.35rem}
+.vcell{flex:0 0 auto;min-width:4.4rem;border:3px solid var(--ink);border-radius:8px;background:#fff;padding:.15rem .4rem;font:800 .84rem 'IBM Plex Mono',monospace;text-align:center;cursor:pointer}
+.vcell small{display:block;font:700 .8rem 'DM Sans',sans-serif;color:var(--ink2)}
+.vcell:hover{background:var(--blue-bg)}
+.vcell.read{background:#FEF9C3}
+.vcell.cp{background:#DDD6FE}
+.vcell.skip{background:#F1F5F9;border-style:dashed;color:#64748B}
+.vcell.on{background:#BAE6FD;border-style:solid;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+
+/* a plain list of actions of one commit */
+.acts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.25rem}
+.acts li{border:2px solid var(--ink);border-radius:8px;padding:.15rem .5rem;font:600 .88rem 'IBM Plex Mono',monospace;background:#fff;overflow-wrap:anywhere}
+.acts li.add{background:#DCFCE7}
+.acts li.rem{background:#FEE2E2}
+.acts li.meta{background:#E0F2FE}
+
+/* who can still see a value */
+.seen{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem}
+.seen div{border:3px solid var(--ink);border-radius:10px;padding:.3rem .6rem;background:#fff;font:700 .9rem 'DM Sans',sans-serif}
+.seen div b{display:block;font:800 1.2rem Manrope,sans-serif}
+.seen div.yes{background:#FEE2E2}
+.seen div.no{background:#DCFCE7}
+
+/* a block of terminal text inside a lab */
+.lab-pre{margin:0;background:#0F172A;color:#E2E8F0;border:3px solid var(--ink);border-radius:10px;padding:.6rem .8rem;font:600 .95rem/1.5 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-pre.cmd{color:#FDE68A}

@@ -519,6 +519,14 @@ R['tables']['replay.versions'] = table(['version', 'operation', 'adds', 'removes
 for v in (3, 5, 8):
     T('replay.log%d' % v, r.shown(pretty(delta_actions(log / ('%020d.json' % v)))))
 
+# ---- the orders: the first rows of day 1, and the sizes of the data set ----------------------------------------------------------------------------------
+sys.path.insert(0, str(PROJECT))
+import shop                                       # noqa: E402  (the program that makes the orders: fixed rules, no random numbers)
+R['tables']['shop.head'] = table(['order_id', 'customer_id', 'store_id', 'ordered_at', 'status', 'total_cents'], [
+    [o['order_id'], o['customer_id'], o['store_id'], o['ordered_at'].strftime('%Y-%m-%d %H:%M'), o['status'], o['total_cents']] for o in shop.orders(1).slice(0, 6).to_pylist()])
+R['counts']['shop'] = {'per_day': shop.PER_DAY, 'days': 7, 'stores': shop.STORES, 'customers': shop.CUSTOMERS, 'first_day': '2026-03-01', 'orders': 7 * shop.PER_DAY,
+                       'columns': [f.name for f in shop.SCHEMA]}
+
 # ---- end -------------------------------------------------------------------------------------------------------------------------------------------------
 for w in SCRATCH:
     shutil.rmtree(w, ignore_errors=True)
