@@ -142,22 +142,22 @@
         steps: [
           {
             say: 'Here are the snapshots of the metadata file as a table. Each load added **1** file and **50** records, and the totals grow **' + SNAP.rows.map(function (r) { return r[4]; }).join('**, **') + '**.',
-            tabs: [{ layer: 'RECORDED', name: 'The snapshots in the metadata file', c: 'raw', cols: SNAP.cols, rows: SNAP.rows, chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The snapshots in the metadata file', c: 'raw', cols: SNAP.cols, rows: SNAP.rows }],
             notes: ['The totals come from the summary of each snapshot. Nobody counted rows to get them.']
           },
           {
             say: 'The manifest list of the current snapshot names three manifests. Each one was added by one snapshot and holds one day.',
-            tabs: [{ layer: 'RECORDED', name: 'The manifests that the current snapshot names', c: 'stg', cols: MANI.cols, rows: MANI.rows, chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The manifests that the current snapshot names', c: 'stg', cols: MANI.cols, rows: MANI.rows }],
             notes: ['The newest manifest comes first in the list.']
           },
           {
             say: 'The manifests keep the bounds of each data file. The order ids and the times do not overlap from one file to the next. The customers and the stores do: every file holds customers **1 to ' + BND.rows[0][4] + '** and stores **1 to ' + BND.rows[0][6] + '**.',
-            tabs: [{ layer: 'RECORDED', name: 'The smallest and largest value of each data file', c: 'ing', cols: ['day', 'order_id', 'customer_id', 'store_id', 'ordered_at'], rows: BND.rows.map(function (r) { return [r[0], r[1] + ' to ' + r[2], r[3] + ' to ' + r[4], r[5] + ' to ' + r[6], r[7] + ' to ' + r[8]]; }), chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The smallest and largest value of each data file', c: 'ing', cols: ['day', 'order_id', 'customer_id', 'store_id', 'ordered_at'], rows: BND.rows.map(function (r) { return [r[0], r[1] + ' to ' + r[2], r[3] + ' to ' + r[4], r[5] + ' to ' + r[6], r[7] + ' to ' + r[8]]; }) }],
             notes: ['These are the numbers a filter is compared with. The next table shows what that decided.']
           },
           {
             say: 'This is what PyIceberg decided for three filters. A filter on one order id or one day opens **1** file. A filter on one customer opens **' + P_CUST.read + '**, because the range of customers is the same in every file.',
-            tabs: [{ layer: 'RECORDED', name: 'The files that a plan lists', c: 'mart', cols: ['filter', 'files opened', 'files in the table'], rows: G.table('ice_tour.plan').rows, chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The files that a plan lists', c: 'mart', cols: ['filter', 'files opened', 'files in the table'], rows: G.table('ice_tour.plan').rows }],
             notes: ['The plan is made from the metadata. No Parquet file was opened to make it.']
           }
         ]

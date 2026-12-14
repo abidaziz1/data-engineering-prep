@@ -66,8 +66,7 @@
             tabs: [{
               layer: 'RECORDED', name: 'The first six orders of 2026-03-01', c: 'raw',
               cols: G.table('shop.head').cols,
-              rows: G.table('shop.head').rows,
-              chg: [], trk: -1
+              rows: G.table('shop.head').rows
             }],
             notes: ['A real order table has more columns. These six are enough: `' + SH.columns.join('`, `') + '`. The totals are in cents.']
           },
@@ -76,8 +75,7 @@
             tabs: [{
               layer: 'RECORDED', name: 'One file for each day: the smallest and largest value', c: 'stg',
               cols: ['day', 'order_id', 'ordered_at'],
-              rows: G.table('ice_tour.bounds').rows.map(function (r) { return [r[0], r[1] + ' to ' + r[2], r[7] + ' to ' + r[8]]; }),
-              chg: [], trk: -1
+              rows: G.table('ice_tour.bounds').rows.map(function (r) { return [r[0], r[1] + ' to ' + r[2], r[7] + ' to ' + r[8]]; })
             }],
             notes: ['Customers and stores are spread over every day, so every file holds customers **1 to ' + G.table('ice_tour.bounds').rows[0][4] + '** and stores **1 to ' + G.table('ice_tour.bounds').rows[0][6] + '**. Mission 2 shows what that does to a filter on a customer.']
           }

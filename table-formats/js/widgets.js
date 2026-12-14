@@ -222,7 +222,7 @@
           out += big([[d.made, 'what the commit made', 'long'], [d.removed === '' ? 'see the log' : String(d.removed), 'data files removed from the list'], [d.added === '' ? 'see the log' : String(d.added), 'data files added to the list'], [n(d.rows), 'rows in the table now', 'good']]);
           out += callout('tip', d.detail);
         }
-        out += note('The counts are what `' + (st.fmt === 'iceberg' ? 'iceberg_rows.py' : 'delta_rows.py') + '` printed after each change, on the three days of Brewline orders.', '', ' Both formats can also write the change as a small delete file or a deletion vector, and leave the big file alone. That mode did not run here. Mission 4 says what it costs.');
+        out += note('The counts are what `' + (st.fmt === 'iceberg' ? 'iceberg_rows.py' : 'delta_rows.py') + '` printed after each change, on the three days of Brewline orders.', '', ' Both formats can also write the change as a small delete file or a deletion vector, and leave the big file alone. That mode did not run here, so the lab shows copy on write only.');
         box.innerHTML = out + '</div>';
         A.bindWidget = function (act, el) {
           var v = el.getAttribute('data-v');

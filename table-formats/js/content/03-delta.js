@@ -104,22 +104,22 @@
         steps: [
           {
             say: 'Here is the log as a table. Three commits, each a `WRITE` of **50** rows. The first commit holds the protocol and the schema. The next two hold only `commitInfo` and `add`.',
-            tabs: [{ layer: 'RECORDED', name: 'The commits in the log', c: 'raw', cols: COM.cols, rows: COM.rows, chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The commits in the log', c: 'raw', cols: COM.cols, rows: COM.rows }],
             notes: ['The schema and the protocol are not repeated: they change only when the table changes.']
           },
           {
             say: 'The schema from the `metaData` action. It has **' + COL.rows.length + '** columns, and the last one is the partition column that the writer added.',
-            tabs: [{ layer: 'RECORDED', name: 'The schema in the first commit', c: 'stg', cols: COL.cols, rows: COL.rows.map(function (r) { return [r[0], r[1], r[2] ? 'yes' : 'no']; }), chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The schema in the first commit', c: 'stg', cols: COL.cols, rows: COL.rows.map(function (r) { return [r[0], r[1], r[2] ? 'yes' : 'no']; }) }],
             notes: ['The Iceberg table of mission 2 has the first six columns. Its partition rule is in the metadata and is not a column.']
           },
           {
             say: 'The `add` actions keep the statistics of each file. The order ids and the times do not overlap from one file to the next. The customers and the stores do, as in the Iceberg table.',
-            tabs: [{ layer: 'RECORDED', name: 'The live files and their statistics', c: 'ing', cols: ['day', 'records', 'bytes', 'order_id', 'customer_id', 'store_id', 'ordered_at'], rows: FIL.rows.map(function (r) { G.expect(r[9].slice(0, 10) === day(r) && r[10].slice(0, 10) === day(r), 'the times of a file are inside its day'); return [day(r), r[1], n(r[2]), span(r[3], r[4]), span(r[5], r[6]), span(r[7], r[8]), span(r[9].slice(11), r[10].slice(11))]; }), chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The live files and their statistics', c: 'ing', cols: ['day', 'records', 'bytes', 'order_id', 'customer_id', 'store_id', 'ordered_at'], rows: FIL.rows.map(function (r) { G.expect(r[9].slice(0, 10) === day(r) && r[10].slice(0, 10) === day(r), 'the times of a file are inside its day'); return [day(r), r[1], n(r[2]), span(r[3], r[4]), span(r[5], r[6]), span(r[7], r[8]), span(r[9].slice(11), r[10].slice(11))]; }) }],
             notes: ['The times are inside the day of the file, so the table shows only the hours and minutes. The sizes are read from the files on disk. The log text of the previous scene shows `<bytes>` in their place.']
           },
           {
             say: 'This is what delta-rs decided for four filters. A filter on one order id, one day or one time range opens **1** file. A filter on one customer opens **' + P_CUST.read + '**.',
-            tabs: [{ layer: 'RECORDED', name: 'The files that a plan lists', c: 'mart', cols: ['filter', 'files opened', 'files in the table'], rows: PLN.rows, chg: [], trk: -1 }],
+            tabs: [{ layer: 'RECORDED', name: 'The files that a plan lists', c: 'mart', cols: ['filter', 'files opened', 'files in the table'], rows: PLN.rows }],
             notes: ['In Delta, `ordered_day` is a column, so a filter on it is possible. The plan of a filter on `ordered_at` is the same.']
           }
         ]
