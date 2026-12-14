@@ -151,6 +151,7 @@
     "e2e:project-elt": "node dev/e2e.js project-elt && node project-elt/verify/e2e_labs.js",
     "stats:project-elt": "node dev/stats.js project-elt",
     "verify:project-elt": "python3 project-elt/verify/verify_elt.py",
+    "verify:project-elt-round": "${ELT_INGEST_PY:-python3} project-elt/verify/verify_round.py",
     "lint:project-lakehouse": "node dev/lint-content.js project-lakehouse",
     "smoke:project-lakehouse": "node dev/smoke.js project-lakehouse --path all",
     "e2e:project-lakehouse": "node dev/e2e.js project-lakehouse && node project-lakehouse/verify/e2e_labs.js",

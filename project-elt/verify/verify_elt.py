@@ -6,11 +6,15 @@
  3. The four bug hunts are run on the real project, next to their fixes: the bad snippet replaces the file of the project, the pipeline runs with dlt and dbt, and the result must be what the lesson says.
     The fix of each hunt is the file as it ships.
  4. The lab data: check_widgets.js works the numbers out again with model.js, which shares nothing with the lab (the five runs through Airflow, and the same days on a machine in Chicago), and twenty changes to the recording must make it fail.
- 5. The lint of the walkthrough (dev/lint-content.js).
- 6. With --recapture the whole recording is made again (the DAG runs five times through Airflow, about 2 minutes) and compared with js/real.js. Nothing is timed. The only allowance is the date.
- 7. With --browser the run lab is driven in Chromium (e2e_labs.js), and six changes to the lab code must make that test fail.
+ 5. The coding round (verify_round.py, run with ELT_INGEST_PY): the nine cases are worked out again with plain Python, the solution and six wrong gates run through the checker, check_round.py
+    runs as a learner runs it, and eighteen broken gates or judgements must be refused. Here: the solution that the lesson shows is the gate that the checker ran.
+ 6. The lint of the walkthrough (dev/lint-content.js).
+ 7. With --recapture the whole recording is made again (the DAG runs five times through Airflow, about 2 minutes) and compared with js/real.js. The round is recorded again too and compared with
+    js/round.js (about 1 minute more). Nothing is timed. The only allowance is the date (and the Python version for the round).
+ 8. With --browser the run lab is driven in Chromium (e2e_labs.js), and six changes to the lab code must make that test fail.
 
 What this cannot show: a cloud warehouse, a deployed Airflow, an alert channel or a CI run. Those screens carry the "From documentation" tag.
+The coding round ran on stand-in warehouses, without dlt, dbt or Airflow.
 
 Run:   ELT_INGEST_PY=.. ELT_DBT=.. ELT_AIRFLOW=.. ELT_TEST_PY=.. python3 project-elt/verify/verify_elt.py [--recapture] [--browser] [--verbose]
 Needs: see project-elt/verify/requirements.txt. A check whose tool is missing says so and is skipped.
@@ -82,6 +86,11 @@ def load_real(path):
     return json.loads(txt[txt.index('LAB.real = ') + len('LAB.real = '):].rstrip().rstrip(';'))
 
 
+def load_round(path):
+    txt = pathlib.Path(path).read_text()
+    return json.loads(txt[txt.index('LAB.round = ') + len('LAB.round = '):].rstrip().rstrip(';'))
+
+
 TOOLS = all(os.environ.get(k) for k in ('ELT_INGEST_PY', 'ELT_DBT', 'ELT_TEST_PY'))
 AIRFLOW = bool(os.environ.get('ELT_AIRFLOW'))
 REAL = load_real(ROOT / 'project-elt' / 'js' / 'real.js')
@@ -111,7 +120,7 @@ for sc in DUMP['code']:
 shown = {sc['file'] for sc in DUMP['code'] if sc['type'] == 'code'}
 expect({'shop_api.py', 'load_orders.py', 'fct_orders.sql', 'brewline_daily.py', 'source_vs_warehouse.py'} <= shown, 'the lessons show the main files of the project', 'code screens')
 for c in DUMP['commands']:
-    expect(re.match(r'^(airflow dags test brewline_daily \d{4}-\d\d-\d\d|pytest -q tests|python quality/source_vs_warehouse\.py --day \d|TZ=America/Chicago make manual-\d( |$))', c['cmd']) is not None, 'the command of %s is a command of the project: %s' % (c['id'], c['cmd']), 'commands')
+    expect(re.match(r'^(airflow dags test brewline_daily \d{4}-\d\d-\d\d|pytest -q tests|python quality/source_vs_warehouse\.py --day \d|TZ=America/Chicago make manual-\d( |$)|python project-elt/verify/check_round\.py my_gate\.py$)', c['cmd']) is not None, 'the command of %s is a command of the project: %s' % (c['id'], c['cmd']), 'commands')
 
 expect('\nmanual-%:' in F['Makefile'], 'the Makefile has the target manual-N that the replay of the Chicago run shows', 'commands')
 
@@ -272,14 +281,32 @@ for label, fn in MUTATIONS:
     control(label + ': the widget checker fails', lambda data=data: widget_checker(data).returncode != 0)
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 5. The lint
+# 5. The coding round
+# ----------------------------------------------------------------------------------------------------------------------
+ROUND = load_round(ROOT / 'project-elt' / 'js' / 'round.js')
+codes = {c['id']: c for c in DUMP['code']}
+expect('m4-ch:sol' in codes and codes['m4-ch:sol']['lang'] == 'python' and codes['m4-ch:sol']['code'].rstrip('\n') == ROUND['files']['solution'].rstrip('\n'), 'the solution of the coding round in the lesson is the gate that the checker ran', 'coding round')
+expect('m4-ch:starter' in codes and codes['m4-ch:starter']['code'].rstrip('\n') == ROUND['files']['starter'].rstrip('\n'), 'the starter of the coding round in the lesson is the starter file of the round', 'coding round')
+expect((HERE / 'check_round.py').is_file() and (HERE / 'round' / 'gate_starter.py').is_file(), 'the checker that the lesson names is in the repository', 'coding round')
+if not os.environ.get('ELT_INGEST_PY'):
+    skipped('the coding round checks (verify_round.py)', 'set ELT_INGEST_PY, a Python with duckdb')
+else:
+    r = runp([os.environ['ELT_INGEST_PY'], HERE / 'verify_round.py'] + (['--recapture'] if args.recapture else []))
+    m = re.search(r'verify_round: all checks passed \((\d+) checks, (\d+) controls\)', r.stdout)
+    expect(r.returncode == 0 and m, 'verify_round.py passes: ' + (r.stdout + r.stderr).strip()[-700:], 'coding round runs')
+    if m:
+        tick('coding round checks', int(m.group(1)))
+        tick('controls', int(m.group(2)))
+
+# ----------------------------------------------------------------------------------------------------------------------
+# 6. The lint
 # ----------------------------------------------------------------------------------------------------------------------
 r = runp(['node', ROOT / 'dev' / 'lint-content.js', 'project-elt'], cwd=ROOT)
 expect(r.returncode == 0 and 'lint clean' in r.stdout, 'the lint of the walkthrough is clean: ' + r.stdout.strip()[-200:], 'lint runs')
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 6. The recording made again, and compared
+# 7. The recording made again, and compared
 # ----------------------------------------------------------------------------------------------------------------------
 def flatten(real):
     out = {}
@@ -335,7 +362,7 @@ else:
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 7. The lab in a browser, and controls for that test
+# 8. The lab in a browser, and controls for that test
 # ----------------------------------------------------------------------------------------------------------------------
 def labs_e2e(script_):
     r_ = runp(['node', script_], cwd=script_.parent.parent.parent)

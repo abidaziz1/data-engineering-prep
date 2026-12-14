@@ -82,4 +82,41 @@
       return out;
     }
   });
+
+  /* The coding round (js/round.js, written by verify/capture_round.py): one gate that is right and six that are not, run on nine stand-in warehouses and two clocks.
+     Nothing in it ran dlt, dbt or Airflow. */
+  var RO = LAB.round;
+  if (!RO) throw new Error('js/round.js is missing. Run: python3 project-elt/verify/capture_round.py');
+  G.round = {
+    meta: function (k) { return need(RO.meta, k, 'round meta value'); },
+    /* a file of the round: "solution", "starter" or "wrong/<id>" */
+    file: function (k) { return need(RO.files, k, 'round file').replace(/\n+$/, ''); },
+    /* the nine cases in the order that the checker runs them: [{ id, title, run, holds, what, fails, facts }] */
+    cases: function () { return RO.scenarios.slice(); },
+    one: function (id) {
+      var c = RO.scenarios.filter(function (x) { return x.id === id; })[0];
+      if (!c) throw new Error('round has no case ' + id);
+      return c;
+    },
+    /* a table that a gate reads, as it looks in the case of day 3: { cols, rows, total } */
+    sample: function (k) { return need(RO.samples, k, 'round table'); },
+    /* the newest date of raw.orders in the case of the backfill, on each clock: { UTC: { plain, utc }, Chicago: { plain, utc } } */
+    probe: function () { return RO.probe; },
+    /* every run of the solution or of a wrong gate, one for each case and clock: [{ case, clock, ok, verdict_ok, returned, lines, said }] */
+    checks: function (k) { return need(RO.checks, k, 'round checks'); },
+    failed: function (k) { return G.round.checks(k).filter(function (c) { return !c.ok; }); },
+    /* the ids of the cases that a gate gets wrong on at least one clock, in order */
+    failedCases: function (k) {
+      var out = [];
+      G.round.failed(k).forEach(function (c) { if (out.indexOf(c.case) < 0) out.push(c.case); });
+      return out;
+    },
+    /* the lines that a wrong gate removed from the solution, and the lines that it added: { removed, added } */
+    diff: function (k) { return need(RO.diff, k, 'round change'); },
+    /* what check_round.py printed for the solution or a wrong gate: the command, the lines and the exit code, as recorded text */
+    cli: function (k) { return need(RO.cli, k, 'round output'); },
+    /* the six names of the checks, and the gates in the order that the lessons show them */
+    names: function () { return RO.names.slice(); },
+    order: function () { return RO.order.slice(); }
+  };
 })();

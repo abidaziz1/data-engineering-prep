@@ -12,7 +12,7 @@ DuckDB stands in for a warehouse such as Snowflake, BigQuery or Redshift: the SQ
 ## Run it
 
 ```bash
-make setup               # three virtual environments: dlt, dbt, Airflow (they do not agree on versions)
+make setup               # three virtual environments: dlt, dbt, Airflow (they do not agree on versions), with the versions of requirements/
 make test                # fast tests of the shop and its contract with the dbt seed
 make day-1               # one DAG run: load, dbt build, quality gate, publish
 make day-2
@@ -30,12 +30,14 @@ make day-3               # fails on purpose: see "The drill" below
 | `orchestration/dags/` | `brewline_daily`: `extract_load >> dbt_build >> quality_gate >> publish`, with retries, one run at a time, and where the tools live set by environment variables |
 | `quality/` | `source_vs_warehouse.py` compares the warehouse with the shop (rows against distinct ids, orders, revenue). `publish.py` writes the marts as Parquet |
 | `tests/` | pytest tests of the rules of the shop |
+| `requirements/` | The pinned versions for each environment: dlt 1.33.0 and DuckDB 2.0.1, dbt-core 1.12.8 with dbt-duckdb 1.11.1, and Airflow 3.4.0, which `make setup` installs with the constraints file of that release and of your Python version. An unpinned install takes DuckDB 2, which no longer lets a relation call `fetchone()`, and the gate and the publish step would crash |
 
 ## Design decisions
 
 - **Merge on a key, with a cursor and a lookback.** A repeat of a day changes nothing, and a change that arrives late (within one hour) is still seen. A cursor cannot see a delete, and the shop never deletes.
 - **dbt tests are the contract.** Keys are unique and not null, statuses are from a list, every order points at a store, every line points at a priced product, and the total of an order equals the total of its lines. A failing test stops the models that depend on it: the marts keep yesterday's data.
 - **A quality gate outside dbt.** The gate compares the warehouse with the **source**, which dbt cannot see. It compares with the shop as of the newest day in the warehouse, so that a backfill of an old day does not fail for a good reason.
+- **Days are UTC.** The shop counts its days in UTC. The dbt profile sets `TimeZone: UTC`, and the gate takes its dates with `timezone('UTC', ...)`, so the same days give the same marts on a laptop in any time zone. Without the setting, a laptop in Chicago puts the early orders of 1 March on 28 February, the incremental model never rebuilds that date, five orders are counted twice, and the gate fails on its last check.
 - **Publish last.** The Parquet files are written only after the gate passed.
 - **One run at a time.** The warehouse is one DuckDB file, so the DAG has `max_active_runs=1`.
 

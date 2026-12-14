@@ -174,7 +174,7 @@
       var g = A.state.grades['c:' + s.id];
       var h = '<div class="chal"><div class="prompt">' + mdb(s.q) + '</div>';
       if (s.data) {
-        s.data.forEach(function (d) { h += '<div class="layer-h"><span class="lname">' + esc(d.name) + '</span></div>' + H.table(d.cols, d.rows, {}); });
+        s.data.forEach(function (d) { h += '<div class="layer-h"><span class="lname">' + esc(d.name) + '</span></div>' + H.table(d.cols, d.rows, { mono: d.mono }); });
       }
       if (s.starter) h += H.code({ file: 'your answer', lang: s.lang, code: s.starter });
       h += '<div class="chal-tools">';
@@ -183,7 +183,7 @@
       if (st.hints) h += '<div class="hints">' + s.hints.slice(0, st.hints).map(function (x, k) { return '<div class="callout tip"><b>Hint ' + (k + 1) + '.</b> ' + md(x) + '</div>'; }).join('') + '</div>';
       if (st.sol) {
         h += '<div class="solution"><div class="fixh">Solution</div>' + H.code({ file: s.file || 'solution', lang: s.lang, code: s.sol });
-        if (s.res) h += '<div class="result"><div class="result-h">Result <span>' + esc(s.res.msg || '') + '</span></div>' + H.table(s.res.cols, s.res.rows, {}) + '</div>';
+        if (s.res) h += '<div class="result"><div class="result-h">Result <span>' + esc(s.res.msg || '') + '</span></div>' + H.table(s.res.cols, s.res.rows, { mono: s.res.mono }) + '</div>';
         if (s.expl) h += '<ul class="notes">' + s.expl.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
         if (s.cx) h += '<div class="callout tip"><b>Say the complexity.</b> ' + md(s.cx) + '</div>';
         h += '<div class="rate"><span>How did it go?</span><button type="button" class="btn-sm' + (g === 2 ? ' on' : '') + '" data-c="got">I solved it</button><button type="button" class="btn-sm' + (g === 1 ? ' on' : '') + '" data-c="more">Needs more practice</button></div></div>';
