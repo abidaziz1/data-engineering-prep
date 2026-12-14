@@ -1,5 +1,6 @@
 # Three small environments, because dlt, dbt and Airflow pin versions that do not agree on one interpreter.
 # Override the paths on the command line:   make day-1 INGEST_PY=/path/to/python
+AIRFLOW_VERSION := 3.4.0
 INGEST_PY ?= .venv-ingest/bin/python
 DBT       ?= .venv-dbt/bin/dbt
 AIRFLOW   ?= .venv-airflow/bin/airflow
@@ -14,7 +15,8 @@ export AIRFLOW__CORE__DAGS_FOLDER := $(HOME_DIR)/orchestration/dags
 setup:
 	python3 -m venv .venv-ingest && .venv-ingest/bin/pip install -r requirements/ingest.txt
 	python3 -m venv .venv-dbt && .venv-dbt/bin/pip install -r requirements/dbt.txt
-	python3 -m venv .venv-airflow && .venv-airflow/bin/pip install -r requirements/airflow.txt
+	python3 -m venv .venv-airflow && .venv-airflow/bin/pip install -r requirements/airflow.txt \
+		--constraint "https://raw.githubusercontent.com/apache/airflow/constraints-$(AIRFLOW_VERSION)/constraints-$$(.venv-airflow/bin/python -c 'import sys; print("%d.%d" % sys.version_info[:2])').txt"
 	$(AIRFLOW) db migrate
 
 test:

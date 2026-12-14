@@ -1,2 +1,5 @@
-dbt-duckdb
-pytest
+# The models and their tests: dbt builds into DuckDB, and pytest runs the fast tests. The versions of the recording.
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pytest==9.2.0

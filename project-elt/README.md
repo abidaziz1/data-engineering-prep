@@ -10,7 +10,7 @@ Every screen that teaches a fact carries one of two tags.
 
 | Tag | What it means |
 | --- | --- |
-| **Recorded** | Real output written by `project-elt/verify/capture_elt.py` on one Linux machine. The project was copied to a temporary folder and run with **dlt 1.32.0** into **DuckDB 1.5.6**, **dbt 1.12.7** with dbt-duckdb 1.11.1, and **Airflow 3.4.0**: the DAG ran five times through `airflow dags test` (three days of a pretend shop, a retry of day 3 after its fix, and a backfill of day 2), and pytest ran its 5 tests. The code on the screens is the code that ran |
+| **Recorded** | Real output written by `project-elt/verify/capture_elt.py` on one Linux machine. The project was copied to a temporary folder and run with **dlt 1.33.0** into **DuckDB 2.0.1**, **dbt 1.12.8** with dbt-duckdb 1.11.1, and **Airflow 3.4.0**: the DAG ran five times through `airflow dags test` (three days of a pretend shop, a retry of day 3 after its fix, and a backfill of day 2), and pytest ran its 5 tests. The code on the screens is the code that ran |
 | **From documentation** | Everything that was not run: a cloud warehouse, a deployed Airflow (a scheduler, workers, the web interface, secrets, alerts), a CI run, and the decisions that go with them. These screens say so |
 
 The stand-ins and limits, said again where they matter:
@@ -91,7 +91,7 @@ Sources of the figures: [Huntr, 120,044 data engineer posts](https://huntr.co/re
 ### What was not checked
 
 - **A cloud warehouse, a deployed Airflow, an alert channel and a CI run did not run.** What the lessons say about them is tagged From documentation.
-- **One version of each tool.** dlt 1.32.0, DuckDB 1.5.6, dbt 1.12.7, dbt-duckdb 1.11.1 and Airflow 3.4.0. Another version may print other texts or skip other nodes.
+- **One version of each tool.** dlt 1.33.0, DuckDB 2.0.1, dbt 1.12.8, dbt-duckdb 1.11.1 and Airflow 3.4.0. Another version may print other texts or skip other nodes. The project pins these versions in `requirements/`, because a plain `pip install` of the unpinned packages took DuckDB 2, which no longer lets a relation call `fetchone()`, and the quality gate crashed.
 - **No timings and no costs.** The recording counts rows and checks. Nothing says how fast the pipeline is.
 - **A pretend source.** It never failed, never limited the calls, never deleted an order and never asked for a secret.
 - **Only the screens listed under "Screens looked at" were reviewed by eye.** Every other screen was checked by the tests above and was not looked at.
@@ -141,9 +141,9 @@ projects/brewline-elt/             the repository that the walkthrough describes
 ## Run the checks
 
 ```bash
-python3 -m venv ing-env && ing-env/bin/pip install "dlt[duckdb]"
-python3 -m venv dbt-env && dbt-env/bin/pip install dbt-duckdb pytest
-python3 -m venv af-env && af-env/bin/pip install "apache-airflow==3.4.0"
+python3 -m venv ing-env && ing-env/bin/pip install -r projects/brewline-elt/requirements/ingest.txt
+python3 -m venv dbt-env && dbt-env/bin/pip install -r projects/brewline-elt/requirements/dbt.txt
+python3 -m venv af-env && af-env/bin/pip install "apache-airflow==3.4.0" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt"   # use the file of your Python version
 export ELT_INGEST_PY=$PWD/ing-env/bin/python ELT_DBT=$PWD/dbt-env/bin/dbt ELT_AIRFLOW=$PWD/af-env/bin/airflow ELT_TEST_PY=$PWD/dbt-env/bin/python
 python3 project-elt/verify/verify_elt.py                        # parse the code, run pytest and the bug hunts, lab data, controls
 python3 project-elt/verify/verify_elt.py --recapture --browser  # also record everything again and compare, and drive the lab (needs Playwright)

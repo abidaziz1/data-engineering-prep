@@ -5,3 +5,5 @@ brewline:
       type: duckdb
       path: "{{ env_var('BREWLINE_WAREHOUSE', '../warehouse/brewline.duckdb') }}"
       threads: 4
+      settings:
+        TimeZone: UTC   # the shop counts days in UTC, so a cast of a timestamp to a date must not use the time zone of the machine

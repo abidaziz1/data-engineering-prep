@@ -1,1 +1,3 @@
-dlt[duckdb]
+# The load: dlt writes the shop into DuckDB. These are the versions that the walkthrough was recorded with.
+dlt[duckdb]==1.33.0
+duckdb==2.0.1

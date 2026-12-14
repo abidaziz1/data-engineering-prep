@@ -15,5 +15,5 @@ os.makedirs(a.out, exist_ok=True)
 con = duckdb.connect(a.warehouse, read_only=True)
 for table in ('orders_daily', 'fct_orders', 'dim_store'):
     path = os.path.join(a.out, table + '.parquet')
-    con.sql("copy (select * from main.%s) to '%s' (format parquet)" % (table, path))
-    print('published %s: %d rows' % (table, con.sql('select count(*) from main.%s' % table).fetchone()[0]))
+    con.execute("copy (select * from main.%s) to '%s' (format parquet)" % (table, path))
+    print('published %s: %d rows' % (table, con.execute('select count(*) from main.%s' % table).fetchone()[0]))

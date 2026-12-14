@@ -1,1 +1,2 @@
+# The orchestrator. Airflow publishes a constraints file for each Python version: `make setup` installs with it.
 apache-airflow==3.4.0
