@@ -51,8 +51,8 @@ a.logo:hover{background:#431407}
 
 /* a strip of partitions: one cell for each month */
 .parts{display:flex;flex-wrap:wrap;gap:.3rem}
-.part{flex:0 0 auto;min-width:4.6rem;border:3px solid var(--ink);border-radius:8px;background:#fff;padding:.2rem .35rem;font:700 .82rem 'IBM Plex Mono',monospace;text-align:center}
-.part small{display:block;font:700 .78rem 'DM Sans',sans-serif;color:var(--ink2)}
+.part{flex:0 0 auto;min-width:4.6rem;border:3px solid var(--ink);border-radius:8px;background:#fff;padding:.2rem .35rem;font:700 .84rem 'IBM Plex Mono',monospace;text-align:center}
+.part small{display:block;font:700 .84rem 'DM Sans',sans-serif;color:var(--ink2)}
 .part.drop{background:#E2E8F0;color:#64748B;border-style:dashed}
 .part.refresh{background:#DDD6FE}
 .part.stale{background:#FEE2E2}
@@ -63,10 +63,10 @@ a.logo:hover{background:#431407}
 
 /* who sees what */
 .userbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}
-.sel-chip small{display:block;font:600 .78rem 'DM Sans',sans-serif}
+.sel-chip small{display:block;font:600 .84rem 'DM Sans',sans-serif}
 .tbl td.rnum,.tbl th.rnum{text-align:right;font-family:'IBM Plex Mono',monospace}
 .callout code,.lab-note code{overflow-wrap:anywhere}
-.pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;font:800 .78rem Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff;margin-right:.3rem}
+.pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;font:800 .84rem Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff;margin-right:.3rem}
 .pill.real{background:#DBEAFE}
 @media (max-width:700px){
   .lane{flex-wrap:wrap}
@@ -104,7 +104,7 @@ a.logo:hover{background:#431407}
 .ev .dot.counted{background:#86EFAC}
 .ev .dot.late{background:#F87171}
 .ev .dot.fix{background:#FDE047}
-.ev .what{font:700 .82rem 'DM Sans',sans-serif}
+.ev .what{font:700 .84rem 'DM Sans',sans-serif}
 .ev .what.late{color:#B91C1C}
 .ev .what.fix{color:#854D0E}
 @media (max-width:700px){.ev{grid-template-columns:2rem minmax(0,1fr)}.ev .what{grid-column:2}}

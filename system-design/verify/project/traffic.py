@@ -2,7 +2,7 @@
 
 The program counts the events that arrive in each second, minute and hour, and prints the average and the busiest one.
 It does this twice: for the 30 day sample, and for one day made with the same rules at 30 times the traffic (the size of Brewline today).
-It also counts how many events arrive late, and how many arrive out of order. Nothing is timed.
+It also counts how many events arrive late, how many arrive out of order, and how many of the events are orders. Nothing is timed.
 """
 import tempfile
 
@@ -54,5 +54,10 @@ print('order: events that arrive after a newer event | %d | %.2f' % (n_ooo, 100 
 # one day at the size of Brewline today: 30 times the sessions, the same rules
 ev.DAYS, ev.SESSIONS_PER_DAY = 1, 30 * ev.SESSIONS_PER_DAY
 ev.load(con, work, 'events_today')
-peaks('events_today', 1, 'today')
+total_today = peaks('events_today', 1, 'today')
+
+# the orders: the same sessions as the sample, so the same number of orders. In the sample they take 30 days, today they take one
+for tag, table, n_total in (('sample', 'events', total), ('today', 'events_today', total_today)):
+    n_orders = con.execute("SELECT count(*) FROM %s WHERE event_type = 'order_placed'" % table).fetchone()[0]
+    print('%s orders: order_placed events | %d | %.2f' % (tag, n_orders, 100 * n_orders / n_total))
 print('done')

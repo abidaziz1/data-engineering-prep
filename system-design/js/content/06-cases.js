@@ -78,7 +78,8 @@
   function pct(a, b) { return (100 * a / b).toFixed(1).replace(/\.0$/, ''); }
 
   /* orders and the size of the tablet traffic: arithmetic on recorded numbers */
-  var OPD = Math.round(FT.orders / 30), OPD3 = OPD * X3, EVERY = Math.round(86400 / OPD3 * 10) / 10, READS3 = Math.round(ST3 / TABLET_S);
+  var ORD = C('traffic').orders;
+  var OPD = ORD.today, OPD3 = OPD * X3, ORD_S = Math.round(OPD3 / 86400 * 10) / 10, READS3 = Math.round(ST3 / TABLET_S);
   var CONS_PEAK = Math.ceil(Y3.peak_per_s / CONSUMER), CONS_AVG = Math.ceil(Y3.avg_per_s / CONSUMER);
 
   G.expect(Y3.stores === ST3 && Y3.events_per_day === T1.events_per_day * X3 && Y3.peak_per_s > 4 * Y3.avg_per_s, 'year 3 has 400 stores, 50 times the events of today, and a busiest minute more than 4 times the average');
@@ -87,6 +88,7 @@
   G.expect(CP.files_before === 264 && CP.files_after === 1 && AP2.rows === 2 * OW2.rows && D_EARLY.missing > D_FULL.missing && D_FULL.missing === 0, 'compaction makes 264 files 1, an append doubles a day, and a day is complete at 06:00 the next day');
   G.expect(KEYED.ok === KEYED.schedules && KEYEDR.ok === KEYEDR.schedules && KEYED.schedules === 19 && KEYEDR.schedules === 22, 'the keyed sink was right in 19 of 19 and 22 of 22 crash schedules');
   G.expect(ST.store === 3 && ST.stores === 12 && ST.store_hours === 12 * 30 * 24 && ST.orders === FT.orders, 'the stores recording has 12 stores, 30 days, 8,640 store-hours and the 14,031 orders of the features recording');
+  G.expect(ORD.today === FT.orders && ORD.sample === FT.orders && OPD === 14031 && OPD3 === 701550 && ORD_S === 8.1, 'one day at the size of today holds the same 14,031 orders as the 30 days of the sample, which makes 701,550 a day at year 3 and 8.1 a second');
   G.expect(SR[0].month > SR[1].month && SR[1].month > SR[2].month && SR[2].day === 0 && SR[0].month === ST.empty, 'the three rules alert less and less often, the third one on none of the 288 store-hours of a normal day, and the first one on every empty store-hour');
   G.expect(MORN[0].caught === 2 && MORN[1].caught === 0 && MORN[2].caught === 2 && MORN[2].wait === 1 && NOON[2].caught === 1 && NOON[2].wait === 3 && NOON[0].caught === 3 && EVEN[2].caught === 0 && EVEN[1].caught === 3, 'the third rule finds the morning outage after 1 hour and the noon outage after 3 hours, and says nothing in the evening');
   G.expect(H3.empty * 4 > H3.of * 3 && H8.empty <= 1 && H12.empty > H8.empty && H18.empty > H12.empty && STORE_MAX < 9, 'at 03:00 most store-hours are empty, at 08:00 almost none, and no store has more than 9% of the orders');
@@ -102,7 +104,7 @@
       'Name for each case the **first thing that breaks**, and the check that finds it.',
       'Defend a design in four minutes, with a size, a layout, a repeat rule and an alert.'
     ],
-    say: 'Four requests, four designs. They use the same questions from missions 1 to 5, and each has a different thing that breaks first. The numbers are the ones I recorded, plus one new recording: a store sells ' + PER_CELL + ' orders in an average hour, and ' + n(ST.empty) + ' of the ' + n(ST.store_hours) + ' store-hours have no order at all.',
+    say: 'Four requests, four designs. They use the questions of missions 1 to 5, and in each one something different breaks first. One recording is new: a store of the 30-day sample sells ' + PER_CELL + ' orders in an average hour, and ' + n(ST.empty) + ' of the ' + n(ST.store_hours) + ' store-hours have no order.',
     scenes: [
       /* ------------------------------------------------ case 1: clickstream analytics */
       B.flow({
@@ -167,7 +169,7 @@
       B.flow({
         id: 'm6-c2-flow', t: 1, src: 'docs', title: 'Case 2: every order in the warehouse within 15 minutes', g: 'case2', legend: true,
         steps: [
-          { say: 'Finance wants every order in the warehouse within 15 minutes, and a cancelled order must leave the revenue. The sample holds ' + n(FT.orders) + ' orders in 30 days. At year 3 that is about ' + n(OPD3) + ' orders a day, one every ' + EVERY + ' seconds. The size is small. Press Next.', focus: ['ord', 'cdc', 'que', 'mrg', 'whs', 'chk', 'dlq'], cap: 'A small table, a strict reader.' },
+          { say: 'Finance wants every order in the warehouse within 15 minutes, and a cancelled order must leave the revenue. Today the app sends ' + n(OPD) + ' orders a day. At year 3 that is about ' + n(OPD3) + ' a day, ' + ORD_S + ' a second on average. The size is small. Press Next.', focus: ['ord', 'cdc', 'que', 'mrg', 'whs', 'chk', 'dlq'], cap: 'A small table, a strict reader.' },
           { say: 'Step 1. The **orders database** is the source of truth. A **change feed** reads its log, so every insert, update and delete arrives as it happened, and the app needs no new code.', on: ['e1'], focus: ['ord', 'cdc'], tags: ['tg_fill'], cap: 'Read the log, not the table.' },
           { say: 'Step 2. The feed puts each change on a **queue** with the order id as the key. All changes of one order go to one partition, so they stay in the order in which they happened.', on: ['e2'], focus: ['cdc', 'que'], tags: ['tg_order'], cap: 'One key, one order.' },
           { say: 'Step 3. A **merge job** reads the queue in batches. A queue delivers a message at least once, so the job has to expect the same change twice.', on: ['e3'], focus: ['que', 'mrg'], cap: 'Expect a repeat.' },
@@ -233,7 +235,7 @@
         id: 'm6-c3-term-stores', t: 1, src: 'rec', title: 'One store, one hour: how many orders?',
         say: 'I ran `stores.py`. It counts the orders of each of the **' + ST.stores + '** stores for every hour of the 30 days: **' + n(ST.store_hours) + '** store-hours. Then it tries three alert rules on them. Press Next.',
         lines: function () { return G.plain(G.grep(SRUN, /^(python|empty: |hour: (03|08):00|rule: )/)); },
-        after: 'The `empty` line: **' + n(ST.empty) + '** of **' + n(ST.store_hours) + '** store-hours, **' + ST.empty_share + '%**, hold no order. The `hour` lines: at 03:00 **' + H3.empty + ' of ' + H3.of + '** store-days are empty, and at 08:00 only **' + H8.empty + '**. The `rule` lines: a rule that fires on silence alerts **' + n(SR[0].month) + '** times in a normal month. The third rule alerts **' + SR[2].month + '** times.',
+        after: 'The `empty` line: **' + n(ST.empty) + '** of **' + n(ST.store_hours) + '** store-hours, **' + ST.empty_share + '%**, hold no order. The `hour` lines: at 03:00 **' + H3.empty + ' of ' + H3.of + '** store-days are empty, and at 08:00 only **' + H8.empty + '**. The `rule` lines: a rule that fires on silence alerts **' + n(SR[0].month) + '** times in a normal month. The third rule alerts **' + SR[2].month + '** times. The sample is a thin slice, one 30th of the daily traffic of today, so its stores are quiet. A busy store has fewer empty hours, so count yours before you choose a rule.',
         afterKind: 'tip',
         doneSay: 'Zero orders is a normal count for a store.'
       }),
@@ -409,7 +411,7 @@
         id: 'qa-case-orders', t: 1, tag: 'Design', secs: 120,
         q: 'Copy the orders table of the app database to the warehouse, within 15 minutes. Cancelled orders must leave the revenue.',
         pts: ['A change feed from the database log, keyed by order id', 'A merge that is a keyed write with a version guard', 'Deletes as a flag, and a first load from a snapshot', 'A nightly check of the counts and the totals'],
-        short: 'The volume is small, about **' + n(OPD3) + '** orders a day at year 3. The reason for a **change feed** is the 15 minutes and the deletes, not the size. The feed reads the database log and puts each change on a queue keyed by **order id**, so the changes of one order stay in order. A **merge job** writes by order id and only when the change is newer, so a repeat or an old change changes nothing: a keyed write was right in **' + KEYED.ok + ' of ' + KEYED.schedules + '** crash schedules in my recording. A delete becomes a **flag** with the time. The first load is a **snapshot** at a noted log position, and the feed starts from that position. Bad changes go to a dead letter table, and a nightly check compares the orders and the sum of the totals for each day.',
+        short: 'The volume is small, about **' + n(OPD3) + '** orders a day at year 3, **' + ORD_S + '** a second on average. The reason for a **change feed** is the 15 minutes and the deletes, not the size. The feed reads the database log and puts each change on a queue keyed by **order id**, so the changes of one order stay in order. A **merge job** writes by order id and only when the change is newer, so a repeat or an old change changes nothing: a keyed write was right in **' + KEYED.ok + ' of ' + KEYED.schedules + '** crash schedules in my recording. A delete becomes a **flag** with the time. The first load is a **snapshot** at a noted log position, and the feed starts from that position. Bad changes go to a dead letter table, and a nightly check compares the orders and the sum of the totals for each day.',
         fu: [['Why not copy the table every night?', 'It is a day late, it cannot see a change that was undone before the copy, and it sees a delete only as a row that is missing.'], ['What if two changes of one order arrive in one batch?', 'I keep the newest one by version before the merge. A merge with two source rows for one key is an error in most warehouses.']],
         trap: 'Choosing a change feed because the table is large. It is small. The feed is for the freshness and the deletes.',
         real: 'Describe how you loaded a table and kept it in step with its source.'
@@ -419,7 +421,7 @@
         id: 'qa-case-dashboard', t: 2, tag: 'Design', secs: 150,
         q: 'Design a live dashboard and an alert for each of the 12 stores. Each store sells a few orders an hour.',
         pts: ['A queue keyed by store, a stream job, a serving store', 'The tablet shows the number and its age', 'Silence is normal at night: a rule with the usual level', 'Twelve keys in 64 partitions are uneven'],
-        short: 'Orders go to a queue keyed by **store id**. A stream job counts them in windows of five minutes and writes them to a **serving store**, which answers a lookup by store in a few milliseconds. Each tablet reads it every 30 seconds and shows the **age** of the number. For the alert I counted: a store sells **' + PER_CELL + '** orders in an average hour, and **' + n(ST.empty) + ' of ' + n(ST.store_hours) + '** store-hours (' + ST.empty_share + '%) have no order. A rule on silence for an hour fired **' + n(SR[0].month) + '** times in a month. A rule that asks for silence where **5 orders or more** are usual fired **' + SR[2].month + '** times, found a morning outage after 1 hour and a noon outage after 3, and ignored the night. Twelve store ids in 64 partitions leave the busiest with **' + one(SKH.ratio) + '** times the average, so I read the partitions that exist and do not add workers.',
+        short: 'Orders go to a queue keyed by **store id**. A stream job counts them in windows of five minutes and writes them to a **serving store**, which answers a lookup by store in a few milliseconds. Each tablet reads it every 30 seconds and shows the **age** of the number. For the alert I counted on the 30-day sample, where a store sells **' + PER_CELL + '** orders in an average hour, and **' + n(ST.empty) + ' of ' + n(ST.store_hours) + '** store-hours (' + ST.empty_share + '%) have no order. A rule on silence for an hour fired **' + n(SR[0].month) + '** times in a month. A rule that asks for silence where **5 orders or more** are usual fired **' + SR[2].month + '** times, found a morning outage after 1 hour and a noon outage after 3, and ignored the night. Twelve store ids in 64 partitions leave the busiest with **' + one(SKH.ratio) + '** times the average, so I read the partitions that exist and do not add workers.',
         fu: [['What does the tablet show when the stream job is down?', 'The last number with its age, in grey after two minutes. Zero is a real answer, so it cannot mean "no data".'], ['What changes at 400 stores?', 'The key spreads better, and the alert needs a rule for each store size. A store with two orders an hour needs a longer window than one with ten.']],
         trap: 'An alert that fires when a store has no order in an hour.',
         real: 'Describe an alert that you tuned, and the numbers you used.'
@@ -439,8 +441,8 @@
         id: 'm6-recap', n: 6, badge: 'Case Builder', color: '#7C2D12',
         pts: [
           'A clickstream design reads one queue twice: a **stream job** for the live view and the **lake** for the table. The stream dropped **' + n(S10.dropped) + '** events (' + S10.share + '%) with a bound of 10 seconds, and the lake dropped none.',
-          'An orders copy is **small** (about ' + n(OPD3) + ' orders a day at year 3). The reasons for a change feed are the 15 minutes and the deletes. A keyed write with a version guard makes a repeat harmless.',
-          'A store sells **' + PER_CELL + '** orders an hour, and **' + ST.empty_share + '%** of its hours are empty. A rule on silence alerted **' + n(SR[0].month) + '** times in a month, and a rule with the usual level **' + SR[2].month + '** times.',
+          'An orders copy is **small** (about ' + n(OPD3) + ' orders a day at year 3, ' + ORD_S + ' a second). The reasons for a change feed are the 15 minutes and the deletes. A keyed write with a version guard makes a repeat harmless.',
+          'A store of the sample sells **' + PER_CELL + '** orders an hour, and **' + ST.empty_share + '%** of its hours are empty. A rule on silence alerted **' + n(SR[0].month) + '** times in a month, and a rule with the usual level **' + SR[2].month + '** times.',
           'A feature has to be counted **as of** the moment. An hourly table put the future into **' + LEAK[2] + '%** of the orders, and the online count still differed on **' + ODIFF[2] + '%**.',
           'Each case has a first failure and a check for it. Say both in one sentence.'
         ],

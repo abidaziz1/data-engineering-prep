@@ -137,7 +137,9 @@ for tag in ('sample', 'today'):
 rh = parts(out, 'rhythm')
 R['counts']['traffic'] = dict(TR, rhythm={'busiest_hour': rh[0][1], 'busiest_share': float(rh[0][2].split('%')[0]), 'busiest_times': float(rh[0][3].split()[0]),
                                           'quietest_hour': rh[1][1], 'quietest_share': float(rh[1][2].split('%')[0]), 'quietest_times': float(rh[1][3].split()[0])},
-                              order=int(parts(out, 'order')[0][1]), order_share=float(parts(out, 'order')[0][2]))
+                              order=int(parts(out, 'order')[0][1]), order_share=float(parts(out, 'order')[0][2]),
+                              orders={'sample': int(parts(out, 'sample orders')[0][1]), 'sample_share': float(parts(out, 'sample orders')[0][2]),
+                                      'today': int(parts(out, 'today orders')[0][1]), 'today_share': float(parts(out, 'today orders')[0][2])})
 R['tables']['traffic.late'] = table(['arrived', 'events', 'share'], [[p[0].replace(' after it happened', ''), int(p[1]), float(p[2])] for p in parts(out, 'late')])
 R['tables']['traffic.hours'] = table(['hour', 'events', 'share'], [[p[0], int(p[1]), float(p[2])] for p in parts(out, 'hour')])
 assert len(R['tables']['traffic.hours']['rows']) == 24
