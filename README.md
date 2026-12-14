@@ -65,6 +65,8 @@ Every mission uses the same rhythm.
 | **TRY** | Labs you can click, quizzes, bug hunts, ordering games, architecture decisions with a recommended answer, and coding problems with hints and checked solutions. |
 | **SAY** | Interview questions with a timer. Answer out loud first, then compare with a model answer, tick the points you hit, and open the likely follow-ups. |
 
+The options of a quiz, an incident or a decision appear in a fixed mixed order, so the right answer is not always A. The order is the same on every visit, and answers that you saved before the mix moved to their new places. The few screens whose text points at another option by its letter or its place keep the order in which they were written.
+
 An illustrated coach talks you through every step. Sam teaches Snowflake, dbt, Databricks, AWS and Snowflake with dbt. Noor teaches Azure, Ada teaches AI data engineering, Ravi teaches Google Cloud, Kai teaches Spark, Mara teaches Kafka, Ines teaches Flink, Lena teaches Python, Tomas teaches SQL, Juno teaches Airflow, Bea teaches BI dashboards, Otto teaches Docker, Nova teaches Kubernetes, Finn teaches Git, Ellie teaches PostgreSQL, Faye teaches Microsoft Fabric, Hugo teaches Java, Skye teaches Scala, Mika teaches MongoDB, Remy teaches data ingestion, Cleo teaches data modeling, Vera teaches data quality, Wren teaches data migration, Dara teaches system design and Ari teaches the projects. Text is large and dark, and the **A-** and **A+** buttons change the size.
 
 ### Three paths
