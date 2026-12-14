@@ -29,6 +29,7 @@
         { c: 'databricks', t: 'senior', why: 'Delta Lake, Unity Catalog, jobs and the bill.' },
         { c: 'kafka', t: 'junior', why: 'Most streaming inputs are a Kafka topic.' },
         { c: 'quality', t: 'junior', why: 'Checks, a table for rejected rows and a gate: the ideas behind a silver layer.' },
+        { c: 'system-design', t: 'senior', why: 'File sizes, folders, a sort order and a key that is too busy: how a lake table is laid out before an engine reads it.' },
         { c: 'project-lakehouse', t: 'senior', why: 'A medallion lakehouse that validates, quarantines and merges.' }
       ]
     },
@@ -40,6 +41,7 @@
         { c: 'flink', t: 'senior', why: 'State, windows and event time.' },
         { c: 'postgresql', t: 'junior', why: 'The source database of most change data capture pipelines.' },
         { c: 'ingestion', t: 'senior', why: 'Incremental loads, deletes that stay and silent updates.' },
+        { c: 'system-design', t: 'senior', why: 'Events a second and a peak, a consumer that falls behind, late events and a crash at every point: the questions of a design round.' },
         { c: 'project-cdc', t: 'senior', why: 'Debezium, Kafka and a Spark merge into Delta Lake, end to end.' }
       ]
     },
@@ -115,7 +117,8 @@
         { c: 'postgresql', t: 'junior', why: 'A real database, with plans, indexes and locks.' },
         { c: 'modeling', t: 'junior', why: 'What one row means, and why a join can double a total without an error.' },
         { c: 'quality', t: 'junior', why: 'Six ways data can be wrong, a few checks in SQL, and the habit of counting before and after.' },
-        { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' }
+        { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' },
+        { c: 'system-design', t: 'junior', why: 'Turn events a day into events a second, and pick batch or stream for a reason.' }
       ]
     }
   ];

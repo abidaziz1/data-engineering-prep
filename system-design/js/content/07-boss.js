@@ -182,6 +182,7 @@
 
       B.challenge({
         id: 'm7-ch-design', t: 2, title: 'Paper round: loyalty points', file: 'design.txt', lang: 'text',
+        say: 'Paper round. Read the problem, then write your answer under the six headings, on paper or in the box. Use a hint if you are stuck. Then compare.',
         q: 'Brewline adds **loyalty points**: a customer earns **1 point for each order**. The app shows the balance within a minute, and the balance **must never be wrong**, even if an order event is delivered twice. You have four minutes. **Write** your answer under these six headings: Ask, Size, Choose, Store, Correct, Run. Use the numbers of this course: the app sends **' + n(OPD) + '** orders a day today.',
         starter: 'Ask:      who reads the balance, how fresh, and what is wrong?\nSize:     orders a day, a second, at the peak\nChoose:   batch, stream or both?\nStore:    where is the balance kept, and what is the key?\nCorrect:  what if an order event arrives twice, or late, or is cancelled?\nRun:      what do you watch, and who is paged?\n',
         hints: [

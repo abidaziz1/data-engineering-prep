@@ -520,3 +520,8 @@ a.logo:hover{background:#1E293B}
 /* long identifiers (SYSTEM$CLUSTERING_INFORMATION and similar) must wrap instead of widening the page */
 .answer,.say,.notes,.callout,.ct,.bodytext,.lead,.honest,.fu-a,.cap,.bubble{overflow-wrap:anywhere}
 .chk,.chk span,.pts-h,.timer-out,.opt .ot,.dopt span{overflow-wrap:anywhere;min-width:0}
+/* In a table on a wide screen a word keeps its width and the column grows, so a plain word such as Requirements or Lowest never breaks in the middle,
+   and a header may wrap at a space, so that a table fits its box where it can. A table that is still too wide scrolls inside its box.
+   On a narrow screen the cells keep breaking anywhere and a header stays on one line, so a table fits the page or scrolls as before.
+   The selectors name the element too, so that they win over the older rule in a course stylesheet (.tbl td{overflow-wrap:anywhere}). */
+@media (min-width:981px){table.tbl td,table.tbl th{overflow-wrap:break-word}table.tbl th{white-space:normal}}

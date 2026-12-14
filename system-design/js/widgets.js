@@ -23,8 +23,8 @@
     }).join('') + '</div>';
   }
   function callout(kind, text) { return '<div class="callout ' + kind + '">' + md(text) + '</div>'; }
-  function note(recorded, computed) {
-    return '<p class="lab-note"><span class="pill real">Recorded</span>' + md(recorded) + (computed ? ' <span class="pill">Computed</span>' + md(computed) : '') + '</p>';
+  function note(recorded, computed, plain) {
+    return '<p class="lab-note"><span class="pill real">Recorded</span>' + md(recorded) + (computed ? ' <span class="pill">Computed</span>' + md(computed) : '') + (plain ? md(plain) : '') + '</p>';
   }
   function bar(label, v, max, text, cls) {
     var pc = max > 0 ? Math.max(1, Math.min(100, v / max * 100)) : 0;
@@ -105,7 +105,7 @@
       var s = '<svg class="chart" viewBox="0 0 ' + wd + ' ' + ht + '" role="img" aria-label="Events waiting in the queue at the end of every ten minutes, over 30 hours">';
       [0, 6, 12, 18, 24, 30].forEach(function (h) {
         var x = l + pw * h / 30;
-        s += '<line class="gl" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + t + '" y2="' + (t + ph) + '"/><text class="tx" x="' + x.toFixed(1) + '" y="' + (ht - 8) + '" text-anchor="middle">' + ('0' + (h % 24)).slice(-2) + ':00</text>';
+        s += '<line class="gl" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + t + '" y2="' + (t + ph) + '"/><text class="tx" x="' + x.toFixed(1) + '" y="' + (ht - 8) + '" text-anchor="' + (h === 30 ? 'end' : 'middle') + '">' + ('0' + (h % 24)).slice(-2) + ':00</text>';
       });
       s += '<line class="ax" x1="' + l + '" x2="' + (l + pw) + '" y1="' + (t + ph) + '" y2="' + (t + ph) + '"/><text class="tx" x="' + (l - 6) + '" y="' + (t + ph) + '" text-anchor="end">0</text><text class="tx" x="' + (l - 6) + '" y="' + (t + 11) + '" text-anchor="end">' + n(mx) + '</text>';
       s += '<path class="area ' + cls + '" d="' + d + '"/>';
@@ -248,7 +248,7 @@
           out += row('File', chips(['in arrival order', 'sorted by user'], st.f, 'lo-f'));
           out += row('Question', chips(['one user', 'one hour'], st.sq, 'lo-sq'));
           out += big([[sr.kept + ' of ' + tot, 'row groups that the footer cannot rule out', sr.kept === tot ? 'bad' : 'good'], [sr.data, 'the two columns that the question needs, in those groups'], [n(G.counts('events').events) + ' rows', 'in ' + tot + ' row groups of about 10,000']]);
-          out += callout(sr.kept === tot ? 'bad' : 'good', sr.kept === tot ? 'The minimum and maximum in every row group cover the value, so nothing can be skipped. In **' + st.f + '** order the footer of each group says "from the smallest to the largest ' + (st.sq === 'one user' ? 'user id' : 'time') + '", and that is the whole range.' :
+          out += callout(sr.kept === tot ? 'bad' : 'good', sr.kept === tot ? 'The minimum and maximum in every row group cover the value, so nothing can be skipped. When the file is **' + st.f + '**, the footer of each group says "from the smallest to the largest ' + (st.sq === 'one user' ? 'user id' : 'time') + '", and that is the whole range.' :
             'The footer rules out all but **' + sr.kept + '** of **' + tot + '** row groups, because in this order the values of a group sit close together. A sort order helps the question that matches it, and hurts the other one.');
         } else {
           var E = G.table('layout.erase').rows, mxe = Math.max.apply(null, E.map(function (r) { return r[3]; }));
@@ -485,6 +485,7 @@
         }
         out += callout(kind, msg);
         out += note(' The events that arrived in each hour of the 30 days, the usual level of each hour (the median of the 30 days) and the alerts of every rule come from `volume.py`, run with DuckDB ' + G.meta('duckdb') + '. The page counts them again every time it draws and checks the result against the recording. The failures are made up: the program cuts the counts of some hours of one day.',
+          ' The page works out each limit and the hours that fall below it.',
           ' A real check learns the usual level from earlier weeks, and from the same weekday. These events have no weekday effect, so the usual level here is easier to know than yours will be.');
         box.innerHTML = out + '</div>';
         A.bindWidget = function (act, el) {

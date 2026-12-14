@@ -260,7 +260,7 @@ const usd = x => '$' + (x >= 100 ? Math.round(x).toLocaleString('en-US') : (Math
       const co = await callouts();
       eq(co.length, 1, where + ': one explanation');
       eq(co[0][0], s.kept === s.groups ? 'bad' : 'good', where + ': the colour of the explanation');
-      if (s.kept === s.groups) sayAll(co[0][1], ['The minimum and maximum in every row group cover the value, so nothing can be skipped', 'In ' + f + ' order'], where);
+      if (s.kept === s.groups) sayAll(co[0][1], ['The minimum and maximum in every row group cover the value, so nothing can be skipped', 'When the file is ' + f], where);
       else sayAll(co[0][1], ['The footer rules out all but ' + s.kept + ' of ' + s.groups + ' row groups'], where);
       await noRaw(where); states++;
     }
