@@ -378,6 +378,8 @@
     }
     function usd(x) { return '$' + (x >= 100 ? Math.round(x) : Math.round(x * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: x >= 100 ? 0 : 2, maximumFractionDigits: x >= 100 ? 0 : 2 }); }
     return {
+      calc: calc,
+      usd: usd,
       steps: function () { return 1; },
       hint: 'Pick a scale, a format, a layout and how you size the consumers.',
       say: function () { return 'A bill has three parts: bytes stored, bytes scanned and machines running. Pick the levers and read which part grows. The prices are examples. Replace them with the ones in your contract.'; },
@@ -406,6 +408,89 @@
           if (act === 'cl-keep') st.keep = +v;
           if (act === 'cl-qd') st.qd = +v;
           if (act === 'cl-size') st.size = v;
+          A.render(true);
+        };
+      }
+    };
+  })();
+  /* ====================== 7. Which alert rule do you trust? ====================== */
+  W.alertlab = (function () {
+    var RULES = ['below 100 an hour', 'below 1,000 an hour', 'below half of the usual for the hour', 'below 30% of the usual for the hour'];
+    var FAILS = [
+      { name: 'no failure', hours: [], cut: null },
+      { name: '60% of the events lost from 07:00 to 09:00', hours: [7, 8], cut: function (v) { return Math.floor(v * 2 / 5); } },
+      { name: 'nothing arrives from 02:00 to 05:00', hours: [2, 3, 4], cut: function () { return 0; } },
+      { name: 'nothing arrives from 12:00 to 15:00', hours: [12, 13, 14], cut: function () { return 0; } }
+    ];
+    var SHORT = ['below 100', 'below 1,000', 'below half of usual', 'below 30% of usual'];
+    function hh(h) { return ('0' + h).slice(-2) + ':00'; }
+    function median(v) { var s = v.slice().sort(function (a, b) { return a - b; }), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+    function load() {
+      var M = G.table('volume.matrix').rows.map(function (r) { return r.slice(1); }), U = G.table('volume.usual').rows.map(function (r) { return r[1]; });
+      var di = G.counts('volume').day_index;
+      for (var h = 0; h < 24; h++) G.expect(median(M.map(function (r) { return r[h]; })) === U[h], 'the usual level of ' + hh(h) + ' is the median of its 30 days');
+      return { M: M, U: U, day: di, dayName: G.table('volume.matrix').rows[di][0] };
+    }
+    function fires(ri, U, h, v) { return ri === 0 ? v < 100 : ri === 1 ? v < 1000 : ri === 2 ? v * 2 < U[h] : v * 10 < U[h] * 3; }
+    function limit(ri, U, h) { return ri === 0 ? 100 : ri === 1 ? 1000 : ri === 2 ? U[h] / 2 : U[h] * 0.3; }
+    return {
+      steps: function () { return 1; },
+      hint: 'Pick an alert rule and a failure.',
+      say: function () { return 'One normal day of the recording, hour by hour. Pick an alert rule, and a failure that is put into some hours of that day. Read which hours raise an alert, and how many alerts the same rule raises in 30 normal days.'; },
+      mood: function () { return 'think'; },
+      render: function (box, s, i, A) {
+        var st = A.local.al || (A.local.al = { r: 0, f: 1 });
+        var D = load(), U = D.U, day = D.M[D.day], F = FAILS[st.f], total = 0, nDays = D.M.length;
+        D.M.forEach(function (r) { r.forEach(function (v, h) { if (fires(st.r, U, h, v)) total++; }); });
+        var seen = day.map(function (v, h) { return F.hours.indexOf(h) >= 0 ? F.cut(v) : v; });
+        var fired = seen.map(function (v, h) { return fires(st.r, U, h, v); });
+        var caught = F.hours.filter(function (h) { return fired[h]; }).length, others = fired.filter(function (x, h) { return x && F.hours.indexOf(h) < 0; }).length;
+        var rec = G.table('volume.rules').rows.filter(function (r) { return r[0] === RULES[st.r]; })[0];
+        G.expect(rec && rec[1] === total && rec[2] === nDays * 24, 'the page and the recording agree on the alerts of "' + RULES[st.r] + '" in 30 normal days');
+        var quiet = day.map(function (v, h) { return fires(st.r, U, h, v); }).filter(Boolean).length;
+        G.expect(rec[3] === quiet, 'the page and the recording agree on the alerts of "' + RULES[st.r] + '" on the normal day');
+        if (F.hours.length) {
+          var rf = G.table('volume.failures').rows.filter(function (r) { return r[0] === F.name && r[1] === RULES[st.r]; })[0];
+          G.expect(rf && rf[2] === F.hours.length && rf[3] === caught && rf[4] === others, 'the page and the recording agree on "' + F.name + '" with "' + RULES[st.r] + '"');
+        }
+        var out = '<div class="lab">' + row('Alert rule', chips([0, 1, 2, 3], st.r, 'al-r', function (k) { return RULES[k]; }));
+        out += row('Failure', chips([0, 1, 2, 3], st.f, 'al-f', function (k) { return FAILS[k].name; }));
+        var noisy = total > 100 ? 'bad' : total > 1 ? 'warn' : 'good', perDay = total / nDays, perDayTxt = perDay >= 0.1 ? one(perDay) : perDay.toFixed(2);
+        out += big(F.hours.length ?
+          [[total + ' of ' + (nDays * 24), 'hours with an alert in 30 normal days', noisy], [perDayTxt, 'alerts a day when nothing is wrong', noisy], [caught + ' of ' + F.hours.length, 'failing hours with an alert', caught === F.hours.length ? 'good' : 'bad'], [others, 'other hours of that day with an alert', others ? 'warn' : 'good']] :
+          [[total + ' of ' + (nDays * 24), 'hours with an alert in 30 normal days', noisy], [perDayTxt, 'alerts a day when nothing is wrong', noisy], [quiet + ' of 24', 'hours with an alert on ' + D.dayName, quiet ? 'warn' : 'good']]);
+        out += '<div class="lab-h">' + esc(D.dayName) + ', events that arrived in each hour</div><div class="parts">' + seen.map(function (v, h) {
+          var inF = F.hours.indexOf(h) >= 0, cls = inF ? (fired[h] ? 'hit' : 'miss') : (fired[h] ? 'noise' : 'ok');
+          return '<div class="part ' + cls + '">' + hh(h) + '<small>' + n(v) + '</small></div>';
+        }).join('') + '</div>';
+        out += '<p class="lab-note">' + md('**Green**: a failing hour that raised an alert. **Red, dashed**: a failing hour that raised none. **Amber**: an alert in an hour where nothing failed. The failing hours show the count after the failure.') + '</p>';
+        var msg, kind;
+        if (!F.hours.length) {
+          if (total > 100) { msg = 'Nothing is wrong on this day, and the rule alerts on **' + quiet + '** of 24 hours. Over 30 normal days it alerts **' + n(total) + '** times, **' + perDayTxt + '** a day. A page that is almost always wrong teaches people to ignore it.'; kind = 'bad'; }
+          else if (total > 1) {
+            var hrs = [], lo = Infinity, hi = 0, usualRows = G.table('volume.usual').rows;
+            D.M.forEach(function (r) { r.forEach(function (v, h) { if (fires(st.r, U, h, v) && hrs.indexOf(h) < 0) hrs.push(h); }); });
+            hrs.sort(function (a, b) { return a - b; });
+            hrs.forEach(function (h) { lo = Math.min(lo, usualRows[h][2]); hi = Math.max(hi, usualRows[h][3]); });
+            msg = 'In 30 normal days this rule alerts **' + total + '** times, about once every **' + one(nDays / total) + '** days, and every alert falls in the quiet hours (' + hrs.map(hh).join(', ') + '). There an hour holds as few as **' + lo + '** events on one day and as many as **' + hi + '** on another, so a normal day sometimes crosses the limit.'; kind = 'warn';
+          }
+          else { msg = 'In 30 normal days this rule alerts **' + total + '** time. It is quiet. Pick a failure to see what it notices.'; kind = 'good'; }
+        } else if (caught === F.hours.length && !others) {
+          msg = 'All **' + caught + '** failing hours alert, and no other hour of the day does. The rule compares each hour with its own usual level, so a quiet night and a busy morning both get a fair limit.'; kind = 'good';
+        } else if (caught === F.hours.length) {
+          msg = 'The failure is caught, and **' + others + '** other hours of the same day alert as well. The page about the failure arrives with **' + others + '** pages about nothing, and nobody knows which one is real.'; kind = 'warn';
+        } else {
+          var m = F.hours.filter(function (h) { return !fired[h]; })[0], lim = limit(st.r, U, m);
+          msg = (caught ? '**' + (F.hours.length - caught) + '** of the **' + F.hours.length + '** failing hours' : 'The **' + F.hours.length + '** failing hours') + ' raise no alert. At **' + hh(m) + '** the hour shows **' + n(seen[m]) + '** events, and this rule alerts below **' + n(Math.round(lim)) + '**. The failure is real, and ' + (others ? 'the rule still raises **' + others + '** alerts about hours that are fine.' : 'the rule says nothing.'); kind = 'bad';
+        }
+        out += callout(kind, msg);
+        out += note(' The events that arrived in each hour of the 30 days, the usual level of each hour (the median of the 30 days) and the alerts of every rule come from `volume.py`, run with DuckDB ' + G.meta('duckdb') + '. The page counts them again every time it draws and checks the result against the recording. The failures are made up: the program cuts the counts of some hours of one day.',
+          ' A real check learns the usual level from earlier weeks, and from the same weekday. These events have no weekday effect, so the usual level here is easier to know than yours will be.');
+        box.innerHTML = out + '</div>';
+        A.bindWidget = function (act, el) {
+          var v = +el.getAttribute('data-v');
+          if (act === 'al-r') st.r = v;
+          if (act === 'al-f') st.f = v;
           A.render(true);
         };
       }

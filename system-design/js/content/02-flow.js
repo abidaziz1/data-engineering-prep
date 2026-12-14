@@ -153,8 +153,8 @@
 
       B.cmp({
         id: 'm2-cmp-windows', t: 2, src: 'rec', title: 'How long to wait, and what it costs',
-        say: 'The nine settings of `windows.py` in one table. The first two columns are what you set. The rest is what you get. Press Next to read it in parts.',
-        cols: ['Watermark waits', 'Allowed lateness', 'Events dropped', 'Windows with a wrong count', 'Median wait for a first result', 'Corrections sent'],
+        say: 'The nine settings of `windows.py` in one table. The first two columns are what you set: how long the watermark waits, and how late an event may be after the window closed. The rest is what you get. Press Next to read it in parts.',
+        cols: ['Waits', 'Lateness', 'Dropped', 'Wrong windows', 'Median wait', 'Corrections'],
         hl: 3,
         rows: STRAT_ROWS,
         steps: [

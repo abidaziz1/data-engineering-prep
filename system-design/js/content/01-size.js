@@ -122,8 +122,8 @@
 
       B.cmp({
         id: 'm1-cmp-ladder', t: 1, src: 'rec', title: 'Today, year 3 and global',
-        say: 'Three sizes of the same app. The first row is recorded. The other two multiply it by **' + X3 + '** and by **' + XG + '** more. Those two factors are assumptions, and the rest is arithmetic. Press Next.',
-        cols: ['Scale', 'Events a day', 'Average a second', 'Busiest minute a second', 'Parquet a day', 'Parquet a year'],
+        say: 'Three sizes of the same app. The peak is the busiest minute of the day, in events a second. The first row is recorded. The other two multiply it by **' + X3 + '** and by **' + XG + '** more. Those two factors are assumptions, and the rest is arithmetic. Press Next.',
+        cols: ['Scale', 'Events a day', 'Average a second', 'Peak a second', 'Parquet a day', 'Parquet a year'],
         hl: 3,
         rows: [T1, T3, TG].map(function (r) { return [r.scale + ' (' + n(r.stores) + ' stores)', n(r.events_per_day), n(r.avg_per_s), n(r.peak_per_s), G.bytes(r.parquet_bytes_day), G.bytes(r.parquet_bytes_year)]; }),
         steps: [

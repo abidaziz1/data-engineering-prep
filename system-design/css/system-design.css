@@ -57,6 +57,9 @@ a.logo:hover{background:#431407}
 .part.refresh{background:#DDD6FE}
 .part.stale{background:#FEE2E2}
 .part.fixed{background:#DCFCE7}
+.part.hit{background:#DCFCE7}
+.part.miss{background:#FEE2E2;border-style:dashed}
+.part.noise{background:#FEF3C7}
 
 /* who sees what */
 .userbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem}

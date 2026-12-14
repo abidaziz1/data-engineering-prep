@@ -233,7 +233,7 @@
       { id: 'e3', a: 'met', b: 'alr', d: 'M465 85 H550', n: 3, nb: true },
       { id: 'e4', a: 'chk', b: 'dlq', d: 'M465 305 H550', n: 4, nb: true },
       { id: 'e5', a: 'alr', b: 'run', d: 'M720 85 H810', n: 5, nb: true },
-      { id: 'e6', a: 'dlq', b: 'cst', d: 'M720 305 H810', n: 6, nb: true }
+      { id: 'e6', a: 'met', b: 'cst', d: 'M350 130 V195 H905 V260', n: 6, nb: true }
     ],
     tags: [
       { id: 'tg_sec', x: 0, y: 100, t: 'who can read what', c: 'src' },

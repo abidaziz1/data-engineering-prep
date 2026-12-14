@@ -5,7 +5,8 @@ The programs of system-design/verify/project run as they are, from a scratch cop
 users, a daily rhythm, a few late events). formats.py writes the same events as CSV, JSON lines, Avro and Parquet and measures the bytes. layout.py writes them in three folder
 layouts and asks DuckDB how many files and how much data each question reads. skew.py hashes keys into partitions. traffic.py counts the busiest second, minute and hour. backlog.py
 runs a consumer of fixed speed over one day at today's size. semantics.py crashes a consumer at every point and counts the rows. windows.py counts events per five minute window
-with a watermark and compares it with the truth. features.py builds one feature three ways and counts the orders where the versions differ. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
+with a watermark and compares it with the truth. features.py builds one feature three ways and counts the orders where the versions differ. volume.py counts the events of every
+hour of the 30 days and tries four alert rules on normal days and on a day with a made-up failure. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
 
 Not recorded: Kafka, Kinesis, Flink, Spark, S3, Snowflake, BigQuery, Redshift, Airflow or any cloud. The lessons say which is which.
 
@@ -188,6 +189,20 @@ fo, fu = one(out, r'^sample: (\d+) orders by (\d+) users', int)
 R['tables']['features.orders'] = table(['what is counted', 'orders', 'share'], [[p[0], int(p[1]), float(p[2])] for p in parts(out, 'orders')])
 R['counts']['features'] = {'orders': fo, 'users': fu, 'mean': {p[0]: float(p[1]) for p in parts(out, 'mean')}}
 
+# ---- volume ----------------------------------------------------------------------------------------------------------------------------------------------
+out = run('volume.py', 'volume.run', hide='matrix: ')
+vh = parts(out, 'volume')[0]
+v_inside, v_left = num(vh[1]), num(vh[2])
+R['tables']['volume.usual'] = table(['hour', 'usual', 'lowest', 'highest'], [[p[0], float(p[1]), int(p[2]), int(p[3])] for p in parts(out, 'usual')])
+R['tables']['volume.matrix'] = table(['day'] + ['%02d' % h for h in range(24)], [[p[0]] + [int(x) for x in p[1].split()] for p in parts(out, 'matrix')])
+R['tables']['volume.rules'] = table(['rule', 'normal_hours_alerted', 'normal_hours', 'alerted_on_the_normal_day'],
+                                    [[p[0], int(p[1].split()[0]), int(p[1].split()[2]), int(p[2].split()[0])] for p in parts(out, 'rule')])
+R['tables']['volume.failures'] = table(['failure', 'rule', 'failure_hours', 'caught', 'other_alerts'], [[p[0], p[1], int(p[2]), int(p[3]), int(p[4])] for p in parts(out, 'failure')])
+assert len(R['tables']['volume.usual']['rows']) == 24 and len(R['tables']['volume.matrix']['rows']) == 30 and len(R['tables']['volume.rules']['rows']) == 4
+assert len(R['tables']['volume.failures']['rows']) == 12 and all(len(r) == 25 for r in R['tables']['volume.matrix']['rows'])
+R['counts']['volume'] = {'days': 30, 'hours': 720, 'events': v_inside, 'left_out': v_left, 'day': '2026-03-15', 'day_index': 14}
+assert v_inside + v_left == n_events
+
 # ---- the ladder ------------------------------------------------------------------------------------------------------------------------------------------
 per_event_tenths = {'json': round(per['json lines'] * 10), 'avro': round(per['avro, deflate'] * 10), 'parquet': round(per['parquet, zstd'] * 10)}
 events_today = TR['today']['events']
@@ -195,7 +210,7 @@ minute_events = TR['today']['busiest']['minute'][1]
 R['tables']['ladder'] = sdlib.ladder(events_today, minute_events, per_event_tenths)
 R['counts']['ladder'] = {'events_today': events_today, 'minute_events': minute_events, 'per_event_tenths': per_event_tenths, 'scales': [list(x) for x in sdlib.LADDER]}
 
-R['counts']['recorded'] = {'programs': 10, 'files': len(R['files'])}
+R['counts']['recorded'] = {'programs': 11, 'files': len(R['files'])}
 path = sdlib.write_real(args.out)
 print('wrote %s (%d bytes): %d files, %d texts, %d tables, %d count sets' % (path, path.stat().st_size, len(R['files']), len(R['text']), len(R['tables']), len(R['counts'])))
 shutil.rmtree(work, ignore_errors=True)
