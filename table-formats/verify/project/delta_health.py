@@ -34,6 +34,14 @@ def day_filter(day):
     return "ordered_day = '2026-03-%02d'" % day
 
 
+def checkpoint_actions(version):
+    """What the checkpoint file of one version holds: the number of actions of each kind, and the size of the file in KB."""
+    path = LOG / ('%020d.checkpoint.parquet' % version)
+    cp = pq.read_table(path)
+    actions = {name: len([v for v in cp.column(name).to_pylist() if v is not None]) for name in ('add', 'remove', 'metaData', 'protocol') if name in cp.column_names}
+    return actions, round(path.stat().st_size / 1000)
+
+
 def customer_rows_on_disk(customer):
     """The rows of one customer that a plain read of the Parquet files in the table folder finds, and the number of files that hold them. No log, no version."""
     con = duckdb.connect()
@@ -52,10 +60,8 @@ say_disk('stream')
 
 # 2. A checkpoint writes the live files of version 59 into one Parquet file. A reader starts there and reads only the commits after it.
 table.create_checkpoint()
-checkpoint = LOG / ('%020d.checkpoint.parquet' % table.version())
-cp = pq.read_table(checkpoint)
-actions = {name: len([v for v in cp.column(name).to_pylist() if v is not None]) for name in ('add', 'remove', 'metaData', 'protocol') if name in cp.column_names}
-print('checkpoint: version %d | %s' % (table.version(), ', '.join('%d %s' % (n, k) for k, n in actions.items())))
+actions, kb = checkpoint_actions(table.version())
+print('checkpoint: version %d | %s | the file is about %d KB' % (table.version(), ', '.join('%d %s' % (n, k) for k, n in actions.items()), kb))
 print('checkpoint: _last_checkpoint says %s' % json.loads((LOG / '_last_checkpoint').read_text())['version'])
 say_disk('checkpoint')
 
@@ -68,6 +74,10 @@ print('compact: version %d | %s | %d files removed, %d added | the table has %d 
 removes = [json.loads(line)['remove'] for line in (LOG / ('%020d.json' % table.version())).read_text().splitlines() if '"remove"' in line]
 print('compact: dataChange is %s in all %d remove actions, so a streaming reader does not see the compaction as new data' % (sorted({r['dataChange'] for r in removes}), len(removes)))
 print('compact: a query for one day opens %d of %d files' % (len(table.file_uris(file_pruning_predicate=day_filter(2))), len(table.file_uris())))
+print('compact: time travel to version %d still reads %d rows' % (table.version() - 1, rows(DeltaTable(PATH, version=table.version() - 1))))
+table.create_checkpoint()
+actions, kb = checkpoint_actions(table.version())
+print('compact: a second checkpoint at version %d | %s | the file is about %d KB' % (table.version(), ', '.join('%d %s' % (n, k) for k, n in actions.items()), kb))
 say_disk('compact')
 compact_version = table.version()
 
@@ -104,6 +114,7 @@ found, n = customer_rows_on_disk(7)
 print('erase: a plain read of the Parquet files finds %d orders of customer 7 in %d files' % (found, n))
 
 # 6. The delete is not the end. Vacuum deletes the old files, and with them the way back.
+say_disk('erase before vacuum')
 table.vacuum(retention_hours=0, enforce_retention_duration=False, dry_run=False)
 table = DeltaTable(PATH)
 found, n = customer_rows_on_disk(7)

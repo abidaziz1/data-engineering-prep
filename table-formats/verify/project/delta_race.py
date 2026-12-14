@@ -117,7 +117,7 @@ writer = load()
 write_deltalake(writer, shop.with_day(shop.orders(6, count=20)), partition_by=['ordered_day'], mode='append')
 print('reader: it read %d rows before the commit and %d rows after it | a new reader reads %d rows' % (before, rows(reader), rows(load())))
 
-# 7. A refused commit leaves its files behind, as a writer that was killed would. Vacuum deletes them with the other files that the log no longer lists.
+# 7. A refused commit leaves its files behind, as a writer that was killed would. Does vacuum delete them, as it deletes the files that a commit removed?
 after = load()
 would = after.vacuum(retention_hours=0, enforce_retention_duration=False, dry_run=True)
 say_files('vacuum')
