@@ -6,6 +6,17 @@
   var LET = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   function ansOf(A, id) { return A.state.ans[id] || (A.state.ans[id] = { tries: 0, ok: false }); }
+  /* Answers saved before the options were mixed (they have no sv) name the places of the file order. Move them to the places that the reader sees now, once.
+     A new answer has nothing to move, and it is stamped too, so its picks are read as places from then on. */
+  function placed(s, a) {
+    if (!s.perm || a.sv) return a;
+    function to(k) { return s.perm.indexOf(k); }
+    if (a.wrong) a.wrong = a.wrong.map(to);
+    if (a.last != null) a.last = to(a.last);
+    if (a.sel != null) a.sel = to(a.sel);
+    a.sv = 1;
+    return a;
+  }
   function optText(o) { return typeof o === 'string' ? o : o.t; }
   function optFb(o) { return typeof o === 'string' ? '' : (o.fb || ''); }
   function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -18,7 +29,7 @@
     mood: function () { return 'think'; },
     hint: 'Tap an answer.',
     render: function (box, s, i, A) {
-      var a = ansOf(A, s.id);
+      var a = placed(s, ansOf(A, s.id));
       var h = '<div class="quiz"><h2 class="qtext">' + md(s.q) + '</h2>';
       if (s.code) h += H.code({ file: s.file || '', lang: s.lang || 'sql', code: s.code });
       h += '<div class="opts">' + s.opts.map(function (o, k) {
@@ -134,7 +145,7 @@
     mood: function () { return 'think'; },
     hint: 'Pick an option, then read the reasoning.',
     render: function (box, s, i, A) {
-      var a = ansOf(A, s.id);
+      var a = placed(s, ansOf(A, s.id));
       var sel = a.sel;
       var h = '<div class="decide"><div class="scenario"><b>The situation</b>' + mdb(s.scenario) + '</div><div class="dopts">' +
         s.opts.map(function (o, k) {
@@ -215,7 +226,7 @@
     mood: function (s, i) { return i === 0 ? 'oops' : 'happy'; },
     hint: 'Choose your first move, then press Next.',
     render: function (box, s, i, A) {
-      var a = ansOf(A, s.id);
+      var a = placed(s, ansOf(A, s.id));
       var h = '<div class="alertbox"><div class="alert-h"><span class="siren">ALERT</span><span>' + esc(s.time || '06:42') + '</span></div><p>' + md(s.alert) + '</p>' +
         (s.clues ? '<ul class="clues">' + s.clues.map(function (c) { return '<li>' + md(c) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
       if (i === 0) {
