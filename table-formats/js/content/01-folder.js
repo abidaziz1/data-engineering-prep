@@ -11,7 +11,7 @@
 
   LAB.addChapter({
     id: 'm1', n: 1, title: 'Why a folder is not a table', short: 'Folder', blurb: 'Five things that go wrong in a plain folder of Parquet files', minutes: 40,
-    focus: ['src', 'raw'],
+    focus: ['src'],
     goals: [
       'Say what a **reader** sees while a job is still writing a folder, and why nobody can tell the finished count.',
       'Explain why **rewriting a file** and **writing a new file first** both break a reader, with the numbers.',
@@ -49,7 +49,7 @@
           ['Wrote three days, one file at a time', n(P.half[0]) + ', then ' + n(P.half[1]) + ', then ' + n(P.half[2]) + ' rows', n(P.half_done) + ' rows, only when the job is done', 'No'],
           ['Rewrote a file in place', 'A file with no end', n(P.in_place_after) + ' rows for the day, after the write', 'Yes: `No magic bytes`'],
           ['Wrote the new file first, then deleted the old', n(P.beside_between) + ' rows for the day, between the two steps', n(P.per_day) + ' rows for the day', 'No'],
-          ['Renamed a column in the new files', 'A sum of ' + n(P.rename_sum) + ' with `union_by_name`', 'A sum of ' + n(P.rename_real), 'Only without `union_by_name`'],
+          ['Renamed a column in the new files', 'A sum of ' + n(P.rename_sum) + ' with `union_by_name` on', 'A sum of ' + n(P.rename_real), 'Only with the option off'],
           ['Two jobs wrote the same file name', n(P.writers_rows) + ' rows for the day', n(P.writers_each * 2) + ' rows for the day', 'No']
         ],
         steps: [

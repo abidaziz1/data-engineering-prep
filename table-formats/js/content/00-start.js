@@ -75,8 +75,8 @@
             say: 'In the first missions each day is one Parquet file with **' + SH.per_day + '** orders. The first three days hold the order ids 1 to 50, 51 to 100 and 101 to 150, and the times in a file stay inside its day. Mission 2 shows how a reader uses these ranges.',
             tabs: [{
               layer: 'RECORDED', name: 'One file for each day: the smallest and largest value', c: 'stg',
-              cols: ['day', 'order_id from', 'order_id to', 'ordered_at from', 'ordered_at to'],
-              rows: G.table('ice_tour.bounds').rows.map(function (r) { return [r[0], r[1], r[2], r[7], r[8]]; }),
+              cols: ['day', 'order_id', 'ordered_at'],
+              rows: G.table('ice_tour.bounds').rows.map(function (r) { return [r[0], r[1] + ' to ' + r[2], r[7] + ' to ' + r[8]]; }),
               chg: [], trk: -1
             }],
             notes: ['Customers and stores are spread over every day, so every file holds customers **1 to ' + G.table('ice_tour.bounds').rows[0][4] + '** and stores **1 to ' + G.table('ice_tour.bounds').rows[0][6] + '**. Mission 2 shows what that does to a filter on a customer.']
