@@ -6,7 +6,8 @@ users, a daily rhythm, a few late events). formats.py writes the same events as 
 layouts and asks DuckDB how many files and how much data each question reads. skew.py hashes keys into partitions. traffic.py counts the busiest second, minute and hour. backlog.py
 runs a consumer of fixed speed over one day at today's size. semantics.py crashes a consumer at every point and counts the rows. windows.py counts events per five minute window
 with a watermark and compares it with the truth. features.py builds one feature three ways and counts the orders where the versions differ. volume.py counts the events of every
-hour of the 30 days and tries four alert rules on normal days and on a day with a made-up failure. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
+hour of the 30 days and tries four alert rules on normal days and on a day with a made-up failure. stores.py counts the orders of each of the 12 stores for every hour and tries
+three alert rules for one store. The capacity ladder is arithmetic on the recorded numbers. Everything is made-up data. Nothing is timed.
 
 Not recorded: Kafka, Kinesis, Flink, Spark, S3, Snowflake, BigQuery, Redshift, Airflow or any cloud. The lessons say which is which.
 
@@ -203,6 +204,23 @@ assert len(R['tables']['volume.failures']['rows']) == 12 and all(len(r) == 25 fo
 R['counts']['volume'] = {'days': 30, 'hours': 720, 'events': v_inside, 'left_out': v_left, 'day': '2026-03-15', 'day_index': 14}
 assert v_inside + v_left == n_events
 
+# ---- stores ----------------------------------------------------------------------------------------------------------------------------------------------
+out = run('stores.py', 'stores.run')
+sh = parts(out, 'stores')[0]
+st_cells, st_orders, st_left = num(sh[2]), num(sh[3]), num(sh[4])
+se = parts(out, 'empty')[0]
+R['tables']['stores.by_store'] = table(['store', 'orders', 'share'], [[int(p[0]), int(p[1]), float(p[2])] for p in parts(out, 'store')])
+R['tables']['stores.hours'] = table(['hour', 'usual', 'empty', 'of'], [[p[0], float(p[1]), int(p[2]), int(p[3])] for p in parts(out, 'hour')])
+R['tables']['stores.rules'] = table(['rule', 'normal_alerts', 'store_hours', 'alerts_on_the_normal_day', 'store_hours_of_the_day'],
+                                    [[p[0], int(p[1].split()[0]), int(p[1].split()[2]), int(p[2].split()[0]), int(p[2].split()[2])] for p in parts(out, 'rule')])
+R['tables']['stores.failures'] = table(['failure', 'rule', 'failure_hours', 'caught', 'hours_of_silence_before_the_first_alert', 'other_alerts'],
+                                       [[p[0], p[1], int(p[2]), int(p[3]), int(p[4]), int(p[5])] for p in parts(out, 'failure')])
+assert len(R['tables']['stores.by_store']['rows']) == 12 and len(R['tables']['stores.hours']['rows']) == 24 and len(R['tables']['stores.rules']['rows']) == 3
+assert len(R['tables']['stores.failures']['rows']) == 9 and sum(r[1] for r in R['tables']['stores.by_store']['rows']) == st_orders
+R['counts']['stores'] = {'stores': 12, 'days': 30, 'store_hours': st_cells, 'orders': st_orders, 'left_out': st_left, 'empty': num(se[0]), 'empty_share': float(se[1]),
+                         'day': '2026-03-15', 'store': 3}
+assert st_orders + st_left == R['tables']['events.types']['rows'][[r[0] for r in R['tables']['events.types']['rows']].index('order_placed')][1]
+
 # ---- the ladder ------------------------------------------------------------------------------------------------------------------------------------------
 per_event_tenths = {'json': round(per['json lines'] * 10), 'avro': round(per['avro, deflate'] * 10), 'parquet': round(per['parquet, zstd'] * 10)}
 events_today = TR['today']['events']
@@ -210,7 +228,7 @@ minute_events = TR['today']['busiest']['minute'][1]
 R['tables']['ladder'] = sdlib.ladder(events_today, minute_events, per_event_tenths)
 R['counts']['ladder'] = {'events_today': events_today, 'minute_events': minute_events, 'per_event_tenths': per_event_tenths, 'scales': [list(x) for x in sdlib.LADDER]}
 
-R['counts']['recorded'] = {'programs': 11, 'files': len(R['files'])}
+R['counts']['recorded'] = {'programs': 12, 'files': len(R['files'])}
 path = sdlib.write_real(args.out)
 print('wrote %s (%d bytes): %d files, %d texts, %d tables, %d count sets' % (path, path.stat().st_size, len(R['files']), len(R['text']), len(R['tables']), len(R['counts'])))
 shutil.rmtree(work, ignore_errors=True)

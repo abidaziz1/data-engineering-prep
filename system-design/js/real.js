@@ -1195,8 +1195,8 @@ LAB.real = {
    ]
   },
   "recorded": {
-   "files": 11,
-   "programs": 11
+   "files": 12,
+   "programs": 12
   },
   "semantics": {
    "designs": 4,
@@ -1212,6 +1212,17 @@ LAB.real = {
    "top1_share": 19.2,
    "top1_users": 395,
    "users": 39591
+  },
+  "stores": {
+   "day": "2026-03-15",
+   "days": 30,
+   "empty": 3883,
+   "empty_share": 44.9,
+   "left_out": 0,
+   "orders": 14031,
+   "store": 3,
+   "store_hours": 8640,
+   "stores": 12
   },
   "traffic": {
    "order": 144373,
@@ -1326,6 +1337,7 @@ LAB.real = {
   "layout.py": "\"\"\"Write the same Brewline events as Parquet in different layouts, ask the same questions, and read what DuckDB says it opened.\n\nPart 1 puts the events in folders by day, by hour and by five minutes. Part 2 writes one file twice, sorted two ways.\nPart 3 compacts the small files of one day into one file. The numbers come from the files, from EXPLAIN ANALYZE and from the footers. Nothing is timed.\n\"\"\"\nimport os\nimport re\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\ncon = duckdb.connect()\ncon.execute(\"SET threads = 1\")             # one thread, so every file has the same bytes on every run\nwork = tempfile.mkdtemp(prefix='sd_layout_')\nev.load(con, work)\nprint('events: %d rows' % con.execute(\"SELECT count(*) FROM events\").fetchone()[0])\n\n\ndef files_under(folder):\n    return [os.path.join(r, f) for r, _, fs in os.walk(folder) for f in fs if f.endswith('.parquet')]\n\n\ndef reads(sql):\n    \"\"\"What EXPLAIN ANALYZE says about a query: files scanned, bytes read, rows that came out of the scan.\"\"\"\n    text = con.execute('EXPLAIN ANALYZE ' + sql).fetchall()[0][1]\n    lines = [re.sub(r'[│╭╮╰╯─┒┎┚┖]', ' ', l).strip() for l in text.split('\\n')]\n    out = {}\n    for l in lines:\n        for key in ('Scanning Files', 'Total Files Read', 'Data Read'):\n            if l.startswith(key + ':'):\n                out[key] = l.split(':', 1)[1].strip()\n    return out\n\n\n# ---- part 1: three folder layouts -------------------------------------------------------------------------------------------\nLAYOUTS = [('by day', 'day'), ('by hour', 'day, hour'), ('by five minutes', 'day, hour, five')]\nfor name, parts in LAYOUTS:\n    folder = os.path.join(work, name.replace(' ', '_'))\n    con.execute(\"COPY (SELECT *, CAST(ts AS DATE) AS day, hour(ts) AS hour, minute(ts) // 5 AS five FROM events) \"\n                \"TO '%s' (FORMAT PARQUET, COMPRESSION zstd, PARTITION_BY (%s))\" % (folder, parts))\n    sizes = [os.path.getsize(f) for f in files_under(folder)]\n    print('layout: %s | %d | %d | %d | %d | %d' % (name, len(sizes), sum(sizes), sum(sizes) // len(sizes), min(sizes), max(sizes)))\n\nfor name, _ in LAYOUTS[1:]:\n    folder = os.path.join(work, name.replace(' ', '_'))\n    for f in sorted(files_under(folder))[:3]:\n        print('tree: %s | %s | %d' % (name, os.path.relpath(f, folder), os.path.getsize(f)))\nusers = [r[0] for r in con.execute(\"SELECT user_id FROM events GROUP BY 1 HAVING count(*) BETWEEN 25 AND 35 ORDER BY 1\").fetchall()]\nUSER = users[len(users) // 2]              # a user with about 30 events, from the middle of the range of user ids\n# the files that hold the events of one user: an erasure request has to rewrite every one of them\nfor name, _ in LAYOUTS:\n    folder = os.path.join(work, name.replace(' ', '_'))\n    held = [r[0] for r in con.execute(\"SELECT DISTINCT filename FROM read_parquet('%s/**/*.parquet', hive_partitioning = true, filename = true) WHERE user_id = %d\" % (folder, USER)).fetchall()]\n    print('erase: %s | %d | %d | %d' % (name, len(held), len(files_under(folder)), sum(os.path.getsize(f) for f in held)))\nfor name, parts in LAYOUTS:\n    scan = \"read_parquet('%s/**/*.parquet', hive_partitioning = true)\" % os.path.join(work, name.replace(' ', '_'))\n    hour = 'hour(ts) = 8' if parts == 'day' else 'hour = 8'          # the by-day folders have no hour column to prune on\n    for label, where in (('one day', \"day = '2026-03-15'\"), ('one hour', \"day = '2026-03-15' AND \" + hour), ('one user, all month', 'user_id = %d' % USER)):\n        r = reads('SELECT event_type, count(*) FROM %s WHERE %s GROUP BY 1' % (scan, where))      # a query that has to read a column\n        matched = con.execute('SELECT count(*) FROM %s WHERE %s' % (scan, where)).fetchone()[0]\n        print('query: %s | %s | %s of %d | %s | %d' % (name, label, r['Total Files Read'], len(files_under(os.path.join(work, name.replace(' ', '_')))), r['Data Read'], matched))\n\n# ---- part 2: one file, written twice with a different sort order ------------------------------------------------------------\nRG = 10000\nfor name, order in (('in arrival order', 'received_at, event_id'), ('sorted by user', 'user_id, ts')):\n    path = os.path.join(work, name.replace(' ', '_') + '.parquet')\n    con.execute(\"COPY (SELECT * FROM events ORDER BY %s) TO '%s' (FORMAT PARQUET, COMPRESSION zstd, ROW_GROUP_SIZE %d)\" % (order, path, RG))\n    groups = con.execute(\"SELECT count(DISTINCT row_group_id) FROM parquet_metadata('%s')\" % path).fetchone()[0]\n    for label, where, col, lo, hi in (('one user', 'user_id = %d' % USER, 'user_id', str(USER), str(USER)),\n                                      ('one hour', \"ts >= TIMESTAMP '2026-03-15 08:00:00' AND ts < TIMESTAMP '2026-03-15 09:00:00'\", 'ts', '2026-03-15 08:00:00', '2026-03-15 08:59:59.999')):\n        # a row group can be skipped when the min and the max in its footer rule the filter out\n        if col == 'user_id':\n            kept = [r[0] for r in con.execute(\"SELECT row_group_id FROM parquet_metadata('%s') WHERE path_in_schema = 'user_id' AND CAST(stats_min AS BIGINT) <= %s AND CAST(stats_max AS BIGINT) >= %s\" % (path, lo, hi)).fetchall()]\n        else:\n            kept = [r[0] for r in con.execute(\"SELECT row_group_id FROM parquet_metadata('%s') WHERE path_in_schema = 'ts' AND CAST(stats_min AS TIMESTAMP) <= TIMESTAMP '%s' AND CAST(stats_max AS TIMESTAMP) >= TIMESTAMP '%s'\" % (path, hi, lo)).fetchall()]\n        # the bytes of the two columns that the question needs (event_type and the filter column) in the groups that stay, from the footer.\n        # The engine's own \"Data Read\" is not quoted here: it differs from run to run when many groups are scanned.\n        need = con.execute(\"SELECT coalesce(sum(total_compressed_size), 0) FROM parquet_metadata('%s') WHERE path_in_schema IN ('event_type', '%s') AND row_group_id IN (%s)\"\n                           % (path, col, ','.join(str(k) for k in kept) or '-1')).fetchone()[0]\n        print('sort: %s | %s | %d | %d | %d' % (name, label, groups, len(kept), need))\n\n# ---- part 3: compact the small files of one day -------------------------------------------------------------------------------\nday = os.path.join(work, 'by_five_minutes', 'day=2026-03-15')\nbefore = files_under(day)\ncon.execute(\"COPY (SELECT * FROM read_parquet('%s/**/*.parquet', hive_partitioning = true)) TO '%s' (FORMAT PARQUET, COMPRESSION zstd)\" % (day, os.path.join(work, 'compacted.parquet')))\nprint('compact: day 2026-03-15 | %d | %d | 1 | %d' % (len(before), sum(os.path.getsize(f) for f in before), os.path.getsize(os.path.join(work, 'compacted.parquet'))))\n\nfor folder, _, names in os.walk(work, topdown=False):\n    for f in names:\n        os.remove(os.path.join(folder, f))\n    os.rmdir(folder)\nprint('done: the folder is deleted')\n",
   "semantics.py": "\"\"\"What happens to the rows when a consumer crashes. Every crash point, every design, counted.\n\nThe broker is a plain Python list of orders and one committed offset. The sink is a real DuckDB table. A consumer reads an order,\nwrites it to the sink and commits its offset. A crash can come at three points of the work on one order, and the consumer then\nrestarts from the last committed offset. The program tries every message and every crash point and counts the rows that end up in the sink.\n\nThis is a model of the four designs, not Kafka and not a warehouse. The crash points are the same in every real system.\n\"\"\"\nimport duckdb\n\nDESIGNS = ['commit first, then write', 'write first, then commit', 'write first, then commit, keyed sink', 'write and commit in one transaction']\nCRASH_POINTS = ['no crash', 'after the read', 'in the middle', 'after both steps']\nCLEAN = [(1001, 450), (1002, 525), (1003, 300), (1004, 375), (1005, 600), (1006, 250)]\nRETRY = [(1001, 450), (1002, 525), (1003, 300), (1003, 300), (1004, 375), (1005, 600), (1006, 250)]     # the producer sent order 1003 twice\nBROKERS = [('clean log', CLEAN), ('log with a producer retry', RETRY)]\n\n\nclass Crash(Exception):\n    pass\n\n\ndef run(design, messages, crash):\n    \"\"\"Run one consumer to the end with at most one crash. crash is None or (message index, crash point 1, 2 or 3). Return the sink rows.\"\"\"\n    con = duckdb.connect()\n    keyed = design == DESIGNS[2]\n    con.execute(\"CREATE TABLE sink (order_id INTEGER%s, amount INTEGER)\" % (' PRIMARY KEY' if keyed else ''))\n    con.execute(\"CREATE TABLE db_offset (next_offset INTEGER)\")\n    con.execute(\"INSERT INTO db_offset VALUES (0)\")\n    broker = {'committed': 0}                                    # the offset the broker remembers for this consumer\n\n    def write(o):\n        order_id, amount = messages[o]\n        con.execute(\"INSERT OR REPLACE INTO sink VALUES (?, ?)\" if keyed else \"INSERT INTO sink VALUES (?, ?)\", [order_id, amount])\n\n    def consume(crash):\n        start = con.execute(\"SELECT next_offset FROM db_offset\").fetchone()[0] if design == DESIGNS[3] else broker['committed']\n        for o in range(start, len(messages)):\n            if crash == (o, 1):\n                raise Crash()\n            if design == DESIGNS[0]:\n                broker['committed'] = o + 1                      # step 1: commit\n                if crash == (o, 2):\n                    raise Crash()\n                write(o)                                         # step 2: write\n            elif design == DESIGNS[3]:\n                con.execute(\"BEGIN\")\n                write(o)                                         # step 1: write, inside the transaction\n                con.execute(\"UPDATE db_offset SET next_offset = ?\", [o + 1])\n                if crash == (o, 2):\n                    con.execute(\"ROLLBACK\")                      # the database drops the open transaction when the consumer dies\n                    raise Crash()\n                con.execute(\"COMMIT\")                            # step 2: commit the row and the offset together\n            else:\n                write(o)                                         # step 1: write\n                if crash == (o, 2):\n                    raise Crash()\n                broker['committed'] = o + 1                      # step 2: commit\n            if crash == (o, 3):\n                raise Crash()\n\n    try:\n        consume(crash)\n    except Crash:\n        consume(None)                                            # the restart: nothing crashes now\n    return con.execute(\"SELECT order_id, amount FROM sink ORDER BY order_id, amount\").fetchall()\n\n\ndef judge(messages, rows):\n    \"\"\"Count the orders that the log holds but the sink lacks, and the extra copies in the sink.\"\"\"\n    want = {m[0] for m in messages}\n    have = {}\n    for order_id, _ in rows:\n        have[order_id] = have.get(order_id, 0) + 1\n    return len(want - set(have)), sum(n - 1 for n in have.values() if n > 1)\n\n\nif __name__ == '__main__':\n    for design in DESIGNS:\n        for broker_name, messages in BROKERS:\n            for point, name in enumerate(CRASH_POINTS):\n                schedules = [None] if point == 0 else [(i, point) for i in range(len(messages))]\n                lost = dup = ok = 0\n                for crash in schedules:\n                    missing, extra = judge(messages, run(design, messages, crash))\n                    lost += missing > 0\n                    dup += extra > 0\n                    ok += missing == 0 and extra == 0\n                print('semantics: %s | %s | %s | %d | %d | %d | %d' % (design, broker_name, name, len(schedules), lost, dup, ok))\n    print('done')\n",
   "skew.py": "\"\"\"How evenly a key spreads the Brewline events over partitions. Nothing is timed.\n\nA partition key decides which partition an event goes to, and one partition is one worker. If one key holds a big share of the events,\nthat worker gets a big share of the work, and the other workers wait. The program hashes each key into partitions and counts.\nThe skew comes from the made-up users of events.py: a few users open the app far more often than the rest.\n\"\"\"\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\ncon = duckdb.connect()\ncon.execute(\"SET threads = 1\")\nev.load(con, tempfile.mkdtemp(prefix='sd_skew_'))\ntotal = con.execute(\"SELECT count(*) FROM events\").fetchone()[0]\nprint('events: %d rows' % total)\n\n# how much of the traffic the heaviest users produce\nusers = con.execute(\"SELECT count(*) AS n FROM events GROUP BY user_id ORDER BY n DESC\").fetchall()\nn_users = len(users)\nprint('users: %d users, the heaviest user sent %d events (%.2f%% of all)' % (n_users, users[0][0], 100 * users[0][0] / total))\nfor pct in (1, 10):\n    k = max(1, n_users * pct // 100)\n    print('users: the heaviest %d%% of users (%d users) sent %.1f%% of all events' % (pct, k, 100 * sum(u[0] for u in users[:k]) / total))\n\n\ndef spread(label, bucket_sql, partitions, where=''):\n    \"\"\"Count the events in each partition. The ratio is the biggest partition against the average partition.\"\"\"\n    rows = con.execute(\"SELECT count(*) FROM events %s\" % where).fetchone()[0]\n    counts = [r[0] for r in con.execute(\"SELECT count(*) FROM (SELECT %s AS b FROM events %s) GROUP BY b\" % (bucket_sql, where)).fetchall()]\n    counts += [0] * (partitions - len(counts))                    # a partition that no key reached\n    mean = rows / partitions\n    print('skew: %s | %d | %.1f | %.1f | %.1f' % (label, partitions, 100 * max(counts) / rows, 100 * mean / rows, max(counts) / mean))\n\n\nspread('event_id, hashed', \"hash(event_id) % 64\", 64)\nspread('session_id, hashed', \"hash(session_id) % 64\", 64)\nspread('user_id, hashed', \"hash(user_id) % 64\", 64)\nspread('user_id, hashed', \"hash(user_id) % 512\", 512)\nspread('user_id plus a salt of 8, hashed', \"hash(user_id, hash(event_id) % 8) % 64\", 64)\nspread('country, one partition each', \"country\", con.execute(\"SELECT count(DISTINCT country) FROM events\").fetchone()[0])\nspread('event_type, one partition each', \"event_type\", con.execute(\"SELECT count(DISTINCT event_type) FROM events\").fetchone()[0])\nspread('hour of the day, one partition each', \"hour(ts)\", 24)\n# the orders only: twelve stores cannot fill sixty four partitions\nspread('store_id of the orders, one partition each', \"store_id\", con.execute(\"SELECT count(DISTINCT store_id) FROM events WHERE event_type = 'order_placed'\").fetchone()[0], \"WHERE event_type = 'order_placed'\")\nspread('store_id of the orders, hashed', \"hash(store_id) % 64\", 64, \"WHERE event_type = 'order_placed'\")\nprint('done')\n",
+  "stores.py": "\"\"\"An alert for one store. A store sells a few orders an hour, so a count of zero is a normal hour, and a rule has to know that.\n\nThe program counts the orders that arrived in each hour for each of the 12 stores over the 30 days (8,640 store-hours). The usual level of an hour of the day is the\nmean over the 360 store-days of the sample. (A median of a count that is 0 or 1 is 0, so it would say nothing.) Three rules are tried on the normal data, and then on one day (2026-03-15)\nwhere the program puts in a failure of its own making: the orders of store 3 stop for some hours. No alert is sent. Nothing is timed.\nA rule is asked at the end of every hour, and it may look at the last hour and at the last three hours.\n\"\"\"\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\nSTORES, DAYS, DAY, STORE = ev.STORES, ev.DAYS, 14, 3          # day 14 is 2026-03-15. Store 3 is the store where the failures are put in.\nHOURS = DAYS * 24\n\ncon = duckdb.connect()\ncon.execute(\"SET threads = 1\")\nev.load(con, tempfile.mkdtemp(prefix='sd_stores_'))\n\norders = [[0] * HOURS for _ in range(STORES + 1)]               # orders[store][hour of the sample], stores are 1 to 12\ninside = 0\nrows = con.execute(\"\"\"SELECT store_id, date_diff('day', DATE '2026-03-01', CAST(received_at AS DATE)) AS d, hour(received_at) AS h, count(*) AS n\n                      FROM events WHERE event_type = 'order_placed' GROUP BY ALL\"\"\").fetchall()\ntotal = sum(n for _, _, _, n in rows)\nfor s, d, h, n in rows:\n    if 0 <= d < DAYS:\n        orders[s][d * 24 + h] = n\n        inside += n\ncells = STORES * HOURS\nempty = sum(1 for s in range(1, STORES + 1) for g in range(HOURS) if orders[s][g] == 0)\nprint('stores: %d stores | %d days | %d store-hours | %d orders arrived in those hours | %d arrived after the last day and are left out' % (STORES, DAYS, cells, inside, total - inside))\nprint('empty: %d of %d store-hours have no order | %.1f' % (empty, cells, 100.0 * empty / cells))\nfor s in range(1, STORES + 1):\n    k = sum(orders[s])\n    print('store: %d | %d | %.1f' % (s, k, 100.0 * k / inside))\n\nusual, zero = [], []\nfor h in range(24):\n    vals = [orders[s][d * 24 + h] for s in range(1, STORES + 1) for d in range(DAYS)]\n    usual.append(sum(vals) / float(len(vals)))\n    zero.append(sum(1 for v in vals if v == 0))\n    print('hour: %02d:00 | %.2f | %d | %d' % (h, usual[h], zero[h], len(vals)))\n\n\ndef window(series, g, k):\n    \"\"\"The orders of the last k hours up to and including hour g, and the usual level of the same hours. A window at the start of the sample is shorter.\"\"\"\n    lo = max(0, g - k + 1)\n    return sum(series[lo:g + 1]), sum(usual[x % 24] for x in range(lo, g + 1))\n\n\nRULES = [('no order in the last hour', lambda n1, u1, n3, u3: n1 == 0),\n         ('no order in the last 3 hours', lambda n1, u1, n3, u3: n3 == 0),\n         ('no order where the usual is 5 or more',\n          lambda n1, u1, n3, u3: (n1 == 0 and u1 >= 5) or (n3 == 0 and u3 >= 5))]    # the last hour, or the last 3 hours, whose usual level is 5 orders or more\n\n\ndef alerts(series_of, rule, lo=0, hi=HOURS):\n    \"\"\"The (store, hour) pairs where the rule fires, between hour lo and hour hi of the sample, for the series that series_of(store) gives.\"\"\"\n    out = []\n    for s in range(1, STORES + 1):\n        series = series_of(s)\n        for g in range(lo, hi):\n            n1, u1 = window(series, g, 1)\n            n3, u3 = window(series, g, 3)\n            if rule(n1, u1, n3, u3):\n                out.append((s, g))\n    return out\n\n\nfor name, rule in RULES:\n    month = alerts(lambda s: orders[s], rule)\n    day = [a for a in month if DAY * 24 <= a[1] < (DAY + 1) * 24]\n    print('rule: %s | %d of %d normal store-hours | %d of %d store-hours on the normal day' % (name, len(month), cells, len(day), STORES * 24))\n\nFAILURES = [('store %d sends no orders from 07:00 to 09:00' % STORE, range(7, 9)),\n            ('store %d sends no orders from 11:00 to 14:00' % STORE, range(11, 14)),\n            ('store %d sends no orders from 21:00 to 24:00' % STORE, range(21, 24))]\nfor fname, hours in FAILURES:\n    cut = list(orders[STORE])\n    for h in hours:\n        cut[DAY * 24 + h] = 0\n    for name, rule in RULES:\n        fired = alerts(lambda s: cut if s == STORE else orders[s], rule, DAY * 24, (DAY + 1) * 24)\n        failing = set((STORE, DAY * 24 + h) for h in hours)\n        caught = sorted(g for (s, g) in fired if (s, g) in failing)\n        wait = (caught[0] - DAY * 24 - hours[0] + 1) if caught else 0       # hours of silence before the first alert, counted from the start of the failure\n        print('failure: %s | %s | %d | %d | %d | %d' % (fname, name, len(failing), len(caught), wait, len(fired) - len(caught)))\n",
   "traffic.py": "\"\"\"How busy the Brewline app is. One average number hides the peak, and a design has to survive the peak.\n\nThe program counts the events that arrive in each second, minute and hour, and prints the average and the busiest one.\nIt does this twice: for the 30 day sample, and for one day made with the same rules at 30 times the traffic (the size of Brewline today).\nIt also counts how many events arrive late, and how many arrive out of order. Nothing is timed.\n\"\"\"\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\ncon = duckdb.connect()\ncon.execute(\"SET threads = 1\")\nwork = tempfile.mkdtemp(prefix='sd_traffic_')\nev.load(con, work)\n\n\ndef peaks(table, days, tag):\n    total = con.execute(\"SELECT count(*) FROM %s\" % table).fetchone()[0]\n    seconds = days * 86400\n    print('%s events: %d rows over %d days' % (tag, total, days))\n    print('%s average: per day | %.0f' % (tag, total / days))\n    print('%s average: per hour | %.1f' % (tag, total / days / 24))\n    print('%s average: per minute | %.2f' % (tag, total / days / 1440))\n    print('%s average: per second | %.4f' % (tag, total / seconds))\n    for label, bucket, secs in (('second', \"date_trunc('second', received_at)\", 1), ('minute', \"date_trunc('minute', received_at)\", 60),\n                                ('five minutes', \"time_bucket(INTERVAL 5 MINUTE, received_at)\", 300), ('hour', \"date_trunc('hour', received_at)\", 3600)):\n        start, n = con.execute(\"SELECT %s AS b, count(*) AS n FROM %s GROUP BY b ORDER BY n DESC, b LIMIT 1\" % (bucket, table)).fetchone()\n        print('%s busiest: %s | %s | %d | %.1f | %.1f' % (tag, label, start, n, n / secs, n / (total / seconds * secs)))\n    return total\n\n\ntotal = peaks('events', 30, 'sample')\n\n# the busiest hour of the day over the month (the daily rhythm)\nrows = con.execute(\"SELECT hour(received_at) AS h, count(*) AS n FROM events GROUP BY h ORDER BY h\").fetchall()\npeak_h, peak_n = max(rows, key=lambda r: (r[1], -r[0]))\nquiet_h, quiet_n = min(rows, key=lambda r: (r[1], r[0]))\nprint('rhythm: busiest hour of the day | %02d:00 | %.1f%% of the day | %.1f times an average hour' % (peak_h, 100 * peak_n / total, peak_n / (total / 24)))\nprint('rhythm: quietest hour of the day | %02d:00 | %.1f%% of the day | %.2f times an average hour' % (quiet_h, 100 * quiet_n / total, quiet_n / (total / 24)))\nfor h, n in rows:                                    # the whole rhythm: what a normal hour of the day looks like\n    print('hour: %02d:00 | %d | %.2f' % (h, n, 100 * n / total))\n\n# late and out of order\nfor label, secs in (('more than 5 seconds', 5), ('more than 1 minute', 60), ('more than 1 hour', 3600)):\n    n = con.execute(\"SELECT count(*) FROM events WHERE epoch(received_at) - epoch(ts) > %d\" % secs).fetchone()[0]\n    print('late: %s after it happened | %d | %.2f' % (label, n, 100 * n / total))\n# an event is out of order when an event with a later event time arrived before it\nn_ooo = con.execute(\"\"\"SELECT count(*) FROM (SELECT ts, max(ts) OVER (ORDER BY received_at, event_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS seen\n                       FROM events) WHERE ts < seen\"\"\").fetchone()[0]\nprint('order: events that arrive after a newer event | %d | %.2f' % (n_ooo, 100 * n_ooo / total))\n\n# one day at the size of Brewline today: 30 times the sessions, the same rules\nev.DAYS, ev.SESSIONS_PER_DAY = 1, 30 * ev.SESSIONS_PER_DAY\nev.load(con, work, 'events_today')\npeaks('events_today', 1, 'today')\nprint('done')\n",
   "volume.py": "\"\"\"A volume check for the events that arrive every hour. A rule with a fixed floor fires every night, and a rule that knows the usual level of the hour does not.\n\nThe program counts the events that arrived in each hour of each of the 30 days of the sample (720 hours), takes the median of the 30 days as the usual level of each hour of\nthe day, and tries four rules: on the 30 normal days, and on one day (2026-03-15) where the program puts in a failure of its own making. No alert is sent. Nothing is timed.\nA failure here is made up: the counts of some hours of that day are cut, and the rules are asked which hours they would alert.\n\"\"\"\nimport datetime\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\ncon = duckdb.connect()\ncon.execute(\"SET threads = 1\")\nwork = tempfile.mkdtemp(prefix='sd_volume_')\nev.load(con, work)\n\nDAYS, DAY = ev.DAYS, 14                                  # day 14 is 2026-03-15, the day of the backfill lessons\ncon.execute(\"\"\"CREATE TABLE per_hour AS\n    SELECT g.d AS d, g.h AS h, count(e.event_id) AS n\n    FROM (SELECT a.range AS d, b.range AS h FROM range(%d) a, range(24) b) g\n    LEFT JOIN (SELECT event_id, date_diff('day', DATE '2026-03-01', CAST(received_at AS DATE)) AS d, hour(received_at) AS h FROM events) e ON e.d = g.d AND e.h = g.h\n    GROUP BY g.d, g.h\"\"\" % DAYS)\nmatrix = [[0] * 24 for _ in range(DAYS)]\nfor d, h, n in con.execute(\"SELECT d, h, n FROM per_hour ORDER BY d, h\").fetchall():\n    matrix[d][h] = n\ntotal = con.execute(\"SELECT count(*) FROM events\").fetchone()[0]\ninside = sum(map(sum, matrix))\nprint('volume: %d days of 24 hours | %d events arrived in those hours | %d arrived after the last day and are left out' % (DAYS, inside, total - inside))\n\nusual = {}\nfor h, med, lo, hi in con.execute(\"SELECT h, median(n), min(n), max(n) FROM per_hour GROUP BY h ORDER BY h\").fetchall():\n    usual[h] = float(med)\n    print('usual: %02d:00 | %.1f | %d | %d' % (h, med, lo, hi))\nfor d in range(DAYS):\n    print('matrix: %s | %s' % ((ev.START + datetime.timedelta(days=d)).date(), ' '.join(str(n) for n in matrix[d])))\n\nRULES = [('below 100 an hour', lambda h, n: n < 100),\n         ('below 1,000 an hour', lambda h, n: n < 1000),\n         ('below half of the usual for the hour', lambda h, n: n * 2 < usual[h]),\n         ('below 30% of the usual for the hour', lambda h, n: n * 10 < usual[h] * 3)]\nfor name, rule in RULES:\n    month = sum(1 for d in range(DAYS) for h in range(24) if rule(h, matrix[d][h]))\n    day = sum(1 for h in range(24) if rule(h, matrix[DAY][h]))\n    print('rule: %s | %d of %d normal hours | %d of 24 hours on the normal day' % (name, month, DAYS * 24, day))\n\nFAILURES = [('60% of the events lost from 07:00 to 09:00', range(7, 9), lambda n: n * 2 // 5),\n            ('nothing arrives from 02:00 to 05:00', range(2, 5), lambda n: 0),\n            ('nothing arrives from 12:00 to 15:00', range(12, 15), lambda n: 0)]\nfor fname, hours, cut in FAILURES:\n    seen = [cut(n) if h in hours else n for h, n in enumerate(matrix[DAY])]\n    for name, rule in RULES:\n        fired = [h for h in range(24) if rule(h, seen[h])]\n        caught = [h for h in fired if h in hours]\n        print('failure: %s | %s | %d | %d | %d' % (fname, name, len(hours), len(caught), len(fired) - len(caught)))\n",
   "windows.py": "\"\"\"Counting events per five minute window when some events arrive late.\n\nThe truth is a DuckDB query over the event time. Each strategy below sees the events in the order they arrived and has to\nreproduce that truth with a counter that moves forward in time:\n\n  processing time      a window holds what arrived during those five minutes, whatever time was on the phone\n  event time + bound   a window holds what happened in those five minutes. A watermark (the newest event time seen so far minus a\n                       bound) decides when a window is closed. An event for a closed window is dropped.\n  ... + allowed        a closed window still takes late events for a while and sends a corrected result each time\n\nNothing is timed. The same rules, in the same words, are used by the windowing lab and by the coding round of the course.\n\"\"\"\nimport datetime\nimport statistics\nimport tempfile\n\nimport duckdb\n\nimport events as ev\n\nEPOCH = datetime.datetime(1970, 1, 1)\nSIZE = 300                                                           # five minutes\n\n\ndef seconds(t):\n    \"\"\"Whole seconds since 1970 for a naive timestamp.\"\"\"\n    return int((t - EPOCH).total_seconds() // 1)\n\n\ndef run_windows(stream, size, bound, allowed):\n    \"\"\"stream: list of (event time, arrival time) in whole seconds, in arrival order.\n    Return (counts per window start, events dropped, corrections sent, arrival time of the first result per window start).\n\n    The watermark before an event is the newest event time of the earlier events minus the bound. A window ends at start + size.\n    The window sends its first result when the watermark reaches its end. An event is dropped when the watermark has passed the end of\n    its window by more than allowed. An event that is not dropped but comes after the first result is a correction.\"\"\"\n    counts, first, dropped, corrections = {}, {}, 0, 0\n    newest = None\n    nxt = None                                                        # the next window that has not sent a first result\n    for t, arrived in stream:\n        wm = None if newest is None else newest - bound\n        start = t - t % size\n        if wm is not None and start + size + allowed <= wm:\n            dropped += 1\n        else:\n            counts[start] = counts.get(start, 0) + 1\n            if wm is not None and start + size <= wm:\n                corrections += 1\n        if newest is None or t > newest:\n            newest = t\n            if nxt is None:\n                nxt = newest - newest % size\n            wm = newest - bound\n            while nxt + size <= wm:                                   # every window that the watermark has just passed sends its result\n                first.setdefault(nxt, arrived)\n                nxt += size\n    return counts, dropped, corrections, first\n\n\ndef sql_counts(con, size, bound, allowed):\n    \"\"\"The same counts from one SQL query with a running maximum. A second way to say the rules, used to cross-check run_windows.\"\"\"\n    rows = con.execute(\"\"\"\n        WITH s AS (SELECT t, t - t %% %d AS start,\n                          max(t) OVER (ORDER BY idx ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) - %d AS wm FROM stream)\n        SELECT start, count(*) FILTER (WHERE wm IS NULL OR start + %d + %d > wm) AS n FROM s GROUP BY start\n        HAVING count(*) FILTER (WHERE wm IS NULL OR start + %d + %d > wm) > 0\"\"\" % (size, bound, size, allowed, size, allowed)).fetchall()\n    return dict(rows)\n\n\nif __name__ == '__main__':\n    events = ev.make_events()\n    stream = [(seconds(e['ts']), seconds(e['received_at'])) for e in events]\n    con = duckdb.connect()\n    con.execute(\"SET threads = 1\")\n    con.execute(\"CREATE TABLE stream (idx BIGINT, t BIGINT, arrived BIGINT)\")\n    path = tempfile.mkdtemp(prefix='sd_windows_') + '/stream.csv'\n    with open(path, 'w') as f:\n        f.writelines('%d,%d,%d\\n' % (i, t, a) for i, (t, a) in enumerate(stream))\n    con.execute(\"COPY stream FROM '%s' (FORMAT CSV)\" % path)\n\n    truth = dict(con.execute(\"SELECT t - t %% %d AS start, count(*) FROM stream GROUP BY start\" % SIZE).fetchall())\n    n = len(stream)\n    print('truth: %d windows of %d seconds | %d events' % (len(truth), SIZE, n))\n\n    def wrong(counts):\n        return sum(1 for s in set(truth) | set(counts) if truth.get(s, 0) != counts.get(s, 0))\n\n    # processing time: the window is the one in which the event arrived\n    pt = {}\n    moved = 0\n    for t, a in stream:\n        pt[a - a % SIZE] = pt.get(a - a % SIZE, 0) + 1\n        moved += (a - a % SIZE) != (t - t % SIZE)\n    print('processing: events counted in another window | %d | %.2f | windows with a wrong count | %d | %.1f' %\n          (moved, 100 * moved / n, wrong(pt), 100 * wrong(pt) / len(truth)))\n    print('columns: strategy | dropped | share of events | corrections | wrong windows | share of windows | median wait | 95th wait | longest wait')\n\n    for bound, allowed in ((0, 0), (10, 0), (60, 0), (300, 0), (3600, 0), (21600, 0), (10, 3600), (10, 21600), (60, 3600)):\n        counts, dropped, corrections, first = run_windows(stream, SIZE, bound, allowed)\n        delays = sorted(first[s] - (s + SIZE) for s in first if s in counts)\n        print('strategy: bound %d s, allowed %d s | %d | %.2f | %d | %d | %.1f | %d | %d | %d' %\n              (bound, allowed, dropped, 100 * dropped / n, corrections, wrong(counts), 100 * wrong(counts) / len(truth),\n               statistics.median(delays), delays[int(0.95 * (len(delays) - 1))], delays[-1]))\n\n    # the second way to say the rules gives the same counts\n    for bound, allowed in ((0, 0), (10, 0), (60, 3600), (3600, 0)):\n        mine = run_windows(stream, SIZE, bound, allowed)[0]\n        theirs = sql_counts(con, SIZE, bound, allowed)\n        diff = sum(1 for s in set(mine) | set(theirs) if mine.get(s, 0) != theirs.get(s, 0))\n        print('check: bound %d s, allowed %d s | %d | %d' % (bound, allowed, len(set(mine) | set(theirs)), diff))\n    print('done')\n"
@@ -2494,6 +2506,345 @@ LAB.real = {
      8.6,
      1.6,
      5.5
+    ]
+   ]
+  },
+  "stores.by_store": {
+   "cols": [
+    "store",
+    "orders",
+    "share"
+   ],
+   "rows": [
+    [
+     1,
+     1177,
+     8.4
+    ],
+    [
+     2,
+     1148,
+     8.2
+    ],
+    [
+     3,
+     1152,
+     8.2
+    ],
+    [
+     4,
+     1183,
+     8.4
+    ],
+    [
+     5,
+     1141,
+     8.1
+    ],
+    [
+     6,
+     1198,
+     8.5
+    ],
+    [
+     7,
+     1207,
+     8.6
+    ],
+    [
+     8,
+     1174,
+     8.4
+    ],
+    [
+     9,
+     1155,
+     8.2
+    ],
+    [
+     10,
+     1151,
+     8.2
+    ],
+    [
+     11,
+     1176,
+     8.4
+    ],
+    [
+     12,
+     1169,
+     8.3
+    ]
+   ]
+  },
+  "stores.failures": {
+   "cols": [
+    "failure",
+    "rule",
+    "failure_hours",
+    "caught",
+    "hours_of_silence_before_the_first_alert",
+    "other_alerts"
+   ],
+   "rows": [
+    [
+     "store 3 sends no orders from 07:00 to 09:00",
+     "no order in the last hour",
+     2,
+     2,
+     1,
+     127
+    ],
+    [
+     "store 3 sends no orders from 07:00 to 09:00",
+     "no order in the last 3 hours",
+     2,
+     0,
+     0,
+     64
+    ],
+    [
+     "store 3 sends no orders from 07:00 to 09:00",
+     "no order where the usual is 5 or more",
+     2,
+     2,
+     1,
+     0
+    ],
+    [
+     "store 3 sends no orders from 11:00 to 14:00",
+     "no order in the last hour",
+     3,
+     3,
+     1,
+     126
+    ],
+    [
+     "store 3 sends no orders from 11:00 to 14:00",
+     "no order in the last 3 hours",
+     3,
+     1,
+     3,
+     64
+    ],
+    [
+     "store 3 sends no orders from 11:00 to 14:00",
+     "no order where the usual is 5 or more",
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "store 3 sends no orders from 21:00 to 24:00",
+     "no order in the last hour",
+     3,
+     3,
+     1,
+     126
+    ],
+    [
+     "store 3 sends no orders from 21:00 to 24:00",
+     "no order in the last 3 hours",
+     3,
+     3,
+     1,
+     64
+    ],
+    [
+     "store 3 sends no orders from 21:00 to 24:00",
+     "no order where the usual is 5 or more",
+     3,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "stores.hours": {
+   "cols": [
+    "hour",
+    "usual",
+    "empty",
+    "of"
+   ],
+   "rows": [
+    [
+     "00:00",
+     0.14,
+     313,
+     360
+    ],
+    [
+     "01:00",
+     0.13,
+     318,
+     360
+    ],
+    [
+     "02:00",
+     0.16,
+     308,
+     360
+    ],
+    [
+     "03:00",
+     0.16,
+     315,
+     360
+    ],
+    [
+     "04:00",
+     0.2,
+     299,
+     360
+    ],
+    [
+     "05:00",
+     0.19,
+     299,
+     360
+    ],
+    [
+     "06:00",
+     1.55,
+     92,
+     360
+    ],
+    [
+     "07:00",
+     5.53,
+     3,
+     360
+    ],
+    [
+     "08:00",
+     5.74,
+     1,
+     360
+    ],
+    [
+     "09:00",
+     1.93,
+     66,
+     360
+    ],
+    [
+     "10:00",
+     0.56,
+     216,
+     360
+    ],
+    [
+     "11:00",
+     1.57,
+     80,
+     360
+    ],
+    [
+     "12:00",
+     3.8,
+     6,
+     360
+    ],
+    [
+     "13:00",
+     4.06,
+     4,
+     360
+    ],
+    [
+     "14:00",
+     2.0,
+     54,
+     360
+    ],
+    [
+     "15:00",
+     1.39,
+     102,
+     360
+    ],
+    [
+     "16:00",
+     2.41,
+     33,
+     360
+    ],
+    [
+     "17:00",
+     3.0,
+     30,
+     360
+    ],
+    [
+     "18:00",
+     2.38,
+     47,
+     360
+    ],
+    [
+     "19:00",
+     1.14,
+     122,
+     360
+    ],
+    [
+     "20:00",
+     0.41,
+     247,
+     360
+    ],
+    [
+     "21:00",
+     0.21,
+     302,
+     360
+    ],
+    [
+     "22:00",
+     0.19,
+     304,
+     360
+    ],
+    [
+     "23:00",
+     0.12,
+     322,
+     360
+    ]
+   ]
+  },
+  "stores.rules": {
+   "cols": [
+    "rule",
+    "normal_alerts",
+    "store_hours",
+    "alerts_on_the_normal_day",
+    "store_hours_of_the_day"
+   ],
+   "rows": [
+    [
+     "no order in the last hour",
+     3883,
+     8640,
+     127,
+     288
+    ],
+    [
+     "no order in the last 3 hours",
+     1945,
+     8640,
+     64,
+     288
+    ],
+    [
+     "no order where the usual is 5 or more",
+     8,
+     8640,
+     0,
+     288
     ]
    ]
   },
@@ -4009,6 +4360,7 @@ LAB.real = {
   "layout.run": "python layout.py\nevents: 596545 rows\nlayout: by day | 30 | 22481166 | 749372 | 734484 | 769331\nlayout: by hour | 720 | 24801227 | 34446 | 3687 | 134747\nlayout: by five minutes | 7989 | 48484939 | 6068 | 2085 | 19600\ntree: by hour | day=2026-03-01/hour=0/data_0.parquet | 6356\ntree: by hour | day=2026-03-01/hour=1/data_0.parquet | 5545\ntree: by hour | day=2026-03-01/hour=10/data_0.parquet | 12420\ntree: by five minutes | day=2026-03-01/hour=0/five=0/data_0.parquet | 2094\ntree: by five minutes | day=2026-03-01/hour=0/five=1/data_0.parquet | 2910\ntree: by five minutes | day=2026-03-01/hour=0/five=11/data_0.parquet | 3362\nerase: by day | 4 | 30 | 3017756\nerase: by hour | 4 | 720 | 281882\nerase: by five minutes | 7 | 7989 | 74586\nquery: by day | one day | 1 of 30 | 40.9 kB | 19821\nquery: by day | one hour | 1 of 30 | 111.6 kB | 2991\nquery: by day | one user, all month | 30 of 30 | 807.9 kB | 28\nquery: by hour | one day | 24 of 720 | 319.3 kB | 19821\nquery: by hour | one hour | 1 of 720 | 24.2 kB | 2991\nquery: by hour | one user, all month | 720 of 720 | 9.2 MB | 28\nquery: by five minutes | one day | 264 of 7989 | 1.6 MB | 19821\nquery: by five minutes | one hour | 12 of 7989 | 166.0 kB | 2991\nquery: by five minutes | one user, all month | 7989 of 7989 | 49.8 MB | 28\nsort: in arrival order | one user | 59 | 59 | 1388356\nsort: in arrival order | one hour | 59 | 2 | 83085\nsort: sorted by user | one user | 59 | 1 | 8407\nsort: sorted by user | one hour | 59 | 59 | 3069321\ncompact: day 2026-03-15 | 264 | 1606848 | 1 | 747608\ndone: the folder is deleted",
   "semantics.run": "python semantics.py\nsemantics: commit first, then write | clean log | no crash | 1 | 0 | 0 | 1\nsemantics: commit first, then write | clean log | after the read | 6 | 0 | 0 | 6\nsemantics: commit first, then write | clean log | in the middle | 6 | 6 | 0 | 0\nsemantics: commit first, then write | clean log | after both steps | 6 | 0 | 0 | 6\nsemantics: commit first, then write | log with a producer retry | no crash | 1 | 0 | 1 | 0\nsemantics: commit first, then write | log with a producer retry | after the read | 7 | 0 | 7 | 0\nsemantics: commit first, then write | log with a producer retry | in the middle | 7 | 5 | 5 | 2\nsemantics: commit first, then write | log with a producer retry | after both steps | 7 | 0 | 7 | 0\nsemantics: write first, then commit | clean log | no crash | 1 | 0 | 0 | 1\nsemantics: write first, then commit | clean log | after the read | 6 | 0 | 0 | 6\nsemantics: write first, then commit | clean log | in the middle | 6 | 0 | 6 | 0\nsemantics: write first, then commit | clean log | after both steps | 6 | 0 | 0 | 6\nsemantics: write first, then commit | log with a producer retry | no crash | 1 | 0 | 1 | 0\nsemantics: write first, then commit | log with a producer retry | after the read | 7 | 0 | 7 | 0\nsemantics: write first, then commit | log with a producer retry | in the middle | 7 | 0 | 7 | 0\nsemantics: write first, then commit | log with a producer retry | after both steps | 7 | 0 | 7 | 0\nsemantics: write first, then commit, keyed sink | clean log | no crash | 1 | 0 | 0 | 1\nsemantics: write first, then commit, keyed sink | clean log | after the read | 6 | 0 | 0 | 6\nsemantics: write first, then commit, keyed sink | clean log | in the middle | 6 | 0 | 0 | 6\nsemantics: write first, then commit, keyed sink | clean log | after both steps | 6 | 0 | 0 | 6\nsemantics: write first, then commit, keyed sink | log with a producer retry | no crash | 1 | 0 | 0 | 1\nsemantics: write first, then commit, keyed sink | log with a producer retry | after the read | 7 | 0 | 0 | 7\nsemantics: write first, then commit, keyed sink | log with a producer retry | in the middle | 7 | 0 | 0 | 7\nsemantics: write first, then commit, keyed sink | log with a producer retry | after both steps | 7 | 0 | 0 | 7\nsemantics: write and commit in one transaction | clean log | no crash | 1 | 0 | 0 | 1\nsemantics: write and commit in one transaction | clean log | after the read | 6 | 0 | 0 | 6\nsemantics: write and commit in one transaction | clean log | in the middle | 6 | 0 | 0 | 6\nsemantics: write and commit in one transaction | clean log | after both steps | 6 | 0 | 0 | 6\nsemantics: write and commit in one transaction | log with a producer retry | no crash | 1 | 0 | 1 | 0\nsemantics: write and commit in one transaction | log with a producer retry | after the read | 7 | 0 | 7 | 0\nsemantics: write and commit in one transaction | log with a producer retry | in the middle | 7 | 0 | 7 | 0\nsemantics: write and commit in one transaction | log with a producer retry | after both steps | 7 | 0 | 7 | 0\ndone",
   "skew.run": "python skew.py\nevents: 596545 rows\nusers: 39591 users, the heaviest user sent 15411 events (2.58% of all)\nusers: the heaviest 1% of users (395 users) sent 19.2% of all events\nusers: the heaviest 10% of users (3959 users) sent 46.2% of all events\nskew: event_id, hashed | 64 | 1.6 | 1.6 | 1.0\nskew: session_id, hashed | 64 | 1.7 | 1.6 | 1.1\nskew: user_id, hashed | 64 | 4.2 | 1.6 | 2.7\nskew: user_id, hashed | 512 | 2.8 | 0.2 | 14.3\nskew: user_id plus a salt of 8, hashed | 64 | 1.9 | 1.6 | 1.2\nskew: country, one partition each | 20 | 58.0 | 5.0 | 11.6\nskew: event_type, one partition each | 14 | 27.9 | 7.1 | 3.9\nskew: hour of the day, one partition each | 24 | 15.6 | 4.2 | 3.7\nskew: store_id of the orders, one partition each | 12 | 8.6 | 8.3 | 1.0\nskew: store_id of the orders, hashed | 64 | 8.6 | 1.6 | 5.5\ndone",
+  "stores.run": "python stores.py\nstores: 12 stores | 30 days | 8640 store-hours | 14031 orders arrived in those hours | 0 arrived after the last day and are left out\nempty: 3883 of 8640 store-hours have no order | 44.9\nstore: 1 | 1177 | 8.4\nstore: 2 | 1148 | 8.2\nstore: 3 | 1152 | 8.2\nstore: 4 | 1183 | 8.4\nstore: 5 | 1141 | 8.1\nstore: 6 | 1198 | 8.5\nstore: 7 | 1207 | 8.6\nstore: 8 | 1174 | 8.4\nstore: 9 | 1155 | 8.2\nstore: 10 | 1151 | 8.2\nstore: 11 | 1176 | 8.4\nstore: 12 | 1169 | 8.3\nhour: 00:00 | 0.14 | 313 | 360\nhour: 01:00 | 0.13 | 318 | 360\nhour: 02:00 | 0.16 | 308 | 360\nhour: 03:00 | 0.16 | 315 | 360\nhour: 04:00 | 0.20 | 299 | 360\nhour: 05:00 | 0.19 | 299 | 360\nhour: 06:00 | 1.55 | 92 | 360\nhour: 07:00 | 5.53 | 3 | 360\nhour: 08:00 | 5.74 | 1 | 360\nhour: 09:00 | 1.93 | 66 | 360\nhour: 10:00 | 0.56 | 216 | 360\nhour: 11:00 | 1.57 | 80 | 360\nhour: 12:00 | 3.80 | 6 | 360\nhour: 13:00 | 4.06 | 4 | 360\nhour: 14:00 | 2.00 | 54 | 360\nhour: 15:00 | 1.39 | 102 | 360\nhour: 16:00 | 2.41 | 33 | 360\nhour: 17:00 | 3.00 | 30 | 360\nhour: 18:00 | 2.38 | 47 | 360\nhour: 19:00 | 1.14 | 122 | 360\nhour: 20:00 | 0.41 | 247 | 360\nhour: 21:00 | 0.21 | 302 | 360\nhour: 22:00 | 0.19 | 304 | 360\nhour: 23:00 | 0.12 | 322 | 360\nrule: no order in the last hour | 3883 of 8640 normal store-hours | 127 of 288 store-hours on the normal day\nrule: no order in the last 3 hours | 1945 of 8640 normal store-hours | 64 of 288 store-hours on the normal day\nrule: no order where the usual is 5 or more | 8 of 8640 normal store-hours | 0 of 288 store-hours on the normal day\nfailure: store 3 sends no orders from 07:00 to 09:00 | no order in the last hour | 2 | 2 | 1 | 127\nfailure: store 3 sends no orders from 07:00 to 09:00 | no order in the last 3 hours | 2 | 0 | 0 | 64\nfailure: store 3 sends no orders from 07:00 to 09:00 | no order where the usual is 5 or more | 2 | 2 | 1 | 0\nfailure: store 3 sends no orders from 11:00 to 14:00 | no order in the last hour | 3 | 3 | 1 | 126\nfailure: store 3 sends no orders from 11:00 to 14:00 | no order in the last 3 hours | 3 | 1 | 3 | 64\nfailure: store 3 sends no orders from 11:00 to 14:00 | no order where the usual is 5 or more | 3 | 1 | 3 | 0\nfailure: store 3 sends no orders from 21:00 to 24:00 | no order in the last hour | 3 | 3 | 1 | 126\nfailure: store 3 sends no orders from 21:00 to 24:00 | no order in the last 3 hours | 3 | 3 | 1 | 64\nfailure: store 3 sends no orders from 21:00 to 24:00 | no order where the usual is 5 or more | 3 | 0 | 0 | 0",
   "tool.versions": "python --version\nPython 3.13.18\n\npip list | grep -E \"duckdb|fastavro\"\nduckdb 2.0.1\nfastavro 1.14.0",
   "traffic.run": "python traffic.py\nsample events: 596545 rows over 30 days\nsample average: per day | 19885\nsample average: per hour | 828.5\nsample average: per minute | 13.81\nsample average: per second | 0.2301\nsample busiest: second | 2026-03-19 08:08:42 | 9 | 9.0 | 39.1\nsample busiest: minute | 2026-03-25 08:03:00 | 103 | 1.7 | 7.5\nsample busiest: five minutes | 2026-03-01 07:55:00 | 412 | 1.4 | 6.0\nsample busiest: hour | 2026-03-25 08:00:00 | 3493 | 1.0 | 4.2\nrhythm: busiest hour of the day | 08:00 | 15.5% of the day | 3.7 times an average hour\nrhythm: quietest hour of the day | 03:00 | 0.3% of the day | 0.08 times an average hour\nhour: 00:00 | 2461 | 0.41\nhour: 01:00 | 2114 | 0.35\nhour: 02:00 | 2146 | 0.36\nhour: 03:00 | 2058 | 0.34\nhour: 04:00 | 2099 | 0.35\nhour: 05:00 | 3519 | 0.59\nhour: 06:00 | 23510 | 3.94\nhour: 07:00 | 86048 | 14.42\nhour: 08:00 | 92738 | 15.55\nhour: 09:00 | 28788 | 4.83\nhour: 10:00 | 8640 | 1.45\nhour: 11:00 | 24353 | 4.08\nhour: 12:00 | 56237 | 9.43\nhour: 13:00 | 60361 | 10.12\nhour: 14:00 | 31294 | 5.25\nhour: 15:00 | 21165 | 3.55\nhour: 16:00 | 35217 | 5.90\nhour: 17:00 | 46375 | 7.77\nhour: 18:00 | 36396 | 6.10\nhour: 19:00 | 17538 | 2.94\nhour: 20:00 | 6140 | 1.03\nhour: 21:00 | 2817 | 0.47\nhour: 22:00 | 2388 | 0.40\nhour: 23:00 | 2143 | 0.36\nlate: more than 5 seconds after it happened | 26997 | 4.53\nlate: more than 1 minute after it happened | 20946 | 3.51\nlate: more than 1 hour after it happened | 3046 | 0.51\norder: events that arrive after a newer event | 144373 | 24.20\ntoday events: 596545 rows over 1 days\ntoday average: per day | 596545\ntoday average: per hour | 24856.0\ntoday average: per minute | 414.27\ntoday average: per second | 6.9045\ntoday busiest: second | 2026-03-01 07:41:38 | 49 | 49.0 | 7.1\ntoday busiest: minute | 2026-03-01 07:51:00 | 1974 | 32.9 | 4.8\ntoday busiest: five minutes | 2026-03-01 07:55:00 | 9592 | 32.0 | 4.6\ntoday busiest: hour | 2026-03-01 08:00:00 | 92738 | 25.8 | 3.7\ndone",
   "volume.run": "python volume.py\nvolume: 30 days of 24 hours | 596543 events arrived in those hours | 2 arrived after the last day and are left out\nusual: 00:00 | 81.0 | 34 | 155\nusual: 01:00 | 67.0 | 28 | 114\nusual: 02:00 | 74.0 | 26 | 127\nusual: 03:00 | 72.0 | 18 | 122\nusual: 04:00 | 66.5 | 29 | 130\nusual: 05:00 | 111.5 | 59 | 186\nusual: 06:00 | 766.5 | 622 | 926\nusual: 07:00 | 2848.5 | 2626 | 3204\nusual: 08:00 | 3065.0 | 2847 | 3493\nusual: 09:00 | 942.0 | 770 | 1172\nusual: 10:00 | 282.0 | 205 | 413\nusual: 11:00 | 811.0 | 642 | 982\nusual: 12:00 | 1838.0 | 1625 | 2239\nusual: 13:00 | 2003.5 | 1806 | 2283\nusual: 14:00 | 1065.5 | 866 | 1210\nusual: 15:00 | 706.0 | 574 | 815\nusual: 16:00 | 1180.0 | 973 | 1391\nusual: 17:00 | 1554.5 | 1204 | 1771\nusual: 18:00 | 1208.0 | 1056 | 1415\nusual: 19:00 | 566.5 | 446 | 695\nusual: 20:00 | 205.5 | 122 | 299\nusual: 21:00 | 84.5 | 42 | 188\nusual: 22:00 | 75.0 | 40 | 131\nusual: 23:00 | 71.0 | 31 | 135\nrule: below 100 an hour | 206 of 720 normal hours | 7 of 24 hours on the normal day\nrule: below 1,000 an hour | 483 of 720 normal hours | 15 of 24 hours on the normal day\nrule: below half of the usual for the hour | 14 of 720 normal hours | 0 of 24 hours on the normal day\nrule: below 30% of the usual for the hour | 1 of 720 normal hours | 0 of 24 hours on the normal day\nfailure: 60% of the events lost from 07:00 to 09:00 | below 100 an hour | 2 | 0 | 7\nfailure: 60% of the events lost from 07:00 to 09:00 | below 1,000 an hour | 2 | 0 | 15\nfailure: 60% of the events lost from 07:00 to 09:00 | below half of the usual for the hour | 2 | 2 | 0\nfailure: 60% of the events lost from 07:00 to 09:00 | below 30% of the usual for the hour | 2 | 0 | 0\nfailure: nothing arrives from 02:00 to 05:00 | below 100 an hour | 3 | 3 | 4\nfailure: nothing arrives from 02:00 to 05:00 | below 1,000 an hour | 3 | 3 | 12\nfailure: nothing arrives from 02:00 to 05:00 | below half of the usual for the hour | 3 | 3 | 0\nfailure: nothing arrives from 02:00 to 05:00 | below 30% of the usual for the hour | 3 | 3 | 0\nfailure: nothing arrives from 12:00 to 15:00 | below 100 an hour | 3 | 3 | 7\nfailure: nothing arrives from 12:00 to 15:00 | below 1,000 an hour | 3 | 3 | 15\nfailure: nothing arrives from 12:00 to 15:00 | below half of the usual for the hour | 3 | 3 | 0\nfailure: nothing arrives from 12:00 to 15:00 | below 30% of the usual for the hour | 3 | 3 | 0",

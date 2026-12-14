@@ -190,7 +190,7 @@
     label: 'Features for a model that suggests a drink. App events reach a stream job that keeps recent counts for each user in an online store, which the model reads in a few milliseconds. The same events land in the lake, and a batch job builds the same features for training, joined to what was known at each moment. Both paths use one definition of each feature.',
     nodes: [
       { id: 'evt', x: 0, y: 150, w: 130, h: 90, t: 'App events', s: 'one stream', c: 'src' },
-      { id: 'str', x: 180, y: 40, w: 160, h: 90, t: 'Stream job', s: 'last 30 minutes', c: 'ing' },
+      { id: 'str', x: 180, y: 40, w: 160, h: 90, t: 'Stream job', s: 'last hour', c: 'ing' },
       { id: 'onl', x: 395, y: 40, w: 160, h: 90, t: 'Online store', s: 'by user id, in ms', c: 'mart' },
       { id: 'mod', x: 610, y: 150, w: 150, h: 90, t: 'Model', s: 'suggest a drink', c: 'mon' },
       { id: 'lak', x: 180, y: 260, w: 160, h: 90, t: 'Lake', s: 'every event', c: 'stg' },
