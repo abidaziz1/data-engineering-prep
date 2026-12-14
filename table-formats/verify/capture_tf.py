@@ -342,8 +342,10 @@ R['counts']['ice_evolve'] = {
     'start_schema': one(out, r'^start: schema (\d+) \|'),
     'add': {'schema': one(out, r'^add column: schema (\d+) \|'), 'rows': one(out, r'^add column: (\d+) rows read'), 'nulls': one(out, r'channel is null in (\d+) of them'),
             'files': one(out, r'the same (\d+) files')},
-    'rename': {'sum': one(out, r'^rename: the sum of amount_cents over the old files is (\d+)'), 'same_files': 'the same files' in out.split('rename: the sum')[1].split('\n')[0]},
-    'append': {'rows': one(out, r'^append: (\d+) rows'), 'nulls': one(out, r'channel is null in (\d+) and filled in'), 'filled': one(out, r'and filled in (\d+)$')},
+    'rename': {'sum': one(out, r'^rename: the sum of amount_cents over the old files is (\d+)'), 'same_files': 'the same files' in out.split('rename: the sum')[1].split('\n')[0],
+               'old_file_name': one(out, r'^rename: the file of day 1 still calls field id 6 (\w+),', str), 'schema_name': one(out, r'and the table schema calls it (\w+)$', str)},
+    'append': {'rows': one(out, r'^append: (\d+) rows'), 'nulls': one(out, r'channel is null in (\d+) and filled in'), 'filled': one(out, r'and filled in (\d+)$'),
+               'new_file_name': one(out, r'^append: the file of day 4 calls field id 6 (\w+)$', str)},
     'drop_add': {'filled': one(out, r'^drop and add: channel is filled in (\d+) of'), 'rows': one(out, r'^drop and add: channel is filled in \d+ of (\d+) rows')},
     'layout': [{'spec': ints(p[0])[0], 'files': ints(p[1])[0], 'rows': ints(p[2])[0], 'example': p[3].replace('for example ', '')} for p in parts(out, 'layout')],
 }
@@ -354,6 +356,7 @@ R['tables']['ice_evolve.specs'] = table(['spec', 'fields'], [[int(p[0]), p[1]] f
 R['tables']['ice_evolve.plan'] = table(['filter', 'read', 'total', 'spec0_read', 'spec0_total', 'spec1_read', 'spec1_total'], [
     [p[0], ints(p[1])[0], ints(p[1])[1], ints(p[2])[1], ints(p[2])[2], ints(p[2])[4], ints(p[2])[5]] for p in parts(out, 'plan')])
 assert R['tables']['ice_evolve.plan']['rows'][0][1:] == [6, 12, 4, 4, 2, 8], R['tables']['ice_evolve.plan']
+assert (R['counts']['ice_evolve']['rename']['old_file_name'], R['counts']['ice_evolve']['rename']['schema_name'], R['counts']['ice_evolve']['append']['new_file_name']) == ('total_cents', 'amount_cents', 'amount_cents')
 
 # ---- Delta: changing the table ---------------------------------------------------------------------------------------------------------------------------
 r = Run('delta_evolve.py', 'delta.evolve.run')

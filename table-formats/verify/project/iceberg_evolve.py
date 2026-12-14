@@ -3,6 +3,7 @@
 Starts from the table of iceberg_tour.py (three days, 150 orders).
 """
 import pyarrow as pa
+import pyarrow.parquet as pq
 from pyiceberg.expressions import EqualTo
 from pyiceberg.transforms import BucketTransform
 from pyiceberg.types import StringType
@@ -41,6 +42,14 @@ def data_files(t):
     return sorted((rel(r['file_path']), r['spec_id'], r['record_count']) for r in t.inspect.files().to_pylist())
 
 
+def column_in_file(t, day, field_id):
+    """What the data file of one day says about a column: the name that the file gives the field id. The id is stored in the Parquet schema of the file."""
+    path = sorted(r['file_path'] for r in t.inspect.files().to_pylist() if 'ordered_day=2026-03-0%d/' % day in r['file_path'])[0]
+    for f in pq.read_schema(path.replace('file://', '')):
+        if (f.metadata or {}).get(b'PARQUET:field_id') == str(field_id).encode():
+            return f.name
+
+
 print('start: schema %d | columns %s' % (table.schema().schema_id, columns(table)))
 before = data_files(table)
 
@@ -60,12 +69,14 @@ table = reload()
 print('rename: columns %s' % columns(table))
 print('rename: the sum of amount_cents over the old files is %d, and the data files are %s' % (
     sum(table.scan().to_arrow().column('amount_cents').to_pylist()), 'the same files' if data_files(table) == before else 'changed'))
+print('rename: the file of day 1 still calls field id 6 %s, and the table schema calls it %s' % (column_in_file(table, 1, 6), table.schema().find_column_name(6)))
 
 # 3. Day 4 arrives with the new names and values for the new column.
 table.append(day_rows(4, amount_cents=True, channel=['app' if i % 2 else 'counter' for i in range(shop.PER_DAY)]))
 table = reload()
 all_rows = table.scan().to_arrow()
 print('append: %d rows | channel is null in %d and filled in %d' % (all_rows.num_rows, all_rows.column('channel').null_count, all_rows.num_rows - all_rows.column('channel').null_count))
+print('append: the file of day 4 calls field id 6 %s' % column_in_file(table, 4, 6))
 
 # 4. A column that is dropped and added again is a new column: ids are never used twice.
 with table.update_schema() as change:

@@ -254,11 +254,11 @@
           out += '<div class="pair"><div><h4>Columns before</h4>' + table(['id', 'name'], before.map(function (c) { return [c.id, c.name]; })) + '</div><div><h4>Columns after</h4>' +
             table(['id', 'name'], after.map(function (c) { return [c.id, c.name]; }), function (r) { return before.some(function (b) { return b.id === r[0] && b.name === r[1]; }) ? '' : 'new'; }) + '</div></div>';
           if (st.ch === 'add column') out += big([[n(IE.add.rows), 'rows read'], [n(IE.add.nulls), 'rows where the new column is null'], [String(IE.add.files), 'data files, the same files', 'good']]);
-          else if (st.ch === 'rename') out += big([[n(IE.rename.sum), 'the sum of amount_cents over the old files', 'good'], [IE.rename.same_files ? 'same' : 'rewritten', 'the data files'], ['id 6', 'the id of the renamed column']]);
+          else if (st.ch === 'rename') out += big([[n(IE.rename.sum), 'the sum of amount_cents over the old files', 'good'], [IE.rename.same_files ? 'same' : 'rewritten', 'the data files'], [IE.rename.old_file_name, 'id 6 in the file of day 1']]);
           else out += big([[String(IE.drop_add.filled), 'rows of ' + n(IE.drop_add.rows) + ' where the new column holds a value', 'bad'], ['id 8', 'the id of the new column, not 7'], ['gone', 'the old values of the dropped column']]);
           out += callout('tip', st.ch === 'add column'
             ? 'The old files have no value for the new column, so the reader returns null for every old row. Nothing was rewritten.'
-            : st.ch === 'rename' ? 'The schema now says that column **6** is `amount_cents`. The old files still hold column 6, so the reader finds the values and no file is rewritten.'
+            : st.ch === 'rename' ? 'The schema now says that id **6** is `' + IE.rename.schema_name + '`. The file of day 1 still calls id 6 `' + IE.rename.old_file_name + '`, and a file written later calls it `' + IE.append.new_file_name + '`. The reader finds the values by the id, so no file is rewritten.'
               : 'A new column gets a new id. The old files hold the old column under id 7, and the reader ignores it for the new column. The values do not come back, and that is the point: a name does not bring back old data by accident.');
         } else {
           if (st.ch === 'add column') {
