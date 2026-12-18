@@ -11,7 +11,9 @@
     what must hold between them (a column of zstd is smaller than snappy, the shares add up, the ladder is built from the per-event bytes) and --recapture makes the whole recording again.
  5. The code that a lesson calls wrong is run as it is, and so is its fix: the consumer count, the window query, the partition column (on the events of two days, because one folder for each user of the
     30 days takes two minutes to write), the commit order (on a fake broker with a crash at every point), the volume floor, the merge (on random deliveries, in DuckDB) and the feature join.
- 6. The coding round (size_it) is run on the examples of the lesson and on random inputs against exact fractions. The bill of mission 5 is worked out again with the prices of the lab.
+ 6. The coding rounds. size_it is run on the examples of the lesson and on random inputs against exact fractions. The consumer round of mission 4 is checked by verify_round.py, which runs with this
+    Python: a second model of the consumers without SQLite, the lab of mission 4 compared with that model at every crash point, the checker run as a learner runs it, and controls.
+    The bill of mission 5 is worked out again with the prices of the lab.
  7. The numbers that the lessons write by hand: every number of two digits or more in the text is a recorded number (as it is, rounded, or in other units), a number that this file works out,
     or one of two made-up examples (the 500 events a second of a consumer, an order number). A control types a number into a lesson and the scan must find it.
  8. Every table, count and text that this file worked out is compared with the recording, and then the controls: one value of the recording is changed at a time, and this file must find every change.
@@ -103,6 +105,14 @@ except Exception as e:        # noqa: BLE001
 import events as ev           # noqa: E402
 
 REAL = load_real(ROOT / 'system-design' / 'js' / 'real.js')
+
+
+def load_round(path):
+    txt = pathlib.Path(path).read_text()
+    return json.loads(txt[txt.index('LAB.round = ') + len('LAB.round = '):].rstrip().rstrip(';'))
+
+
+ROUND = load_round(ROOT / 'system-design' / 'js' / 'round.js')
 r = runp(['node', HERE / 'dump_sd.js'], cwd=ROOT)
 if r.returncode:
     print('PROBLEM: the course does not load: ' + (r.stdout + r.stderr)[-600:])
@@ -144,6 +154,9 @@ for k, text in RX.items():
     if stem in PROGRAMS and k.endswith('.run'):
         expect(text.split('\n')[0].startswith('python ' + PROGRAMS[stem]), 'the replay %s starts with the command of its program: %s' % (k, text.split('\n')[0]), 'commands')
 for c in DUMP['commands']:
+    if c['id'] == 'm4-ch-run':
+        expect(c['cmd'] == 'python system-design/verify/check_round.py my_consumer.py' and (HERE / 'check_round.py').is_file(), 'the command of %s is the checker of the coding round, and the file is in the repository: %s' % (c['id'], c['cmd']), 'commands')
+        continue
     ok = re.match(r'^python (\w+\.py)( \| grep "[^"]+")?( +# .*)?$', c['cmd']) is not None
     expect(ok, 'the command of %s is a program of the project, perhaps with a grep: %s' % (c['id'], c['cmd']), 'commands')
     for fn in re.findall(r'\b(\w+\.py)\b', c['cmd']):
@@ -991,12 +1004,12 @@ expect(round(sum(q_bad.values()) / M, 3) == MINE['counts']['features']['mean']['
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 17. The coding round: size_it, run as it is and against exact fractions
+# 17. The coding rounds: size_it, run as it is and against exact fractions, and the consumer round (verify_round.py)
 # ----------------------------------------------------------------------------------------------------------------------
-stage('17. The coding round')
+stage('17. The coding rounds')
 G17 = 'coding round'
 CH = {c['id']: c for c in DUMP['challenges']}
-expect(sorted(CH) == ['m1-ch-size', 'm7-ch-design'], 'the course has two rounds: size_it, which runs, and a design answer on paper', G17)
+expect(sorted(CH) == ['m1-ch-size', 'm4-ch', 'm7-ch-design'], 'the course has three rounds: size_it and a consumer, which run, and a design answer on paper', G17)
 c1 = CH['m1-ch-size']
 sol_ns, sol_out = run_py(c1['sol'])
 parsed = []
@@ -1032,6 +1045,30 @@ w_ns, w_out = run_py(wrong_src)
 expect(wrong_src != c1['sol'] and w_out != sol_out, 'a solution that adds the peak factor to the average gives other numbers, so the table of the lesson tells it apart', G17)
 st_ns, _ = run_py(c1['starter'])
 expect(st_ns['size_it'](1, 1, 1, 1) == {} and 'size_it' in c1['sol'], 'the starter returns an empty dict, so the learner has something to write', G17)
+
+# ---- the second round: a consumer that survives every crash (verify_round.py checks the checker, the consumers and the recording) ------------------------------------------------------
+c4 = CH['m4-ch']
+files_ = ROUND['files']
+expect(c4['file'] == 'my_consumer.py' and c4['lang'] == 'python' and c4['sol'].rstrip('\n') == files_['solution'].rstrip('\n') and c4['starter'].rstrip('\n') == files_['starter'].rstrip('\n'),
+       'the solution and the starter of the consumer round in the lesson are the files that the checker ran', G17)
+SC17 = {s['id']: s for s in DUMP['scenes']}
+expect([SC17[i]['type'] for i in ('m4-ch', 'm4-ch-run', 'm4-ch-cmp')] == ['challenge', 'term', 'cmp'] and [SC17[i]['src'] for i in ('m4-ch', 'm4-ch-run', 'm4-ch-cmp')] == [None, 'rec', 'rec'] and [SC17[i]['t'] for i in ('m4-ch', 'm4-ch-run', 'm4-ch-cmp')] == [2, 2, 2],
+       'the consumer round has a challenge, a recorded terminal replay and a recorded comparison, all for the senior path', G17)
+spans = [s_ for h_ in c4['hints'] for s_ in re.findall(r'`([^`]+)`', h_) if len(s_) >= 8]
+expect(len(c4['hints']) == 4 and len(spans) >= 4 and all(s_ in files_['solution'] for s_ in spans), 'the four hints of the consumer round quote code that the solution holds: %s' % spans, G17)
+res4 = c4['res']['rows']
+calls4 = [len(ROUND['calls']['clean']), len(ROUND['calls']['retry'])]
+runs4 = [ROUND['checks']['solution'][0]['runs'], ROUND['checks']['solution'][1]['runs']]
+expect(c4['res']['cols'] == ['Check', 'Runs', 'Outcome'] and [r_[0] for r_ in res4] == ['Clean log', 'Log with a producer retry', 'Started again after it finished']
+       and res4[0][1:] == ['a crash before each of the %d calls, and a run with no crash' % calls4[0], 'every order once, in all %d runs' % runs4[0]] and res4[1][1:] == ['a crash before each of the %d calls, and a run with no crash' % calls4[1], 'every order once, in all %d runs' % runs4[1]],
+       'the result table of the consumer round holds the number of calls and runs that the checker recorded for the solution: %s' % res4, G17)
+expect((HERE / 'check_round.py').is_file() and (HERE / 'round' / 'gate_starter.py').is_file() and (HERE / 'round' / 'runner.py').is_file() and (HERE / 'round' / 'roundlib.py').is_file(), 'the checker, the runner and the starter that the lesson names are in the repository', G17)
+r = runp([sys.executable, HERE / 'verify_round.py'] + (['--recapture'] if args.recapture else []), timeout=900)
+m = re.search(r'verify_round: all checks passed \((\d+) checks, (\d+) controls\)', r.stdout)
+expect(r.returncode == 0 and m and 'skipped:' not in r.stdout, 'verify_round.py passes, and the lab of the course was compared with its model: ' + (r.stdout + r.stderr).strip()[-700:], G17)
+if m:
+    counts['coding round checks'] = int(m.group(1))
+    counts['coding round controls'] = int(m.group(2))
 
 # ----------------------------------------------------------------------------------------------------------------------
 # 18. The bill of mission 5: the model of the lab, written again, and the rows of the lesson
@@ -1209,7 +1246,7 @@ def hand_typed(strings, known, explained):
     return out
 
 
-KNOWN = known_numbers({k: v for k, v in REAL.items() if k != 'files'})
+KNOWN = known_numbers({k: v for k, v in REAL.items() if k != 'files'}) | known_numbers({k: v for k, v in ROUND.items() if k not in ('files', 'diff')})
 loose = hand_typed(STRINGS, KNOWN, set(HAND) | set(DOCS))
 expect(not loose, 'every number of two digits or more in the text of the lessons is in the recording or is explained in this file%s' % ('' if not loose else ': ' + ', '.join('%s (%s)' % kv for kv in sorted(loose.items()))), G19)
 control_ = hand_typed(STRINGS + [('control', 'The load takes 4,321 rows and 87 minutes.')], KNOWN, set(HAND) | set(DOCS))

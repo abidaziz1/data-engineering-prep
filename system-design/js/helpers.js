@@ -100,10 +100,38 @@
       if (o.cmd) out.push({ c: 'cmd', t: '$ ' + o.cmd, d: 350 });
       text.split('\n').forEach(function (ln) {
         if (/^python( |$)/.test(ln)) { out.push({ c: 'cmd', t: '$ ' + ln, d: 350 }); return; }      /* a recorded text holds the command that ran, then what it printed. Only python is a command: "duckdb with a primary key: ..." is a line that a program printed. */
-        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|Error|failed|^E |Traceback|ERROR/.test(ln) ? 'err' : 'out';
+        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|Error|failed|^FAIL |^E |Traceback|ERROR/.test(ln) ? 'err' : 'out';
         out.push({ c: c, t: ln, d: o.d || 40 });
       });
       return out;
     }
   });
+
+  /* The coding round (js/round.js, written by verify/capture_round.py): one consumer that is right and seven that are not, each crashed before every call that it makes, on the two logs of
+     semantics.py. Kafka and a warehouse did not run. The database is SQLite in memory and the broker is one number. */
+  var RO = LAB.round;
+  if (!RO) throw new Error('js/round.js is missing. Run: python system-design/verify/capture_round.py');
+  G.round = {
+    meta: function (k) { return need(RO.meta, k, 'round meta value'); },
+    /* a file of the round: "solution", "starter" or "wrong/<id>" */
+    file: function (k) { return need(RO.files, k, 'round file').replace(/\n+$/, ''); },
+    /* the two logs: [{ id, title, rows, what }] */
+    logs: function () { return RO.logs.slice(); },
+    /* the calls that the solution makes in a run without a crash, as the checker names them */
+    calls: function (id) { return need(RO.calls, id, 'round calls').slice(); },
+    /* the three checks of the solution or of a wrong consumer: [{ check, title, ok, runs, wrong, counts, first, said }] */
+    checks: function (k) { return need(RO.checks, k, 'round checks'); },
+    check: function (k, id) {
+      var c = G.round.checks(k).filter(function (x) { return x.check === id; })[0];
+      if (!c) throw new Error('round has no check ' + id + ' for ' + k);
+      return c;
+    },
+    failed: function (k) { return G.round.checks(k).filter(function (c) { return !c.ok; }); },
+    /* the lines that a wrong consumer removed from the solution, and the lines that it added: { removed, added } */
+    diff: function (k) { return need(RO.diff, k, 'round change'); },
+    /* what check_round.py printed for the solution or a wrong consumer: the command, the lines and the exit code, as recorded text */
+    cli: function (k) { return need(RO.cli, k, 'round output'); },
+    /* the consumers in the order that the lessons show them: the solution first */
+    order: function () { return RO.order.slice(); }
+  };
 })();

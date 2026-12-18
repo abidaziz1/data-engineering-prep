@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..', '..');
 const shared = path.join(root, 'shared', 'js') + '/';
 const tut = path.join(root, 'system-design', 'js') + '/';
 const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
-load(tut + 'config.js'); load(tut + 'real.js'); load(shared + 'util.js'); load(tut + 'helpers.js');
+load(tut + 'config.js'); load(tut + 'real.js'); load(tut + 'round.js'); load(shared + 'util.js'); load(tut + 'helpers.js');
 load(shared + 'graph.js'); load(tut + 'graphs.js'); load(shared + 'coach.js'); load(tut + 'coach-dara.js');
 load(shared + 'term.js'); load(shared + 'render1.js'); load(shared + 'render2.js');
 load(tut + 'widgets.js');

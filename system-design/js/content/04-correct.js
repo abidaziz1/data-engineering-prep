@@ -1,6 +1,7 @@
 /* Mission 4: correct, and safe to repeat.
    The crash points and the four designs come from semantics.py (a consumer, a broker and a real DuckDB sink, every crash point tried, rows counted).
    The reruns and the late events come from backfill.py (one day and one hour of the 30-day sample, written again and again).
+   The coding round (a consumer that is crashed before every call) comes from js/round.js, which verify/capture_round.py wrote: SQLite in memory and a broker that is one number.
    What Kafka, a warehouse, Debezium or a table format do in general is from documentation and did not run. */
 (function () {
   var B = LAB.b, G = LAB.get;
@@ -43,6 +44,28 @@
   G.expect(TC.ok === TC.schedules && TCR.ok === TCR.schedules && TD.ok === TD.schedules && TDR.ok === 0, 'the keyed sink is right on both logs, the transaction fails on the log with a producer retry');
   G.expect(PW2.outcome === 'failed' && AP2.rows === 2 * AP1.rows && AP2.distinct === AP1.rows && OW2.rows === OW1.rows && UPS[0] === UPS[1], 'plain write fails, append doubles, overwrite and upsert are stable');
   G.expect(REP.early_rows + REP.added === REP.full_rows && REP.full_rows === HOUR && H_EARLY.missing === REP.added, 'the repair adds the late events of the hour');
+
+  /* The coding round: one consumer that is right and seven that are not, each crashed before every call that it makes, on the two logs of semantics.py (js/round.js). Kafka and a warehouse did not run. */
+  var RD = G.round, SOL = RD.file('solution'), STARTER = RD.file('starter');
+  function ck(k, id) { return RD.check(k, id); }
+  function frac(c) { return c.wrong + ' of ' + c.runs; }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  var CALLS = { clean: RD.calls('clean').length, retry: RD.calls('retry').length };
+  var R_SOL = { clean: ck('solution', 'clean'), retry: ck('solution', 'retry') };
+  var R_CF = { clean: ck('commit_first', 'clean'), retry: ck('commit_first', 'retry') }, R_WF = { clean: ck('write_first', 'clean'), retry: ck('write_first', 'retry') };
+  var R_OR = { clean: ck('or_replace', 'clean'), retry: ck('or_replace', 'retry') }, R_KP = { clean: ck('key_plain_insert', 'clean'), retry: ck('key_plain_insert', 'retry') };
+  var R_OT = { clean: ck('one_transaction', 'clean'), retry: ck('one_transaction', 'retry') };
+  var R_OB = ck('off_by_one', 'restart'), R_NC = ck('no_commit', 'restart');
+  var DIFF_OR = RD.diff('or_replace'), MSGS_R = RD.logs()[1].rows.length;
+  G.expect(RD.order().length === 8 && RD.logs().length === 2 && RD.logs()[0].title === LOGS[0] && RD.logs()[1].title === LOGS[1], 'the coding round runs eight consumers on the two logs of the lab');
+  G.expect(RD.checks('solution').every(function (c) { return c.ok; }) && CALLS.clean === 13 && CALLS.retry === 15 && R_SOL.clean.runs === CALLS.clean + 1 && R_SOL.retry.runs === CALLS.retry + 1, 'the solution is right in all three checks, with one run for each of its calls and one run with no crash');
+  G.expect(MSGS_R === 7 && R_CF.clean.counts.missing === R_CF.clean.wrong && R_CF.clean.wrong === 6 && R_CF.retry.counts.missing === R_CF.retry.wrong && R_CF.retry.wrong === 5 && R_CF.retry.runs === 16, 'the consumer that commits first loses an order in 6 of 14 runs on the clean log and in 5 of 16 on the log with a retry');
+  G.expect(R_WF.clean.counts.repeated === 6 && R_WF.clean.runs === 13 && R_WF.retry.wrong === R_WF.retry.runs && R_WF.retry.first.crash_at === null && R_OR.clean.wrong === 6 && R_OR.retry.wrong === R_OR.retry.runs && R_OR.retry.runs === 15 && R_OR.clean.first.call === 'broker.commit(1)', 'a plain insert and an OR REPLACE with no key repeat an order in 6 of 13 runs on the clean log and in every run on the other, the first with no crash');
+  G.expect(R_KP.clean.counts.error === 6 && R_KP.clean.runs === 14 && R_KP.retry.counts.error === 9 && R_KP.retry.runs === 9 && /UNIQUE constraint failed/.test(R_KP.retry.said) && !ck('key_plain_insert', 'restart').ok, 'a key with a plain insert stops with an error in 6 of 14 and 9 of 9 runs');
+  G.expect(R_OT.clean.ok && R_OT.clean.runs === 26 && !R_OT.retry.ok && R_OT.retry.wrong === R_OT.retry.runs && R_OT.retry.runs === 30 && R_OT.retry.counts.repeated === 30, 'one transaction is right in all 26 runs on the clean log and wrong in all 30 on the log with a retry');
+  G.expect(!R_OB.ok && R_OB.counts.clean === 1 && R_OB.counts.retry === 1 && !R_NC.ok && R_NC.counts.clean === 6 && R_NC.counts.retry === 7 && ck('off_by_one', 'clean').ok && ck('no_commit', 'retry').ok, 'the consumers that commit wrongly leave the table right and read 1 message, and 6 and 7, when started again');
+  G.expect(DIFF_OR.removed.some(function (l) { return /CREATE UNIQUE INDEX/.test(l); }) && !DIFF_OR.added.some(function (l) { return /CREATE UNIQUE INDEX/.test(l); }), 'the consumer with no key is the solution without the line that creates the key');
+  G.expect(A_MID.lost === 6 && R_CF.clean.counts.missing === A_MID.lost && B_MID.dup === 6 && R_WF.clean.counts.repeated === B_MID.dup && TD.ok === TD.schedules && TDR.ok === 0 && R_OT.clean.ok && !R_OT.retry.ok, 'the coding round says what the lab says: commit first loses an order and write first repeats one in 6 tries of the clean log, and a transaction fails on the log with a retry');
 
   LAB.addChapter({
     id: 'm4', n: 4, title: 'Correct, and safe to repeat', short: 'Correct', blurb: 'A crash at every point, a rerun that doubles a day, and a delete that never arrives', minutes: 65,
@@ -146,6 +169,99 @@
         pick: 0,
         why: 'Promise what you can show. **At least once plus an idempotent sink** is a promise that you can test by running the pipeline twice and comparing the counts. A promise of exactly once from the broker alone fails in the recording as soon as the producer retries.',
         when: 'If the sink has no key and cannot get one, deduplicate when you read: keep the first row for each order id, in a view, and count the removed rows as a metric.'
+      }),
+
+      B.challenge({
+        id: 'm4-ch', t: 2, title: 'Coding round: a consumer that survives every crash', file: 'my_consumer.py', lang: 'python',
+        say: 'Coding round. Decide where you commit before you open a hint. The solution comes with what a checker said about it, and about seven other consumers.',
+        q: 'Brewline\'s order consumer reads orders from a log and writes them to a table. The process can die at **any** moment, and a supervisor starts it again with the same arguments. **Write** `consume(log, db, broker)` so that, after any crash and restart, the table holds every order of the log **exactly once**, and a consumer that has finished does not read the log again. Use only the standard library.\n\n' +
+          '- `log[offset]` is the order at that offset, as `(order_id, amount)`. `len(log)` is the number of messages.\n' +
+          '- `db.execute(sql, params)` runs one statement in SQLite at once. The table `sink(order_id, amount)` has **no key**, and the table `progress(next_offset)` holds one row: 0. `BEGIN` and `COMMIT` group statements.\n' +
+          '- `broker.committed` is the offset that the broker remembers for you, 0 at the start. `broker.commit(next_offset)` changes it.\n\n' +
+          'The checker kills your process just before **each** call to `db.execute` or `broker.commit`: one run for each call, and one run with no crash. The database drops a transaction that was open. Your function is loaded again and started with the same arguments, so nothing in memory survives. A third check starts a consumer that has finished once more.',
+        data: [
+          {
+            name: 'The two logs that the checker runs. Each cell is the order id and the amount', mono: false, cols: ['Offset', 'Clean log', 'Retry log'],
+            rows: RD.logs()[1].rows.map(function (r, i) {
+              var c = RD.logs()[0].rows[i];
+              return [String(i), c ? c[0] + ', ' + c[1] : 'no message', r[0] + ', ' + r[1]];
+            })
+          },
+          {
+            name: 'What the three checks look at', mono: false, cols: ['Check', 'Runs', 'It is right when'],
+            rows: [
+              [cap(RD.logs()[0].title), 'one run with no crash, and one with a crash before each call', 'the table holds orders 1001 to 1006, once each'],
+              [cap(RD.logs()[1].title), 'the same', 'the table holds orders 1001 to 1006, once each, although the log holds order 1003 twice'],
+              ['Started again after it finished', 'one more start after each run with no crash', 'the consumer reads no message, and the table does not change']
+            ]
+          }
+        ],
+        starter: STARTER,
+        hints: [
+          'Start from the broker: `range(broker.committed, len(log))`. The place where the consumer starts is the one thing that survives a crash, so keep it in one place.',
+          'Write first, then commit. A crash between the two repeats one message after the restart. Commit first and the same crash loses the message, and nothing says so.',
+          'A repeat must not add a second row, and the table has no key. Make one: `CREATE UNIQUE INDEX IF NOT EXISTS by_id ON sink (order_id)`, then write with `INSERT OR REPLACE`. Without the index there is nothing to replace.',
+          'Commit the offset of the **next** message to read, `offset + 1`. A consumer that commits `offset` reads its last message again at every start.'
+        ],
+        sol: SOL,
+        solSay: 'Compare it with your own. The pieces that matter: one place that holds the offset, a write that a repeat cannot double, the commit after the write, and `offset + 1`. A consumer that keeps the offset in the `progress` table and writes to a key inside one transaction passes too.',
+        res: {
+          msg: 'what the checker said about the solution on two logs, run by round/roundlib.py. Nothing ran Kafka', mono: false,
+          cols: ['Check', 'Runs', 'Outcome'],
+          rows: [
+            [cap(RD.logs()[0].title), 'a crash before each of the ' + CALLS.clean + ' calls, and a run with no crash', 'every order once, in all ' + R_SOL.clean.runs + ' runs'],
+            [cap(RD.logs()[1].title), 'a crash before each of the ' + CALLS.retry + ' calls, and a run with no crash', 'every order once, in all ' + R_SOL.retry.runs + ' runs'],
+            ['Started again after it finished', 'one more start after each run with no crash', 'no message read, no change to the table']
+          ]
+        },
+        expl: [
+          '**Write first, then commit.** A crash can come between any two calls. Commit first and a crash before the write loses the message, because the restart begins after it. The consumer that commits first ends wrong in **' + frac(R_CF.clean) + '** runs on the clean log, and each of those runs has a missing order. The lab of this mission crashed at three points of each message. This checker crashes before every call, so no design passes by being right at the three points only.',
+          '**A repeat must change nothing.** Write first and a crash between the write and the commit repeats one message after the restart. The consumer with a plain `INSERT` ends with an order twice in **' + frac(R_WF.clean) + '** runs on the clean log. On the log with a producer retry it is wrong in **' + frac(R_WF.retry) + '** runs, including the run with no crash at all, because the log holds order 1003 twice before the consumer starts.',
+          '**The key is what makes a repeat harmless.** `INSERT OR REPLACE` replaces a row only when a unique key says that the new row is the same row. On a table with no key it is a plain insert, and the checker says so: that consumer is wrong in **' + frac(R_OR.clean) + '** and **' + frac(R_OR.retry) + '** runs, the same numbers as a plain insert. The solution makes the key with `CREATE UNIQUE INDEX IF NOT EXISTS`. Keep the `IF NOT EXISTS`: the consumer starts again after every crash, and a second `CREATE UNIQUE INDEX` without it stops with an error.',
+          '**A key with a plain insert turns a repeat into an error.** The second `INSERT` of an order stops the consumer with `UNIQUE constraint failed`, after every crash that falls between the write and the commit: **' + frac(R_KP.clean) + '** runs on the clean log, and **' + frac(R_KP.retry) + '** on the log with a retry, where the producer\'s second copy of order 1003 stops it with no crash at all. An error is better than a silent double, and the pipeline is stuck until someone handles the duplicate. `INSERT OR REPLACE` (or `INSERT OR IGNORE`) turns the repeat into a write that changes nothing.',
+          '**A transaction fixes the crash. It does not fix the producer.** The offset lives in the `progress` table, and one transaction writes the row and the offset together. On the clean log that consumer is right in all **' + R_OT.clean.runs + '** runs: a crash at any call leaves both or neither. The second copy of order 1003 is a new message at a new offset, so the same transaction writes a second row. It is wrong in all **' + R_OT.retry.runs + '** runs on the log with a retry, with or without a crash. The lab shows the same split: **' + TD.ok + ' of ' + TD.schedules + '** correct on the clean log and **' + TDR.ok + ' of ' + TDR.schedules + '** with a retry.',
+          '**Commit the next offset.** Two consumers write the right table in every run and still fail the third check. One commits `offset`, so the broker stays one message behind and the consumer reads its last message again at every start: **' + R_OB.counts.clean + '** message. The other never commits, so it reads the whole log again: **' + R_NC.counts.clean + '** messages on the clean log and **' + R_NC.counts.retry + '** on the other. The write hides the mistake, because a repeat changes nothing. The cost shows up as hours of reading old messages, and as duplicates on the day that the write is not idempotent.',
+          'The checker does not read your code. It runs your `consume` in a new process for each run: **' + CALLS.clean + '** calls make **' + R_SOL.clean.runs + '** runs on the clean log, and **' + CALLS.retry + '** calls make **' + R_SOL.retry.runs + '** on the other. Any consumer that leaves the right table passes, and the recording ran **seven other consumers** through it. The limit is the model: the database is SQLite in memory and the broker is one number. A real commit can also fail by timing out after it worked (documentation), which this model does not try.'
+        ],
+        cx: 'The follow-up: **what if the table cannot have a key?** Many warehouses accept a key in the table definition and do not enforce it (documentation). Then you merge by the order id, or delete the order and insert it again inside one transaction, and you run a nightly check that counts rows against distinct ids. The checker accepts both, because it looks at the table and never at your code. Cost: one write for each message. A faster design writes a batch and commits once after it. A crash then repeats the whole batch, and an idempotent write allows that.'
+      }),
+
+      B.term({
+        id: 'm4-ch-run', t: 2, src: 'rec', title: 'The checker on an OR REPLACE with no key',
+        say: 'This consumer is the solution without the line that makes the key. It writes first, commits second and uses `INSERT OR REPLACE`. Read what the checker says.',
+        lines: function () { return G.plain(RD.cli('or_replace')); },
+        after: 'The change is the line that makes the key: `CREATE UNIQUE INDEX` and its comment are gone. What is left looks careful: write first, commit second, and `INSERT OR REPLACE`. The checker finds two faults. A crash **between the write and the commit** repeats a message, and **' + frac(R_OR.clean) + '** runs on the clean log end with an order twice. The first is a crash before call ' + R_OR.clean.first.crash_at + ', `' + R_OR.clean.first.call + '`. On the log with a producer retry **' + frac(R_OR.retry) + '** runs fail, the first with no crash at all: the log holds order 1003 twice, and with no key the second copy is a second row. `OR REPLACE` replaces a row only when a unique key says that two rows are the same.',
+        afterKind: 'warn',
+        doneSay: 'A repeat is harmless only when the table knows what a repeat is.'
+      }),
+
+      B.cmp({
+        id: 'm4-ch-cmp', t: 2, src: 'rec', title: 'Seven other consumers, and what the checker said',
+        say: 'A checker that never failed would prove nothing, so I ran seven other consumers through it. Each one is the solution with a few lines changed, except the one with the transaction, which keeps the offset in the database. Press Next.',
+        cols: ['The consumer', 'Checks that it fails', 'What the checker said first'],
+        hl: 2,
+        rows: RD.order().slice(1).map(function (k) {
+          var NAME = {
+            commit_first: 'Commits the offset, then writes, to a table with a key',
+            write_first: 'Writes with a plain INSERT, then commits, to a table with no key',
+            or_replace: 'Writes with INSERT OR REPLACE, then commits, to a table with no key',
+            key_plain_insert: 'Adds the key and keeps the plain INSERT',
+            one_transaction: 'Writes the row and the offset in one transaction, to a table with no key',
+            off_by_one: 'Commits the offset that it read, not the next one',
+            no_commit: 'Never commits'
+          }[k];
+          var fails = RD.failed(k).map(function (c) {
+            return c.check === 'restart' ? 'Started again' : (c.check === 'clean' ? 'Clean log' : 'Log with a retry') + ': ' + frac(c) + ' runs';
+          }).join('. ');
+          return [NAME, fails, RD.failed(k)[0].said];
+        }),
+        steps: [
+          { upto: 1, say: '**Commit first** loses orders: **' + frac(R_CF.clean) + '** runs on the clean log, and **' + frac(R_CF.retry) + '** on the other. That log holds **' + MSGS_R + '** messages, so **' + MSGS_R + '** crashes come before a write, and **' + (MSGS_R - R_CF.retry.wrong) + '** lose nothing: the other copy of order 1003 writes it. A duplicate in the log saved that order by accident.' },
+          { upto: 3, say: '**Write first** with a plain `INSERT`, and `INSERT OR REPLACE` with no key, repeat an order in the same **' + frac(R_WF.clean) + '** runs on the clean log and in **' + frac(R_WF.retry) + '** on the log with a retry. The two consumers behave the same, because with no key there is nothing to replace.' },
+          { upto: 4, say: 'A key with a plain `INSERT` does not repeat an order. It **stops**: `UNIQUE constraint failed` in **' + frac(R_KP.clean) + '** runs on the clean log, and in **' + frac(R_KP.retry) + '** on the other, where the producer\'s copy of order 1003 stops it with no crash at all.' },
+          { upto: 5, say: 'A **transaction** that holds the offset is right in all **' + R_OT.clean.runs + '** runs on the clean log and wrong in all **' + R_OT.retry.runs + '** on the other. It cannot tell that the second copy of order 1003 is the same order.' },
+          { upto: 7, say: 'The last two write the right table in every run and fail the **third** check. Committing `offset` leaves the broker one message behind, so the consumer reads its last message again at every start. Never committing makes it read **' + R_NC.counts.clean + '** messages, or **' + R_NC.counts.retry + '**. The table stays right only because the write is idempotent.' }
+        ]
       }),
 
       B.term({
