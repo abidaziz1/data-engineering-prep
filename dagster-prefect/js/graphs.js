@@ -82,27 +82,25 @@
     ]
   };
 
-  /* 4. A check that blocks. */
+  /* 4. A check that blocks. Four assets and checks, as the programs of mission 3 run them. */
   S.trust = {
     w: 1000, h: 330,
-    label: 'A blocking check in the nightly job. raw_orders feeds clean_orders. The check no_repeated_order_ids reads clean_orders. When the check passes, daily_revenue and revenue_report run. When it fails, the run stops, and daily_revenue never starts.',
+    label: 'A blocking check in the nightly job. raw_orders feeds clean_orders. The check no_repeated_order_ids reads clean_orders. When the check passes, daily_revenue runs. When it fails, the run stops, and daily_revenue never starts.',
     nodes: [
-      { id: 'raw', x: 0, y: 60, w: 160, h: 90, t: 'raw_orders', s: 'the day, as sent', c: 'src' },
-      { id: 'cln', x: 202, y: 60, w: 164, h: 90, t: 'clean_orders', s: 'the cleaning step', c: 'raw' },
-      { id: 'chk', x: 408, y: 60, w: 140, h: 90, t: 'Check', s: 'no repeated ids', c: 'mon' },
-      { id: 'rev', x: 590, y: 60, w: 170, h: 90, t: 'daily_revenue', s: 'writes the table', c: 'stg' },
-      { id: 'rep', x: 802, y: 60, w: 198, h: 90, t: 'revenue_report', s: 'one line of text', c: 'mart' }
+      { id: 'raw', x: 0, y: 60, w: 200, h: 90, t: 'raw_orders', s: 'the day, as sent', c: 'src' },
+      { id: 'cln', x: 267, y: 60, w: 200, h: 90, t: 'clean_orders', s: 'the cleaning step', c: 'raw' },
+      { id: 'chk', x: 534, y: 60, w: 200, h: 90, t: 'Check', s: 'no repeated ids', c: 'mon' },
+      { id: 'rev', x: 800, y: 60, w: 200, h: 90, t: 'daily_revenue', s: 'adds up the day', c: 'stg' }
     ],
     edges: [
-      { id: 'e1', a: 'raw', b: 'cln', d: 'M160 105 H202', n: 1, nb: true },
-      { id: 'e2', a: 'cln', b: 'chk', d: 'M366 105 H408', n: 2, nb: true },
-      { id: 'e3', a: 'chk', b: 'rev', d: 'M548 105 H590', n: 3, nb: true },
-      { id: 'e4', a: 'rev', b: 'rep', d: 'M760 105 H802', n: 4, nb: true }
+      { id: 'e1', a: 'raw', b: 'cln', d: 'M200 105 H267', n: 1, nb: true },
+      { id: 'e2', a: 'cln', b: 'chk', d: 'M467 105 H534', n: 2, nb: true },
+      { id: 'e3', a: 'chk', b: 'rev', d: 'M734 105 H800', n: 3, nb: true }
     ],
     tags: [
-      { id: 'tg_block', x: 408, y: 12, t: 'blocking: a failure stops the run', c: 'mon' },
-      { id: 'tg_warn', x: 408, y: 200, t: 'not blocking: the run goes on', c: 'raw' },
-      { id: 'tg_never', x: 590, y: 200, t: 'never starts after a failure', c: 'stg' }
+      { id: 'tg_block', x: 534, y: 12, t: 'blocking: a failure stops the run', c: 'mon' },
+      { id: 'tg_warn', x: 300, y: 200, t: 'not blocking: the run goes on', c: 'raw' },
+      { id: 'tg_never', x: 692, y: 200, t: 'never starts after a failure', c: 'stg' }
     ]
   };
 

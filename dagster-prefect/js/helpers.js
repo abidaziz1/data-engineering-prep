@@ -98,7 +98,7 @@
         function set(c, st) { l.c = c; if (node && st) { l.node = node; l.st = st; } }
         if (ev === 'STEP_START') set('dim', 'run');
         else if (ev === 'ASSET_MATERIALIZATION') set('ok', 'ok');
-        else if (ev === 'ASSET_CHECK_EVALUATION') set(/FAILED/.test(l.t) ? 'err' : 'ok');
+        else if (ev === 'ASSET_CHECK_EVALUATION') set(/FAILED/.test(l.t) ? 'err' : 'ok', /FAILED/.test(l.t) ? 'fail' : 'ok');
         else if (ev === 'STEP_UP_FOR_RETRY') set('warn', 'retry');
         else if (ev === 'STEP_RESTARTED') set('dim', 'run');
         else if (ev === 'STEP_FAILURE') set('err', 'fail');
