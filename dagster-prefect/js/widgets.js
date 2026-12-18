@@ -191,4 +191,125 @@
       }
     };
   })();
+
+  /* ====================== 3. Retries: failed calls in a row against the retries of a task ====================== */
+  W.retrylab = (function () {
+    var ROWS = G.objs('pf.lab_retry');
+    var FAILS = [], RETR = [];
+    ROWS.forEach(function (r) { if (FAILS.indexOf(r.failures) < 0) FAILS.push(r.failures); if (RETR.indexOf(r.retries) < 0) RETR.push(r.retries); });
+    function rec(f, r) {
+      var x = ROWS.filter(function (y) { return y.failures === f && y.retries === r; })[0];
+      G.expect(x, 'the recording has ' + f + ' failed calls and ' + r + ' retries');
+      return x;
+    }
+    /* what the rule says must happen: one Retrying state for each retry that was used, and a flow that completes if the calls run out of failures first */
+    function plan(f, r) {
+      var used = Math.min(f, r), ok = f <= r, states = ['Pending', 'Running'], k;
+      for (k = 0; k < used; k++) states.push('Retrying');
+      states.push(ok ? 'Completed' : 'Failed');
+      return { runs: used + 1, ok: ok, flow: ok ? 'Completed' : 'Failed', states: states };
+    }
+    G.expect(ROWS.length === FAILS.length * RETR.length, 'the table holds a run for every pair of failures and retries');
+    ROWS.forEach(function (x) {
+      var p = plan(x.failures, x.retries);
+      G.expect(x.runs === p.runs && x.flow === p.flow && x.task === p.flow && x.states === p.states.join(' > '), 'the rule matches the recorded run with ' + x.failures + ' failed calls and ' + x.retries + ' retries');
+    });
+    function strip(states) {
+      return '<div class="states">' + states.map(function (t, k) { return (k ? '<span class="arrow">&gt;</span>' : '') + '<span class="st ' + esc(t) + '">' + esc(t) + '</span>'; }).join('') + '</div>';
+    }
+
+    return {
+      steps: function () { return 1; },
+      hint: 'Pick the failed calls and the retries.',
+      say: function () { return 'The partner API fails some calls in a row, and the task has some retries. Pick both numbers and read the states that Prefect wrote. Every result is a real flow run: ' + ROWS.length + ' of them.'; },
+      mood: function () { return 'think'; },
+      render: function (box, s, i, A) {
+        var st = A.local.rt || (A.local.rt = { f: 2, r: 1 });
+        var x = rec(st.f, st.r), p = plan(st.f, st.r), ok = p.ok, cells = '', a;
+        for (a = 1; a <= st.r + 1; a++) {
+          var made = a <= x.runs, worked = made && ok && a === x.runs;
+          cells += '<div class="dcell ' + (!made ? 'todo' : worked ? 'ok' : 'fail') + '">attempt ' + a + '<small>' + (!made ? 'not used' : worked ? 'worked' : 'failed') + '</small></div>';
+        }
+        var out = '<div class="lab">' + row('Failed calls in a row', chips(FAILS, st.f, 'rt-f', function (k) { return k + (k === 1 ? ' call' : ' calls'); }));
+        out += row('Retries on the task', chips(RETR, st.r, 'rt-r', function (k) { return 'retries=' + k; }));
+        out += '<div class="days">' + cells + '</div>';
+        out += '<div class="lab-row"><span class="lab-l">States of the task</span>' + strip(x.states.split(' > ')) + '</div>';
+        out += big([[x.task, 'final state of the task', ok ? 'good' : 'bad'], [String(x.runs), x.runs === 1 ? 'run of the task' : 'runs of the task'], [x.flow, 'state of the flow', ok ? 'good' : 'bad']]);
+        if (st.f === 0) {
+          out += callout('tip', 'The first call worked, so no `Retrying` state was written, whatever the number of retries. A retry that is not used costs nothing.');
+        } else if (st.r === 0) {
+          out += callout('warn', 'With `retries=0` the first failure is final: **Pending > Running > Failed**, one run, and the flow ends **Failed**.');
+        } else if (ok) {
+          out += callout('tip', 'The API failed **' + st.f + '** ' + (st.f === 1 ? 'call' : 'calls') + ' and the task allows **' + st.r + '**, so attempt **' + (st.f + 1) + '** worked. The history holds **' + st.f + '** `Retrying` ' + (st.f === 1 ? 'state' : 'states') + ', one for each retry that was used. The flow ends **Completed**, and a person who reads only the flow state sees a normal night.');
+        } else {
+          out += callout('warn', 'The API failed more calls than the task could retry. The task made **' + (st.r + 1) + '** attempts, used all **' + st.r + '** ' + (st.r === 1 ? 'retry' : 'retries') + ' and ended **Failed**, and so did the flow. With `retries=' + st.r + '` the task survives **' + st.r + '** failed ' + (st.r === 1 ? 'call' : 'calls') + ' in a row and no more.');
+        }
+        out += note('Every result is a flow run of `pf_lab_retry.py` with Prefect 3.9.8: **' + ROWS.length + '** runs, one for each pair. The delay between attempts was 0 seconds.', 'The rule that the page applies, runs = the smaller of the failed calls and the retries, plus 1, and the flow completes only when the failed calls do not exceed the retries, matches all **' + ROWS.length + '** recorded runs.', '');
+        box.innerHTML = out + '</div>';
+        A.bindWidget = function (act, el) {
+          var v = el.getAttribute('data-v');
+          if (act === 'rt-f') st.f = +v;
+          if (act === 'rt-r') st.r = +v;
+          A.render(true);
+        };
+      }
+    };
+  })();
+
+  /* ====================== 4. Seven flows call a task that fails: which ones end Failed? ====================== */
+  W.swallowlab = (function () {
+    var ROWS = G.objs('pf.swallow'), CODE = G.file('pf_swallow.py'), SNIP = {};
+    CODE.split('\n\n\n').forEach(function (b) {
+      var m = b.match(/^@flow\(flow_run_name='([^']+)'\)/);
+      if (m) SNIP[m[1]] = b.replace(/\n+$/, '');
+    });
+    var WHY = {
+      'call-and-let-it-raise': 'The task raised, nothing caught the error, so the flow raised it too and ended Failed.',
+      'call-in-try-except': 'The `except` block caught the error and returned None. The flow returned a value, so it ended Completed. The task run is still Failed.',
+      'submit-and-forget': '`submit` returns a future at once. Nothing reads its result, so the flow never sees the error.',
+      'submit-and-wait': '`wait()` waits for the final state and does not raise. The flow goes on and ends Completed.',
+      'submit-and-read-result': '`result()` raises the error of the task, so the flow ends Failed.',
+      'return-the-state': 'The flow returns the Failed state of the task, and a state that a flow returns becomes the state of the flow.',
+      'return-its-name': 'The flow returns the text `Failed`. A text is only a value, so the flow ends Completed.'
+    };
+    ROWS.forEach(function (r) {
+      G.expect(SNIP[r.flow] && WHY[r.flow], 'the lab has the code and a reason for the flow ' + r.flow);
+      G.expect(r['task state'] === 'Failed', 'the task run of ' + r.flow + ' ended Failed');
+    });
+    G.expect(ROWS.length === 7, 'the recording holds seven flows');
+    var COMPLETED = ROWS.filter(function (r) { return r['flow state'] === 'Completed'; }).length;
+
+    return {
+      steps: function () { return 1; },
+      hint: 'Pick Completed or Failed for each flow.',
+      say: function () { return 'The task `fetch` fails on every call, and it has no retries. Seven flows call it in seven ways. Pick the state that each flow ends in. The recording answers after each pick.'; },
+      mood: function () { return 'think'; },
+      render: function (box, s, i, A) {
+        var st = A.local.sw || (A.local.sw = { g: {} });
+        var done = Object.keys(st.g).length, right = ROWS.filter(function (r, k) { return st.g[k] === r['flow state']; }).length;
+        var out = '<div class="lab"><div class="swgrid">' + ROWS.map(function (r, k) {
+          var g = st.g[k], res = '';
+          if (g) {
+            var good = g === r['flow state'];
+            res = '<div class="sw-res ' + (good ? 'good' : 'bad') + '">' + (good ? 'Right. ' : 'Not quite. ') + 'You said ' + esc(g) + '. The flow ended <b>' + esc(r['flow state']) + '</b>, and its task run ended <b>' + esc(r['task state']) + '</b>.<span>' + md(WHY[r.flow]) + '</span></div>';
+          }
+          return '<div class="swc"><h4>' + (k + 1) + '. ' + esc(r.flow) + '</h4>' + pre(SNIP[r.flow]) +
+            (g ? res : '<div class="sel-chips"><button type="button" class="sel-chip" data-act="sw-g" data-v="' + k + ':Completed">Completed</button><button type="button" class="sel-chip" data-act="sw-g" data-v="' + k + ':Failed">Failed</button></div>') + '</div>';
+        }).join('') + '</div>';
+        out += big([[done + ' of ' + ROWS.length, 'flows judged'], [String(right), 'guessed right', done && right === done ? 'good' : '']]);
+        if (done === ROWS.length) {
+          out += callout('warn', 'In all **' + ROWS.length + '** flows the task run ended **Failed**. Only **' + (ROWS.length - COMPLETED) + '** flows ended Failed. **' + COMPLETED + '** ended **Completed**: a dashboard that counts flow states shows **' + COMPLETED + '** green runs for a day that has no data. Read the result of every task whose failure matters, or return its state.');
+        }
+        out += '<div class="lab-row"><button type="button" class="btn-sm" data-act="sw-reset"' + (done ? '' : ' disabled') + '>Start again</button></div>';
+        out += note('The states are the rows of `pf_swallow.py`: seven flow runs with Prefect 3.9.8, and the code on each card is the code that ran.', '', 'The reasons come from the documentation of Prefect. The states come from the recording.');
+        box.innerHTML = out + '</div>';
+        A.bindWidget = function (act, el) {
+          var v = el.getAttribute('data-v');
+          if (act === 'sw-g') { var p = v.split(':'); st.g[+p[0]] = p[1]; }
+          if (act === 'sw-reset') st.g = {};
+          A.render(true);
+        };
+      }
+    };
+  })();
 })();

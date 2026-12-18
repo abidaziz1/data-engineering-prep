@@ -19,6 +19,10 @@ BIN = os.path.dirname(sys.executable)
 PREFECT = os.path.join(BIN, 'prefect')
 UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-'
                   r'[0-9a-f]{12}')
+# A log line that starts with a clock time. The worker prints one when it
+# stops with an event still unsent. It appears on some runs only, so the
+# recording leaves it out.
+CLOCK_LINE = re.compile(r'^\d\d:\d\d:\d\d\.\d+ \| ')
 
 
 def free_port():
@@ -45,7 +49,8 @@ def prefect(*args):
                        timeout=180)
     for line in (r.stdout + r.stderr).splitlines():
         if line.strip() and 'Scheduled start time' not in line and (
-                not line.startswith('Discovered type')):
+                not line.startswith('Discovered type')) and (
+                not CLOCK_LINE.match(line)):
             say(line.replace('127.0.0.1:%d' % PORT, '127.0.0.1:4200'))
 
 
@@ -88,6 +93,11 @@ try:
         time.sleep(0.5)
     print('  runs that the scheduler planned: %d, at %s' % (
         len(planned), ', '.join(sorted({p[0] for p in planned}))))
+    planned_params = pfenv.query(
+        'SELECT DISTINCT parameters FROM flow_run '
+        'WHERE auto_scheduled = 1 AND state_name = ?', ('Scheduled',))
+    print('  parameters of those runs: %s' % ', '.join(
+        p[0] for p in planned_params))
     print()
     prefect('deployment', 'run', 'nightly-orders/nightly-prod',
             '--param', 'day=2026-03-03')

@@ -86,3 +86,14 @@ a.logo:hover{background:#4527B8}
 .states .st.Retrying{background:#FEF3C7}
 .states .st.Running,.states .st.Pending,.states .st.Submitting,.states .st.Scheduled{background:#E0E7FF}
 .states .arrow{font-weight:800;color:var(--ink2)}
+
+/* the seven flows of the prediction lab */
+.swgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+@media (max-width:900px){.swgrid{grid-template-columns:minmax(0,1fr)}}
+.swc{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:.5rem .7rem;display:flex;flex-direction:column;gap:.45rem}
+.swc h4{margin:0;font:800 1rem Manrope,sans-serif;overflow-wrap:anywhere}
+.swc .lab-pre{font-size:.86rem}
+.sw-res{border:2px solid var(--ink);border-radius:8px;padding:.3rem .6rem;font-weight:700;overflow-wrap:anywhere}
+.sw-res.good{background:#DCFCE7}
+.sw-res.bad{background:#FEE2E2}
+.sw-res span{display:block;font-weight:600;color:var(--ink2)}

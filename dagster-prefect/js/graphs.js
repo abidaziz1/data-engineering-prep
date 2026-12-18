@@ -104,32 +104,33 @@
     ]
   };
 
-  /* 5. Prefect states. */
+  /* 5. Prefect states: the names that the recordings wrote. Retrying has no arrow back to Running, because the recorded history has none. */
   S.pfstates = {
     w: 1000, h: 400,
-    label: 'The states of a Prefect run. A run is Scheduled, then Pending, then Running. From Running it ends Completed or Failed. A task with retries goes from Running to Retrying and back to Running. A task with a cache hit goes from Pending to Cached without running its code. A task in a transaction that is undone ends RolledBack.',
+    label: 'The states of a Prefect run. A run is Scheduled, then Pending, then Running. From Running it ends Completed, or Failed when it has no retries. A task with retries writes one Retrying state for each retry, and then ends Completed or Failed. A task with a cache hit ends Cached without running its code.',
     nodes: [
       { id: 'sch', x: 0, y: 40, w: 164, h: 90, t: 'Scheduled', s: 'waits for its time', c: 'src' },
       { id: 'pen', x: 209, y: 40, w: 164, h: 90, t: 'Pending', s: 'picked up', c: 'raw' },
       { id: 'run', x: 418, y: 40, w: 164, h: 90, t: 'Running', s: 'your code runs', c: 'stg' },
       { id: 'cmp', x: 836, y: 40, w: 164, h: 90, t: 'Completed', s: 'returned a value', c: 'mart' },
       { id: 'cac', x: 209, y: 250, w: 164, h: 90, t: 'Cached', s: 'code did not run', c: 'ing' },
-      { id: 'ret', x: 418, y: 250, w: 164, h: 90, t: 'Retrying', s: 'waits, then again', c: 'mon' },
-      { id: 'fai', x: 836, y: 250, w: 164, h: 90, t: 'Failed', s: 'no retries left', c: 'src' }
+      { id: 'fai', x: 418, y: 250, w: 164, h: 90, t: 'Failed', s: 'no retries left', c: 'src' },
+      { id: 'ret', x: 836, y: 250, w: 164, h: 90, t: 'Retrying', s: 'one for each retry', c: 'mon' }
     ],
     edges: [
       { id: 'e1', a: 'sch', b: 'pen', d: 'M164 85 H209', n: 1, nb: true },
       { id: 'e2', a: 'pen', b: 'run', d: 'M373 85 H418', n: 2, nb: true },
       { id: 'e3', a: 'run', b: 'cmp', d: 'M582 85 H836', n: 3, bx: 709, by: 85 },
-      { id: 'e4', a: 'run', b: 'ret', d: 'M470 130 V250', n: 4, bx: 470, by: 190 },
-      { id: 'e5', a: 'ret', b: 'run', d: 'M530 250 V130', n: 5, bx: 530, by: 190 },
-      { id: 'e6', a: 'pen', b: 'cac', d: 'M291 130 V250', n: 6, bx: 291, by: 190 },
-      { id: 'e7', a: 'run', b: 'fai', d: 'M582 115 C700 115 700 295 836 295', n: 7, bx: 700, by: 205 }
+      { id: 'e4', a: 'run', b: 'fai', d: 'M500 130 V250', n: 4, bx: 500, by: 190 },
+      { id: 'e5', a: 'run', b: 'ret', d: 'M582 118 L850 250', n: 5, bx: 716, by: 184 },
+      { id: 'e6', a: 'ret', b: 'cmp', d: 'M918 250 V130', n: 6, bx: 918, by: 190 },
+      { id: 'e7', a: 'ret', b: 'fai', d: 'M836 295 H582', n: 7, bx: 709, by: 295 },
+      { id: 'e8', a: 'pen', b: 'cac', d: 'M291 130 V250', n: 8, bx: 291, by: 190 }
     ],
     tags: [
       { id: 'tg_hit', x: 0, y: 360, t: 'a cache hit skips the code', c: 'ing' },
-      { id: 'tg_again', x: 418, y: 360, t: 'once for each retry', c: 'mon' },
-      { id: 'tg_raise', x: 700, y: 360, t: 'a raised error ends here', c: 'src' }
+      { id: 'tg_raise', x: 400, y: 360, t: 'a raised error ends here', c: 'src' },
+      { id: 'tg_again', x: 720, y: 360, t: 'once for each retry', c: 'mon' }
     ]
   };
 

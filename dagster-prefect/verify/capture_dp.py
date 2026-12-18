@@ -273,7 +273,7 @@ d = RAW['pf_deploy']
 R['counts']['pf_deploy'] = {
     'entrypoint': re.search(r'entrypoint (\S+)$', d, re.M).group(1), 'parameters': re.search(r'^  parameters (\{.*\}), paused: (\w+)$', d, re.M).group(1),
     'cron': re.search(r'schedule \{"cron": "([^"]+)"', d).group(1), 'planned': int(re.search(r'planned: (\d+), at (\S+)', d).group(1)), 'planned_at': re.search(r'planned: (\d+), at (\S+)', d).group(2),
-    'pool_before': re.search(r'work pool status: (\w+)', d).group(1), 'pool_status_created': re.search(r'Status: (.*)$', d, re.M).group(1),
+    'planned_params': re.search(r'parameters of those runs: (.*)$', d, re.M).group(1), 'pool_before': re.search(r'work pool status: (\w+)', d).group(1), 'pool_status_created': re.search(r'Status: (.*)$', d, re.M).group(1),
     'history': re.search(r'^  nightly-2026-03-03: (.*)$', d, re.M).group(1), 'tasks': [[m.group(1), m.group(2)] for m in (re.match(r'    (\S+)\s+(\w+)$', ln) for ln in d.split('\n')) if m],
     'manual_before': re.search(r'manual run: (\w+),', d).group(1)}
 
