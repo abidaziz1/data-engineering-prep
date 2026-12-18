@@ -94,7 +94,7 @@
         bad: [4],
         hint: 'What does a reader find if it opens the file one second after line 4 ran?',
         why: 'Opening a file for writing **empties it** at once, and the data comes a moment later. A reader that arrives in between finds a file with no content. In the recording a reader that arrived halfway through the write failed with `' + MAGIC + '`, because the footer of a Parquet file is written last.',
-        fix: 'def fix_day(day, fixed_rows):\n    new = FOLDER / f"day={day}" / "part-1.parquet"\n    write_parquet(new, fixed_rows)          # a new name: the old file is untouched\n    commit_the_list_of_files(add=[new], remove=[old])   # one step that readers can trust\n',
+        fix: 'def fix_day(day, fixed_rows):\n    old = FOLDER / f"day={day}" / "part-0.parquet"\n    new = FOLDER / f"day={day}" / "part-1.parquet"\n    write_parquet(new, fixed_rows)          # a new name: the old file is untouched\n    commit_the_list_of_files(add=[new], remove=[old])   # one step that readers can trust\n',
         cheer: 'Never write over a file that a reader may open.'
       }),
 

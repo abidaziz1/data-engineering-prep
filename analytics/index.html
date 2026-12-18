@@ -80,7 +80,7 @@
   <footer>Data Engineering Prep analytics owner guide. This page does not load an analytics script.</footer>
   <script>
   (function () {
-    var courses = 'ai airflow aws azure bi databricks dbt docker fabric flink gcp git ingestion java kafka kubernetes migration modeling mongodb postgresql project-cdc project-elt project-lakehouse python quality scala snowflake snowflake-dbt spark sql system-design'.split(' ');
+    var courses = 'ai airflow aws azure bi databricks dbt docker fabric flink gcp git ingestion java kafka kubernetes migration modeling mongodb postgresql project-cdc project-elt project-lakehouse python quality scala snowflake snowflake-dbt spark sql system-design table-formats'.split(' ');
     var destination = document.getElementById('destination'), output = document.getElementById('campaign-url'), status = document.getElementById('builder-status');
     courses.forEach(function (course) { var o = document.createElement('option'); o.value = course; o.textContent = course; destination.appendChild(o); });
     destination.value = 'azure';

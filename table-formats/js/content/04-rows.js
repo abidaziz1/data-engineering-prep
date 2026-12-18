@@ -236,7 +236,7 @@
       }),
 
       B.talk({
-        id: 'm4-talk-mor', t: 2, src: 'docs', title: 'Copy on write, merge on read and deletion vectors',
+        id: 'm4-talk-mor', t: 3, src: 'docs', title: 'Copy on write, merge on read and deletion vectors',
         say: 'Everything in this mission was copy on write. These are the other ways to write a change. The statements about them are from documentation, and I did not run them. Press Next.',
         items: [
           ['Copy on write', 'A change rewrites the files that hold the changed rows, and the commit swaps them in. Reads are simple, because every file is complete. A write costs the size of the files it touches. In the recording a delete of one row copied **' + DR.delete.copied + '** rows, and an update of **' + DR.update.updated + '** rows copied **' + DR.update.copied + '**.', 'Writes cost more.', 'think'],

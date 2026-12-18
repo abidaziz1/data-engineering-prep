@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="Guided tutorials for data engineers covering Snowflake, dbt, Databricks, AWS, Azure, Google Cloud, Apache Spark, Apache Kafka, Apache Flink, Apache Airflow, Python, SQL, Docker, Kubernetes, Git, PostgreSQL, Microsoft Fabric, Java, Scala, MongoDB, data ingestion, data modeling, data quality, data migration, system design, full projects, Power BI, Tableau, Looker, and AI data engineering.">
+  <meta name="description" content="Guided tutorials for data engineers covering Snowflake, dbt, Databricks, AWS, Azure, Google Cloud, Apache Spark, Apache Kafka, Apache Flink, Apache Airflow, Python, SQL, Docker, Kubernetes, Git, PostgreSQL, Microsoft Fabric, Java, Scala, MongoDB, data ingestion, data modeling, data quality, data migration, system design, Apache Iceberg and Delta Lake, full projects, Power BI, Tableau, Looker, and AI data engineering.">
   <title>Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="shared/assets/favicon.svg">
   <link rel="stylesheet" href="shared/css/hub.css">
@@ -90,6 +90,13 @@
         <h3>Snowflake and dbt together</h3>
         <p>Sign-in and roles, the statements dbt sends, transient tables and grants, incremental merges and microbatch, warehouses and cost, dev and CI with clones, masking, Time Travel and recovery, production runs. Ten missions with a boss round. Every statement was recorded from dbt-snowflake.</p>
         <div class="paths"><span>Junior path about 2.5 hours</span><span>Senior path about 4 hours</span></div>
+        <span class="go">Open the tutorial &rarr;</span>
+      </a>
+      <a class="card ready" href="table-formats/index.html">
+        <span class="chip ready">Ready</span>
+        <h3>Iceberg and Delta Lake for data engineers</h3>
+        <p>Why a folder of Parquet files is not a table, and what Apache Iceberg and Delta Lake add to it. You run five jobs against a plain folder (a day that a reader counts as 50, 100 and then 150 rows, a row fixed in place, a renamed column that makes a total 240,000 where the real total is 320,000 with no error, and two writers whose 25 rows each leave 25 in the folder). Then you open the files that each format writes: for Iceberg a chain of pointers from a catalog row to a metadata file, a manifest list, a manifest and a data file, and for Delta Lake a numbered log of JSON actions that you replay by hand into the list of live files. You delete, update and merge rows, travel back in time, add, rename and drop columns, change a partitioning, and see what every commit leaves on the disk. You compact 60 small files into 3, expire versions, vacuum files and find the 12 rows of one customer still in the files after a delete. You commit from two writers at once and see which pairs of commits succeed and which are refused, adopt a plain folder without rewriting a data file, and choose between the formats. Eight missions, the last one ending in a mock interview of 18 questions, eight labs and 35 interview questions. Every number was recorded with PyIceberg 0.12.0 and delta-rs 1.7.0 on a local folder. Spark, Trino, Flink, Databricks, Snowflake, an object store and a catalog service did not run, and every screen says what is recorded and what is from documentation.</p>
+        <div class="paths"><span>Junior path about 3 hours</span><span>Senior path about 5.5 hours</span></div>
         <span class="go">Open the tutorial &rarr;</span>
       </a>
     </div>
@@ -294,7 +301,7 @@
     <h2 id="plan">The plan, one tool at a time</h2>
     <div class="plan">
       <div><h3>Cloud</h3><ul><li class="ready">AWS</li><li class="ready">Azure</li><li class="ready">GCP</li></ul></div>
-      <div><h3>Lakehouse and warehouse</h3><ul><li class="ready">Databricks</li><li class="ready">Snowflake</li><li class="ready">Microsoft Fabric</li></ul></div>
+      <div><h3>Lakehouse and warehouse</h3><ul><li class="ready">Databricks</li><li class="ready">Snowflake</li><li class="ready">Microsoft Fabric</li><li class="ready">Iceberg and Delta Lake</li></ul></div>
       <div><h3>Big data engines</h3><ul><li class="ready">Spark</li><li class="ready">Kafka</li><li class="ready">Flink</li><li>Hadoop</li></ul></div>
       <div><h3>Pipelines</h3><ul><li class="ready">dbt</li><li class="ready">Airflow</li><li class="ready">Data ingestion</li></ul></div>
       <div><h3>Design and quality</h3><ul><li class="ready">Data modeling</li><li class="ready">Data quality and governance</li><li class="ready">Data migration and reconciliation</li><li class="ready">System design</li></ul></div>

@@ -110,7 +110,7 @@
           { say: 'The branch `main` names the current snapshot, `s3`. A branch or a tag is a name for a snapshot. Mission 4 makes a tag.', lines: G.span(META, /^  "refs": \{/, /^  \},$/) },
           { say: 'The file ends with the format version, **' + IT.format_version + '**, and the last sequence number, **' + IT.sequence + '**. The sequence number goes up by one with every commit.', lines: [G.at(META, /^  "format-version"/), last(META) - 1] }
         ],
-        note: 'The labels s1, s2 and s3 stand for 19 digit snapshot ids, and `<ms>` stands for a time in milliseconds. The recorder replaced them, so the text is not valid JSON.'
+        note: 'The labels s1, s2 and s3 stand for snapshot ids, which are numbers of up to 19 digits, and `<ms>` stands for a time in milliseconds. The recorder replaced them, so the text is not valid JSON.'
       }),
 
       B.code({

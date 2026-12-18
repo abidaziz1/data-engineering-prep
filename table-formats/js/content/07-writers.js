@@ -303,7 +303,7 @@
       }),
 
       B.talk({
-        id: 'm7-talk-docs', t: 2, src: 'docs', title: 'Isolation, retries and the atomic step: documentation',
+        id: 'm7-talk-docs', t: 3, src: 'docs', title: 'Isolation, retries and the atomic step: documentation',
         say: 'These parts did not run here. The statements are from documentation. Press Next.',
         items: [
           ['Isolation in Iceberg', 'Iceberg describes serializable isolation: a reader uses one committed snapshot, and a write is never partly visible. For row-level operations in Spark, table properties such as `write.delete.isolation-level` choose `serializable` or `snapshot`. The retry count and waits are table properties too, named `commit.retry.*`. Check the defaults of your engine and version.', 'Serializable or snapshot.', 'think'],

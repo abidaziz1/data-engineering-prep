@@ -24,7 +24,7 @@ LAB.config = {
   tracks: [
     { id: 'junior', level: 1, name: 'Junior path', text: 'What a junior data engineer is asked about table formats, and expected to do: say why a folder of Parquet files is not a table, name the files that Iceberg and Delta write, explain time travel, and explain what a delete does to the files.' },
     { id: 'senior', level: 2, name: 'Senior path', text: 'Adds the decisions: the commit and the conflicts of two writers, schema and partition changes, small files and maintenance, deleting one customer for real, and how to choose between Iceberg, Delta Lake and the rest.' },
-    { id: 'all', level: 3, name: 'Everything', text: 'Adds the finer points: checkpoints and statistics, merge on read and deletion vectors, isolation levels, catalogs, and the questions that follow a good answer.' }
+    { id: 'all', level: 3, name: 'Everything', text: 'Adds four screens of finer points, all from documentation and none of them run: merge on read and deletion vectors, column mapping, type changes and clustering, isolation levels and the atomic step, and Hudi with the bridges between formats.' }
   ],
   tierLabels: { 2: 'Senior', 3: 'Extra' },
   srcLabels: { rec: 'Recorded', docs: 'From documentation' },

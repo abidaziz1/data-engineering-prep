@@ -254,7 +254,7 @@
       }),
 
       B.talk({
-        id: 'm5-talk-docs', t: 2, src: 'docs', title: 'Rename, type changes and clustering: documentation',
+        id: 'm5-talk-docs', t: 3, src: 'docs', title: 'Rename, type changes and clustering: documentation',
         say: 'These changes did not run here. The statements are from documentation. Press Next.',
         items: [
           ['Delta column mapping', 'With the table property `delta.columnMapping.mode` set to `name`, a Delta table stores each column under a physical name. A rename or a drop is then a change of the metadata and not of the files. The table needs a newer protocol version, so every reader must support it.', 'Rename without a rewrite.', 'happy'],

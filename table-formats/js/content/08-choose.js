@@ -316,7 +316,7 @@
       }),
 
       B.talk({
-        id: 'm8-talk-others', t: 2, src: 'docs', title: 'Hudi and the bridges: documentation',
+        id: 'm8-talk-others', t: 3, src: 'docs', title: 'Hudi and the bridges: documentation',
         say: 'These parts did not run here either. The statements come from the documentation of each project. Press Next.',
         items: [
           ['Apache Hudi', 'Hudi is the third widely used open table format. It keeps a timeline of commits and was built around upserts of single records and incremental reads. This course does not cover it, and neither does the library lakehouse project. If a team uses Hudi, ask the same questions: which files, which commit rule, which maintenance.', 'The same questions apply.', 'think'],

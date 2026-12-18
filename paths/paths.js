@@ -27,6 +27,7 @@
         { c: 'python', t: 'senior', why: 'PySpark is Python first, so the language comes before the engine.' },
         { c: 'spark', t: 'senior', why: 'How a query runs, why it is slow, and what a shuffle costs.' },
         { c: 'databricks', t: 'senior', why: 'Delta Lake, Unity Catalog, jobs and the bill.' },
+        { c: 'table-formats', t: 'senior', why: 'The files under a Delta or Iceberg table: the log, the pointers, small files, a real erase and two writers on one table.' },
         { c: 'kafka', t: 'junior', why: 'Most streaming inputs are a Kafka topic.' },
         { c: 'quality', t: 'junior', why: 'Checks, a table for rejected rows and a gate: the ideas behind a silver layer.' },
         { c: 'system-design', t: 'senior', why: 'File sizes, folders, a sort order and a key that is too busy: how a lake table is laid out before an engine reads it.' },
@@ -52,6 +53,7 @@
         { c: 'sql', t: 'junior', why: 'Athena and Redshift are SQL engines.' },
         { c: 'python', t: 'junior', why: 'Glue jobs and Lambda functions are Python.' },
         { c: 'aws', t: 'senior', why: 'S3, IAM, Glue, Athena, Redshift, Kinesis and what each one bills.' },
+        { c: 'table-formats', t: 'junior', why: 'A table on S3 is files plus a commit. Open the files of an Iceberg table and of a Delta table.' },
         { c: 'migration', t: 'senior', why: 'The move onto AWS: a mapping that three teams sign, a load you can rerun, reconciliation and a cutover with a way back.' },
         { c: 'airflow', t: 'senior', why: 'Orchestration, whether you use MWAA or run it yourself.' },
         { c: 'spark', t: 'junior', why: 'Glue and EMR run Spark.' },
@@ -66,6 +68,7 @@
         { c: 'python', t: 'junior', why: 'Notebooks and Functions are Python.' },
         { c: 'azure', t: 'senior', why: 'Storage accounts, identity, Data Factory, Synapse, Event Hubs and the bill.' },
         { c: 'fabric', t: 'senior', why: 'OneLake, lakehouses, warehouses and capacity.' },
+        { c: 'table-formats', t: 'junior', why: 'A lakehouse table in Fabric or Azure Databricks is a Delta table: open its log and replay it.' },
         { c: 'migration', t: 'senior', why: 'The move from an old system onto Azure: the extract, the load, four checks and the switch-off date.' },
         { c: 'databricks', t: 'junior', why: 'Azure Databricks is common next to Fabric.' },
         { c: 'git', t: 'junior', why: 'Pull requests and CI for the pipelines.' }
