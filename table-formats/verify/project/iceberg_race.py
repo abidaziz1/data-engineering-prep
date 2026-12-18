@@ -1,4 +1,4 @@
-"""Two writers on one Iceberg table: appends that retry, deletes of the same file, schema changes from a stale table, a reader that holds an old snapshot, and a writer that dies before its commit.
+"""Two writers on one Iceberg table: appends that retry, deletes of the same file, schema changes from a stale table, a retry on a stale table object, a reader that holds an old snapshot, and a writer that dies before its commit.
 
 Starts from the table of iceberg_tour.py (three days, 150 orders). Each writer is a Table object that was loaded at the same moment.
 The catalog is the only place where the writers meet: the swap of the pointer succeeds for one of them.
@@ -136,7 +136,17 @@ try:
         change.add_column('region', StringType())
     print('schema: the second change was accepted')
 except Exception as error:
-    print('schema: the second change failed | %s: %s' % (type(error).__name__, str(error).split('\n')[0]))
+    message = str(error).split('\n')[0]
+    print('schema: the second change failed | %s: %s' % (type(error).__name__, message))
+    same = 0
+    for attempt in range(3):
+        try:
+            with b.update_schema() as change:
+                change.add_column('region', StringType())
+        except Exception as again:
+            same += str(again).split('\n')[0] == message
+    print('schema: three more tries on the same table object | %d failed with the same message | the object still thinks the schema id is %d, the catalog says %d' % (
+        same, b.metadata.current_schema_id, load().metadata.current_schema_id))
 b = load()
 with b.update_schema() as change:
     change.add_column('region', StringType())

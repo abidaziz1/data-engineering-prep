@@ -376,7 +376,8 @@
       ['same', 'Two deletes, in the same file'],
       ['da', 'A delete and an append'],
       ['upd', 'Two updates of the same rows'],
-      ['schema', 'Two schema changes']
+      ['schema', 'Two schema changes'],
+      ['stale', 'The second writer tries again with no reload']
     ];
     var NEVER = {};
     G.table('delta_race.files').rows.forEach(function (r) { NEVER[r[0]] = r[3]; });
@@ -387,6 +388,7 @@
         if (k === 'other') return { ok: true, head: 'accepted after 1 retry', rows: IR.deletes_other.rows, unlisted: IR.deletes_other.unlisted, msg: IR.deletes_other.message, detail: 'Orders 5 and 75 live in different files. The first try was refused because the table had moved on. After the re-read, no file that the second delete touched had changed, so the second try was accepted.' };
         if (k === 'same') return { ok: false, head: 'failed after 1 retry', rows: IR.deletes_same.rows, unlisted: IR.deletes_same.unlisted, msg: IR.deletes_same.error, detail: 'Orders 6 and 7 live in the same file, and the first delete had rewritten it. The retry found a new file that matches the filter of the second delete, and PyIceberg stopped. The file that the second writer had written stays on disk, and no snapshot lists it.' };
         if (k === 'schema') return { ok: false, head: 'failed', rows: null, unlisted: 'not counted', msg: IR.schema.error, detail: 'Both writers started from schema 0. The first made schema 1. The second asked the catalog to confirm that the schema is still 0, and the catalog refused. After a reload the same change works: the columns are ' + IR.schema.columns + '.' };
+        if (k === 'stale') return { ok: false, head: 'failed ' + IR.schema.same_object_failed + ' more times', rows: null, unlisted: 'not counted', msg: IR.schema.error, detail: 'The schema change of the second writer failed, and so did ' + IR.schema.same_object_failed + ' more tries on the same table object, with the same message. The object still believed that the schema id was ' + IR.schema.object_schema_id + ', and the catalog said ' + IR.schema.catalog_schema_id + '. A reload made the same change work.' };
         return null;
       }
       if (k === 'append') return { ok: true, head: 'accepted', rows: DR.appends.rows, unlisted: 'none', msg: 'the log: ' + DR.appends.log, detail: 'Both writers loaded version ' + DR.appends.loaded + ' and appended 50 orders. A blind append cannot clash with another append, so the second commit took the next version number.' };
@@ -394,6 +396,7 @@
       if (k === 'same') return { ok: false, head: 'failed', rows: DR.deletes_same.rows, unlisted: files(NEVER['deletes in the same file']), msg: DR.deletes_same.error, detail: 'Orders 6 and 7 live in the same file. The first delete removed it and added a new one, so the second writer was working from a file that is no longer in the table. The file that the second writer wrote stays on disk.' };
       if (k === 'da') return { ok: true, head: 'accepted', rows: null, unlisted: 'not counted', msg: '', detail: 'The delete and the append did not clash. The append added files that the delete had never looked at.' };
       if (k === 'upd') return { ok: false, head: 'failed, then worked after a reload', rows: null, unlisted: files(NEVER['updates']), msg: DR.updates.error, detail: 'Two updates of rows in the same file. After a reload the update worked, and the log shows ' + DR.retry.log + '.' };
+      if (k === 'stale') return { ok: false, head: 'failed ' + DR.stale.failed + ' of ' + DR.stale.tries + ' tries', rows: null, unlisted: files(DR.stale.left) + ' more', msg: DR.updates.error, detail: 'The table object of the second writer was at version ' + DR.stale.object_version + ' and the log was at version ' + DR.stale.log_version + '. All ' + DR.stale.tries + ' tries on that object failed with the same message, and each one wrote its file again and left it on disk. After a reload the update worked, as version ' + DR.stale.after_reload + '.' };
       return null;
     }
     return {

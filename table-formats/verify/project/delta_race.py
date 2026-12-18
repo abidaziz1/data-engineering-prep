@@ -1,5 +1,5 @@
 """Two writers on one Delta table: appends, deletes of different files and of the same file, an update, a delete that races with an append, a reader that holds an old version,
-and the files that a refused commit leaves behind.
+the files that a refused commit leaves behind, and a writer that tries again on a stale table object.
 
 Starts from the table of delta_tour.py (three days, 150 orders). Each writer is a DeltaTable object that was loaded at the same moment.
 The log is the only place where the writers meet: the commit file with the next number is written by one of them.
@@ -126,3 +126,21 @@ after.vacuum(retention_hours=0, enforce_retention_duration=False, dry_run=False)
 after = load()
 say_files('vacuum')
 print('vacuum: the table still reads %d rows' % rows(after))
+
+# 8. A refused writer that tries again on the same table object. Nothing has changed for that object, so every try meets the same conflict, and every try writes its files again.
+a, b = load(), load()
+a.update(updates={'status': "'SHIPPED'"}, predicate='order_id = 14')
+never_before = accounting()[2]
+tries = []
+for attempt in range(3):
+    try:
+        b.update(updates={'status': "'REFUNDED'"}, predicate='order_id = 15')
+        tries.append('accepted')
+    except Exception as error:
+        tries.append(first_line(error))
+print('stale handle: %d tries on the same table object | %d failed with the same message | it is at version %d, the log is at version %d' % (
+    len(tries), len([t for t in tries if t == tries[0] and t != 'accepted']), b.version(), load().version()))
+print('stale handle: the refused tries left %d more files that no commit lists' % (accounting()[2] - never_before))
+b = load()
+b.update(updates={'status': "'REFUNDED'"}, predicate='order_id = 15')
+print('stale handle: after a reload the update works | version %d' % load().version())

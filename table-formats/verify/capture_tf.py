@@ -457,7 +457,9 @@ R['counts']['ice_race'] = {
                       'message': one(out, r'^deletes in different files: the catalog answered the second writer \| (.*) \| then accepted$', str), 'unlisted': one(out, r'^deletes in different files: files that no snapshot lists \| (.*)$', str)},
     'deletes_same': {'error': one(out, r'^deletes in the same file: orders 6 and 7 \| the second delete failed after 1 retry \| (.*)$', str), 'rows': one(out, r'^deletes in the same file: order 6 is gone and order 7 is still there \| the table has (\d+) rows'),
                      'message': one(out, r'^deletes in the same file: the catalog answered the second writer \| (.*)$', str), 'unlisted': one(out, r'^deletes in the same file: files that no snapshot lists \| (.*)$', str)},
-    'schema': {'error': one(out, r'^schema: the second change failed \| (.*)$', str), 'columns': one(out, r'^schema: after a reload the same change works \| the columns are (.*)$', str)},
+    'schema': {'error': one(out, r'^schema: the second change failed \| (.*)$', str), 'columns': one(out, r'^schema: after a reload the same change works \| the columns are (.*)$', str),
+               'same_object_failed': one(out, r'^schema: three more tries on the same table object \| (\d+) failed with the same message'), 'object_schema_id': one(out, r'the object still thinks the schema id is (\d+),'),
+               'catalog_schema_id': one(out, r'the catalog says (\d+)$')},
     'reader': {'before': one(out, r'^reader: it read (\d+) rows before'), 'after': one(out, r'rows before the commit and (\d+) rows after it'), 'new': one(out, r'a new reader reads (\d+) rows$')},
     'crash': {'message': one(out, r'^crash: (the writer was killed before the commit)$', str), 'rows': one(out, r'^crash: the table reads (\d+) rows, as before'), 'left': one(out, r'the writer left (.*) on disk$', str),
               'unlisted_before': one(out, r'^crash: before it the table reads \d+ rows \| files that no snapshot lists \| (.*)$', str), 'unlisted_after': one(out, r'^crash: files that no snapshot lists now \| (.*)$', str)},
@@ -478,6 +480,8 @@ R['counts']['delta_race'] = {
     'reader': {'before': one(out, r'^reader: it read (\d+) rows before'), 'after': one(out, r'rows before the commit and (\d+) rows after it'), 'new': one(out, r'a new reader reads (\d+) rows$')},
     'vacuum': {'files_before': one(out, r'^vacuum: data files on disk \| (.*)$', str), 'would_delete': one(out, r'^vacuum: a vacuum with a retention time of 0 hours would delete (\d+) files'),
                'rows': one(out, r'^vacuum: the table still reads (\d+) rows$')},
+    'stale': {'tries': one(out, r'^stale handle: (\d+) tries on the same table object'), 'failed': one(out, r'\| (\d+) failed with the same message'), 'object_version': one(out, r'it is at version (\d+), the log'),
+              'log_version': one(out, r'the log is at version (\d+)$'), 'left': one(out, r'^stale handle: the refused tries left (\d+) more files'), 'after_reload': one(out, r'^stale handle: after a reload the update works \| version (\d+)$')},
 }
 assert 'vacuum: data files on disk' in out
 steps = [l for l in out.split('\n') if ': data files on disk |' in l]
@@ -492,7 +496,11 @@ R['counts']['adopt'] = {
               'same_bytes': 'byte for byte the same as before' in out, 'log_files': one(out, r'^delta: the log has (\d+) file'), 'stats': 'statistics from the footers' in out,
               'opens': one(out, r'^delta: order_id = 75 opens (\d+) of'), 'of': one(out, r'^delta: order_id = 75 opens \d+ of (\d+) files$')},
     'iceberg': {'snapshots': one(out, r'^iceberg: (\d+) snapshot \|'), 'operation': one(out, r'^iceberg: \d+ snapshot \| operation (\w+) \|', str), 'added': one(out, r'added data files (\d+) \|'), 'rows': one(out, r'^iceberg: .*\| (\d+) rows$'),
-                'own_files': one(out, r'^iceberg: the table folder holds (\d+) data files of its own'), 'opens': one(out, r'^iceberg: order_id = 75 opens (\d+) of'), 'of': one(out, r'^iceberg: order_id = 75 opens \d+ of (\d+) files$')},
+                'own_files': one(out, r'^iceberg: the table folder holds (\d+) data files of its own'), 'opens': one(out, r'^iceberg: order_id = 75 opens (\d+) of'), 'of': one(out, r'^iceberg: order_id = 75 opens \d+ of (\d+) files$'),
+                'no_ids': 'the plain files hold no column ids' in out, 'name_mapping': 'the table added a name mapping: yes' in out},
+    'stray': {'delta_on_disk': one(out, r'^stray: the converted folder holds (\d+) Parquet files'), 'delta_listed': one(out, r'and the log lists (\d+) \|'), 'delta_rows': one(out, r'^stray: the converted folder .*\| the Delta table reads (\d+) rows$'),
+              'iceberg_rows': one(out, r'^stray: the Iceberg table reads (\d+) rows$'), 'added_snapshots': one(out, r'^stray: add_files for the new file \| (\d+) snapshots'), 'added_rows': one(out, r'^stray: add_files for the new file \| \d+ snapshots \| (\d+) rows$')},
+    'delete': {'error': one(out, r'^delete: the Iceberg table does not read \| (\w+):', str), 'where': one(out, r'a data file in (.*) is gone$', str)},
     'move': {'delta_rows': one(out, r'^move: the Delta table reads (\d+) rows'), 'iceberg_error': one(out, r'^move: the Iceberg table does not load \| (.*)$', str), 'catalog_points': one(out, r'^move: the catalog still points to (.*)$', str)},
 }
 R['tables']['adopt.listed'] = table(['file', 'records'], [[p[0].replace('the manifest lists ', ''), ints(p[1])[0]] for p in parts(out, 'iceberg') if p[0].startswith('the manifest lists')])

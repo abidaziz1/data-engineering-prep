@@ -1,7 +1,8 @@
 """Adopting Parquet files that are already there, and moving a table.
 
 Delta converts a folder in place: one commit lists the files that are in the folder. Iceberg registers the files in a table that lives somewhere else.
-Neither of them rewrites a data file. At the end, both tables move to a new folder, and only one of them still works.
+Neither of them rewrites a data file. A plain job that keeps writing into the old folder adds files that the converted table does not list, and that the Iceberg table
+has to be told about. Somebody deletes the plain folder, and the Iceberg table loses its data. At the end, both tables move to a new folder, and only one of them still works.
 """
 import hashlib
 import json
@@ -60,8 +61,29 @@ print('iceberg: the table folder holds %d data files of its own' % len([p for p 
 for f in sorted(table.inspect.files().to_pylist(), key=lambda f: f['file_path']):
     print('iceberg: the manifest lists %s | %d records' % (rel(f['file_path']), f['record_count']))
 print('iceberg: order_id = 75 opens %d of %d files' % (len(list(table.scan(row_filter=EqualTo('order_id', 75)).plan_files())), len(table.inspect.files())))
+ids = [f.metadata for f in pq.read_schema(PLAIN / 'day=2026-03-01/part-0.parquet')]
+print('iceberg: the plain files hold %s | the table added a name mapping: %s' % ('no column ids' if all(m is None for m in ids) else 'column ids', 'yes' if 'schema.name-mapping.default' in table.properties else 'no'))
 
-# 3. Move both tables to a new folder. The Delta table lists its files relative to its folder. The Iceberg metadata lists absolute locations.
+# 3. A plain job keeps writing. Day 4 lands in the folder that was converted, and in the plain folder that the Iceberg table points to.
+day4 = shop.orders(4)
+for folder in ('lake/as_delta', str(PLAIN)):
+    (pathlib.Path(folder) / 'day=2026-03-04').mkdir()
+    pq.write_table(day4, pathlib.Path(folder) / 'day=2026-03-04' / 'part-0.parquet')
+d = DeltaTable('lake/as_delta')
+print('stray: the converted folder holds %d Parquet files and the log lists %d | the Delta table reads %d rows' % (len(list(pathlib.Path('lake/as_delta').rglob('*.parquet'))), len(d.file_uris()), d.to_pyarrow_dataset().to_table().num_rows))
+print('stray: the Iceberg table reads %d rows' % len(table.scan().to_arrow()))
+table.add_files([str((PLAIN / 'day=2026-03-04' / 'part-0.parquet').resolve())])
+table = catalog.load_table('sales.orders')
+print('stray: add_files for the new file | %d snapshots | %d rows' % (len(table.snapshots()), len(table.scan().to_arrow())))
+
+# 4. Somebody deletes the plain folder, because it looks like an old copy. The Iceberg table lists the files in it.
+shutil.rmtree(PLAIN)
+try:
+    print('delete: the Iceberg table still reads %d rows' % len(catalog.load_table('sales.orders').scan().to_arrow()))
+except Exception as error:
+    print('delete: the Iceberg table does not read | %s: a data file in %s is gone' % (type(error).__name__, rel(str(error).split("'")[1]).split('/day=')[0]))
+
+# 5. Move both tables to a new folder. The Delta table lists its files relative to its folder. The Iceberg metadata lists absolute locations.
 catalog, table = lakes.iceberg_orders()
 d = lakes.delta_orders()
 shutil.move('lake/delta', 'lake/moved_delta')
