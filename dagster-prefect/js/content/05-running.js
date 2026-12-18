@@ -173,7 +173,7 @@
         steps: [
           { upto: 2, say: 'Dagster keeps the schedule in your code, and Prefect keeps it in the deployment on the server. A change to a Dagster schedule is a code change. A change to a Prefect schedule is a new deployment.' },
           { upto: 4, say: 'Both split the work in two: something decides that a run is due, and something else runs it. In Prefect those are the server and the worker. If the second one is gone, the first one keeps planning and nothing starts.' },
-          { upto: 5, say: 'The last row is the one that bit the recording. A Dagster run of a daily partition knows its day from the partition key. A Prefect run knows its day only if the flow works it out or the parameters supply it.' }
+          { upto: 5, say: 'The last row is the one that caused the incident of this mission. A Dagster run of a daily partition knows its day from the partition key. A Prefect run knows its day only if the flow works it out or the parameters supply it.' }
         ]
       }),
 

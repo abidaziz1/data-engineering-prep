@@ -158,4 +158,34 @@
       { id: 'tg_report', x: 627, y: 280, t: 'every state is reported back', c: 'mart' }
     ]
   };
+
+  /* 7. A move from Airflow: the old job and the new job side by side, the new one writing a shadow table. A method, not a recording. */
+  S.move = {
+    w: 1000, h: 380,
+    label: 'A safe move from Airflow to a new tool. The partner feed is read by the old job and by the new job. The old job writes the real table, orders_clean, which the dashboards read. The new job writes a shadow table, orders_new. A comparison reads both tables and checks the totals for each day. After a week with no difference the dashboards switch to the shadow table, the old job is paused and it is deleted a week later.',
+    nodes: [
+      { id: 'fed', x: 0, y: 145, w: 164, h: 90, t: 'Partner feed', s: 'read by both jobs', c: 'src' },
+      { id: 'old', x: 209, y: 40, w: 164, h: 90, t: 'Old job', s: 'Airflow, 02:00', c: 'raw' },
+      { id: 'new', x: 209, y: 250, w: 164, h: 90, t: 'New job', s: 'new tool, 02:00', c: 'stg' },
+      { id: 'rea', x: 418, y: 40, w: 164, h: 90, t: 'orders_clean', s: 'the real table', c: 'mart' },
+      { id: 'sha', x: 418, y: 250, w: 164, h: 90, t: 'orders_new', s: 'the shadow table', c: 'ing' },
+      { id: 'cmp', x: 627, y: 145, w: 164, h: 90, t: 'Comparison', s: 'totals for each day', c: 'mon' },
+      { id: 'rdr', x: 836, y: 145, w: 164, h: 90, t: 'Dashboards', s: 'the readers', c: 'src' }
+    ],
+    edges: [
+      { id: 'e1', a: 'fed', b: 'old', d: 'M164 170 C186 170 186 85 209 85', n: 1, bx: 186, by: 128 },
+      { id: 'e2', a: 'fed', b: 'new', d: 'M164 210 C186 210 186 295 209 295', n: 1, nb: true },
+      { id: 'e3', a: 'old', b: 'rea', d: 'M373 85 H418', n: 2, nb: true },
+      { id: 'e4', a: 'new', b: 'sha', d: 'M373 295 H418', n: 2, nb: true },
+      { id: 'e5', a: 'rea', b: 'cmp', d: 'M582 110 C605 110 605 175 627 175', n: 3, bx: 605, by: 143 },
+      { id: 'e6', a: 'sha', b: 'cmp', d: 'M582 270 C605 270 605 205 627 205', n: 3, nb: true },
+      { id: 'e7', a: 'rea', b: 'rdr', d: 'M582 70 H813 V175 H836', n: 4, nb: true },
+      { id: 'e8', a: 'sha', b: 'rdr', d: 'M582 320 H813 V205 H836', n: 4, bx: 700, by: 320 }
+    ],
+    tags: [
+      { id: 'tg_one', x: 209, y: 170, t: 'one writer for each table', c: 'mart' },
+      { id: 'tg_day', x: 627, y: 250, t: 'compare each day', c: 'mon' },
+      { id: 'tg_switch', x: 836, y: 250, t: 'switch after a week', c: 'src' }
+    ]
+  };
 })();
