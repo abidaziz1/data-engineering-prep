@@ -493,17 +493,19 @@ out = r.out
 R['counts']['adopt'] = {
     'plain_files': one(out, r'^plain: (\d+) files'), 'plain_bytes': one(out, r'^plain: \d+ files, (\d+) bytes'),
     'delta': {'version': one(out, r'^delta: version (\d+) \|'), 'operation': one(out, r'\| operation (\w+) \|', str), 'live': one(out, r'\| (\d+) live files'), 'rows': one(out, r'\| (\d+) rows$'),
-              'same_bytes': 'byte for byte the same as before' in out, 'log_files': one(out, r'^delta: the log has (\d+) file'), 'stats': 'statistics from the footers' in out,
+              'same_bytes': 'byte for byte the same as before' in out, 'log_files': one(out, r'^delta: the log has (\d+) file'), 'stats': 'statistics from the footers' in out, 'paths': one(out, r'^delta: the add actions list (\w+) paths$', str),
               'opens': one(out, r'^delta: order_id = 75 opens (\d+) of'), 'of': one(out, r'^delta: order_id = 75 opens \d+ of (\d+) files$')},
     'iceberg': {'snapshots': one(out, r'^iceberg: (\d+) snapshot \|'), 'operation': one(out, r'^iceberg: \d+ snapshot \| operation (\w+) \|', str), 'added': one(out, r'added data files (\d+) \|'), 'rows': one(out, r'^iceberg: .*\| (\d+) rows$'),
                 'own_files': one(out, r'^iceberg: the table folder holds (\d+) data files of its own'), 'opens': one(out, r'^iceberg: order_id = 75 opens (\d+) of'), 'of': one(out, r'^iceberg: order_id = 75 opens \d+ of (\d+) files$'),
-                'no_ids': 'the plain files hold no column ids' in out, 'name_mapping': 'the table added a name mapping: yes' in out},
+                'no_ids': 'the plain files hold no column ids' in out, 'mapping_entries': one(out, r'the table added a name mapping with (\d+) entries'), 'same_bytes': 'iceberg: the plain files are byte for byte the same as before' in out, 'paths': one(out, r'^iceberg: the manifest lists (\w+) paths$', str)},
     'stray': {'delta_on_disk': one(out, r'^stray: the converted folder holds (\d+) Parquet files'), 'delta_listed': one(out, r'and the log lists (\d+) \|'), 'delta_rows': one(out, r'^stray: the converted folder .*\| the Delta table reads (\d+) rows$'),
-              'iceberg_rows': one(out, r'^stray: the Iceberg table reads (\d+) rows$'), 'added_snapshots': one(out, r'^stray: add_files for the new file \| (\d+) snapshots'), 'added_rows': one(out, r'^stray: add_files for the new file \| \d+ snapshots \| (\d+) rows$')},
+              'iceberg_on_disk': one(out, r'^stray: the plain folder holds (\d+) Parquet files'), 'iceberg_listed': one(out, r'and the Iceberg table lists (\d+) \|'), 'iceberg_rows': one(out, r'^stray: the plain folder .*\| the Iceberg table reads (\d+) rows$'),
+              'added_snapshots': one(out, r'^stray: add_files for the new file \| (\d+) snapshots'), 'added_listed': one(out, r'^stray: add_files for the new file \| \d+ snapshots \| the table lists (\d+) files'), 'added_rows': one(out, r'^stray: add_files for the new file \| .*\| (\d+) rows$')},
     'delete': {'error': one(out, r'^delete: the Iceberg table does not read \| (\w+):', str), 'where': one(out, r'a data file in (.*) is gone$', str)},
-    'move': {'delta_rows': one(out, r'^move: the Delta table reads (\d+) rows'), 'iceberg_error': one(out, r'^move: the Iceberg table does not load \| (.*)$', str), 'catalog_points': one(out, r'^move: the catalog still points to (.*)$', str)},
+    'move': {'delta_rows': one(out, r'^move: the Delta table reads (\d+) rows'), 'iceberg_error': one(out, r'^move: the Iceberg table does not load \| (.*)$', str), 'catalog_points': one(out, r'^move: the catalog still points to (.*)$', str),
+             'edit_loads': 'edit: the catalog row now names the new folder | the table loads' in out, 'edit_error': one(out, r'^edit: the read fails \| (\w+):', str), 'edit_where': one(out, r'^edit: the read fails \| \w+: a file in (.*) is gone$', str)},
 }
-R['tables']['adopt.listed'] = table(['file', 'records'], [[p[0].replace('the manifest lists ', ''), ints(p[1])[0]] for p in parts(out, 'iceberg') if p[0].startswith('the manifest lists')])
+R['tables']['adopt.listed'] = table(['file', 'records'], [[p[0].replace('the manifest lists ', ''), ints(p[1])[0]] for p in parts(out, 'iceberg') if p[0].startswith('the manifest lists') and len(p) > 1 and 'records' in p[1]])
 
 # ---- reading the Delta log by hand -----------------------------------------------------------------------------------------------------------------------
 r = Run('replay_log.py', 'replay.run')
