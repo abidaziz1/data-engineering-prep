@@ -1,0 +1,3 @@
+# What the recorder and the verifier need. The versions are the ones that the recording was made with.
+dagster==1.13.34
+prefect==3.9.8
