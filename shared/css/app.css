@@ -261,7 +261,7 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .tbl.cmp th.hlc{background:var(--green);color:#fff}
 .layer-tbl{margin:0 0 .3rem}
 .layer-h{display:flex;align-items:center;gap:.6rem;margin:.2rem 0}
-.lchip{font:800 .8rem Manrope,sans-serif;letter-spacing:.06em;background:var(--f);border:2.5px solid var(--s);border-radius:8px;padding:.1rem .55rem}
+.lchip{flex:none;white-space:nowrap;font:800 .8rem Manrope,sans-serif;letter-spacing:.06em;background:var(--f);border:2.5px solid var(--s);border-radius:8px;padding:.1rem .55rem}
 .lname{font:700 .88rem 'IBM Plex Mono',monospace;color:var(--ink2)}
 .op{display:flex;align-items:center;gap:.7rem;padding:.2rem .4rem}
 .op-arrow{font-size:1.5rem;font-weight:800;color:var(--orange)}

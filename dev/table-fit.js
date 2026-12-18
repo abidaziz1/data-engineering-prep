@@ -44,7 +44,7 @@ function serve() {
 /* Runs in the page. Finds each word of three characters or more whose letters sit on two lines, and where the line changes. */
 function measureFrame() {
   const split = [], wide = [], sideways = [];
-  const sel = 'td, th, .big *, .lane-v, .lane-n, .tbl-wrap *, .lab *';
+  const sel = 'td, th, .big *, .lane-v, .lane-n, .tbl-wrap *, .lab *, .layer-h *';
   document.querySelectorAll(sel).forEach(el => {
     Array.from(el.childNodes).forEach(nd => {
       if (nd.nodeType !== 3) return;
@@ -69,7 +69,7 @@ function measureFrame() {
               const inCode = !!el.closest('code, pre, .mono');
               const bare = m[0].replace(/^[("'“]+/, '').replace(/[.,;:!?)"'”]+$/, '');
               const plain = !inCode && (/^[A-Z]?[a-z]{2,}$/.test(bare) || /^[A-Z]{2,}$/.test(bare));
-              split.push({ word: m[0], plain, where: el.tagName.toLowerCase() + (el.closest('td,th') ? ' in a cell' : el.closest('.lab') ? ' in a lab' : '') });
+              split.push({ word: m[0], plain, where: el.tagName.toLowerCase() + (el.closest('td,th') ? ' in a cell' : el.closest('.lab') ? ' in a lab' : el.closest('.layer-h') ? ' in the label of a table' : '') });
               break;
             }
           }
