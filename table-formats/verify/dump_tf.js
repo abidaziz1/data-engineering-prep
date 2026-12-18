@@ -1,4 +1,4 @@
-// Dumps what verify_tf.py needs from the table formats course: the code of every code and bug scene with its language, the fixes of the bug hunts,
+// Dumps what verify_tf.py needs from the table formats course: the code of every code and bug scene with its language, the fixes of the bug hunts, the solution and the starter of the coding round,
 // the commands of every terminal replay, the facts of every scene, and every text string of the lessons.
 // Run: node table-formats/verify/dump_tf.js > out.json
 const fs = require('fs'), path = require('path');
@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..', '..');
 const shared = path.join(root, 'shared', 'js') + '/';
 const tut = path.join(root, 'table-formats', 'js') + '/';
 const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
-load(tut + 'config.js'); load(tut + 'real.js'); load(shared + 'util.js'); load(tut + 'helpers.js');
+load(tut + 'config.js'); load(tut + 'real.js'); load(tut + 'round.js'); load(shared + 'util.js'); load(tut + 'helpers.js');
 load(shared + 'graph.js'); load(tut + 'graphs.js'); load(shared + 'coach.js'); load(tut + 'coach-theo.js');
 load(shared + 'term.js'); load(shared + 'render1.js'); load(shared + 'render2.js');
 load(tut + 'widgets.js');
@@ -19,6 +19,8 @@ LAB.chapters.forEach(ch => ch.scenes.forEach(sc => {
   out.scenes.push({ id: sc.id, type: sc.type, t: sc.t, src: sc.src || null });
   if (sc.code) out.code.push({ id: sc.id, type: sc.type, lang: sc.lang || 'text', file: sc.file || null, code: sc.code, src: sc.src || null });
   if (sc.fix) out.code.push({ id: sc.id + ':fix', type: 'fix', lang: sc.lang || 'text', file: sc.file || null, code: sc.fix, src: null });
+  if (sc.sol) out.code.push({ id: sc.id + ':sol', type: 'sol', lang: sc.lang || 'text', file: sc.file || null, code: sc.sol, src: null });
+  if (sc.starter) out.code.push({ id: sc.id + ':starter', type: 'starter', lang: sc.lang || 'text', file: sc.file || null, code: sc.starter, src: null });
   if (sc.type === 'bug') out.bugs.push({ id: sc.id, lang: sc.lang, file: sc.file, code: sc.code, bad: [].concat(sc.bad), fix: sc.fix || null, src: sc.src || null });
   if (sc.type === 'widget') out.widgets.push({ id: sc.id, kind: sc.kind || sc.w || null });
   if (sc.type === 'term') (typeof sc.lines === 'function' ? sc.lines() : sc.lines).filter(l => l.c === 'cmd').forEach(l => out.commands.push({ id: sc.id, cmd: l.t.replace(/^\$ /, '') }));

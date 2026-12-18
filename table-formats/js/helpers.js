@@ -100,10 +100,52 @@
       if (o.cmd) out.push({ c: 'cmd', t: '$ ' + o.cmd, d: 350 });
       text.split('\n').forEach(function (ln) {
         if (/^python( |$)/.test(ln)) { out.push({ c: 'cmd', t: '$ ' + ln, d: 350 }); return; }      /* a recorded text holds the command that ran, then what it printed. Only python is a command: "duckdb with a primary key: ..." is a line that a program printed. */
-        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|Error|failed|^E |Traceback|ERROR/.test(ln) ? 'err' : 'out';
+        var c = /passed|PASS|^PASSED|SUCCESS|success/.test(ln) ? 'ok' : /FAILED|FAIL\b|Error|failed|^E |Traceback|ERROR|^exit code [1-9]/.test(ln) ? 'err' : 'out';
         out.push({ c: c, t: ln, d: o.d || 40 });
       });
       return out;
     }
   });
+
+  /* The coding round (js/round.js, written by verify/capture_round.py): one replay of a Delta log that is right and seven that are not, run on nine real logs that delta-rs wrote,
+     with the folder listed in two orders. Spark, Iceberg and a catalog did not run, and the folders that the replays read hold the log and no data file. */
+  var RO = LAB.round;
+  if (!RO) throw new Error('js/round.js is missing. Run: python table-formats/verify/capture_round.py');
+  G.round = {
+    meta: function (k) { return need(RO.meta, k, 'round meta value'); },
+    /* a file of the round: "solution", "starter" or "wrong/<id>" */
+    file: function (k) { return need(RO.files, k, 'round file').replace(/\n+$/, ''); },
+    /* the nine cases in the order that the checker runs them: [{ id, title, what, asks, operations, folder, expected }] */
+    cases: function () { return RO.scenarios.slice(); },
+    one: function (id) {
+      var c = RO.scenarios.filter(function (x) { return x.id === id; })[0];
+      if (!c) throw new Error('round has no case ' + id);
+      return c;
+    },
+    /* the lines of one commit file as a table: { case, version, cols, rows } */
+    sample: function () { return RO.sample; },
+    /* every run of the solution or of a wrong replay, one for each case and listing: [{ case, listing, ok, said, returned }] */
+    checks: function (k) { return need(RO.checks, k, 'round checks'); },
+    failed: function (k) { return G.round.checks(k).filter(function (c) { return !c.ok; }); },
+    /* the ids of the cases that a replay gets wrong with at least one listing, in order */
+    failedCases: function (k) {
+      var out = [];
+      G.round.failed(k).forEach(function (c) { if (out.indexOf(c.case) < 0) out.push(c.case); });
+      return out;
+    },
+    /* one run: the replay, the case and the listing ("ascending" or "descending") */
+    run: function (k, id, listing) {
+      var r = G.round.checks(k).filter(function (c) { return c.case === id && c.listing === listing; })[0];
+      if (!r) throw new Error('round has no run of ' + k + ' on ' + id + ' with the ' + listing + ' listing');
+      return r;
+    },
+    /* the lines that a wrong replay removed from the solution, and the lines that it added: { removed, added } */
+    diff: function (k) { return need(RO.diff, k, 'round change'); },
+    /* what check_round.py printed for the solution or a wrong replay: the command, the lines and the exit code, as recorded text */
+    cli: function (k) { return need(RO.cli, k, 'round output'); },
+    /* the replays in the order that the lessons show them: the solution first */
+    order: function () { return RO.order.slice(); },
+    /* the name of an ask: null is the newest version */
+    ask: function (a) { return a === null ? 'the newest version' : 'version ' + a; }
+  };
 })();

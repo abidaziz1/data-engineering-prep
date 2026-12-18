@@ -1,0 +1,527 @@
+{
+ "meta": {
+  "deltalake": "1.7.0",
+  "pyarrow": "26.0.1",
+  "python": "3.13.18",
+  "made_on": "2026-12-18",
+  "note": "Made by table-formats/verify/round/make_cases.py. The values are what delta-rs reads from the tables that it wrote."
+ },
+ "cases": {
+  "append": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-d9ce90f5-ca73-4ed6-8713-d296e6f34549-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-eed04637-7f5c-4127-9601-37395e96bf19-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-7853060a-6ef5-4727-9d8d-72eb9c54d515-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 1,
+     "version": 1,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-d9ce90f5-ca73-4ed6-8713-d296e6f34549-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-eed04637-7f5c-4127-9601-37395e96bf19-c000.snappy.parquet"
+     ],
+     "rows": 100,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "delete": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "DELETE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-0f3c49d5-d8e0-4815-ab4a-f575b6fc9c84-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-8f3d1cc3-f249-4266-b217-ad3f2a277124-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-7cccbbf7-50a0-4794-a886-2f320b9f0257-c000.snappy.parquet"
+     ],
+     "rows": 149,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 2,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-50b6b91f-e840-4df4-ac87-470365551e7f-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-8f3d1cc3-f249-4266-b217-ad3f2a277124-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-7cccbbf7-50a0-4794-a886-2f320b9f0257-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "overwrite": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "WRITE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-04/part-00000-5831dc79-d3e3-4e9b-b6c6-6306a7709bb3-c000.snappy.parquet"
+     ],
+     "rows": 50,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 2,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-e61d80b1-b059-4bb7-a08c-7cd4d8e797a1-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-63becfae-280f-4c7a-8dae-9b8c1e570dd2-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-8cd664b1-ee26-4511-9765-81bd0e34a03d-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 0,
+     "version": 0,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-e61d80b1-b059-4bb7-a08c-7cd4d8e797a1-c000.snappy.parquet"
+     ],
+     "rows": 50,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "restore": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "DELETE",
+    "RESTORE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 4,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-93bfc79e-ec48-4722-95cb-69dce4e8c341-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-e6368e69-f939-4543-8632-55bba33fdc8c-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-617c8f44-0637-4508-82db-6811aec60309-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 3,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-8b01ebd5-d22f-421c-94ba-247aa595fa8b-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-e6368e69-f939-4543-8632-55bba33fdc8c-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-617c8f44-0637-4508-82db-6811aec60309-c000.snappy.parquet"
+     ],
+     "rows": 149,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 2,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-93bfc79e-ec48-4722-95cb-69dce4e8c341-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-e6368e69-f939-4543-8632-55bba33fdc8c-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-617c8f44-0637-4508-82db-6811aec60309-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "compaction": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "OPTIMIZE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 4,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-2c0b313d-347a-4dee-b8c4-55280300f72e-c000.zstd.parquet"
+     ],
+     "rows": 40,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 3,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-5badd46b-5def-43fb-90c5-a82a563dee67-c000.snappy.parquet",
+      "ordered_day=2026-03-01/part-00000-7c37354d-bfe9-4ecf-9b88-6558167838e5-c000.snappy.parquet",
+      "ordered_day=2026-03-01/part-00000-7cbd97d5-735e-430a-b391-3c7ed98146a2-c000.snappy.parquet",
+      "ordered_day=2026-03-01/part-00000-d950d49e-be53-47c2-b342-8c29264242dc-c000.snappy.parquet"
+     ],
+     "rows": 40,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "evolve": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "WRITE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-cd9dba5e-3793-4b64-9616-cc864df34edd-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-6adaaf9a-70b4-4feb-8332-3d4a41f7807d-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-a589f7af-8415-4760-b6d0-ced005014bcd-c000.snappy.parquet",
+      "ordered_day=2026-03-04/part-00000-ae9cccbd-fde3-4d08-b6c4-5b86f5ec2c28-c000.snappy.parquet"
+     ],
+     "rows": 200,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day",
+      "channel"
+     ]
+    },
+    {
+     "ask": 2,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-cd9dba5e-3793-4b64-9616-cc864df34edd-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-6adaaf9a-70b4-4feb-8332-3d4a41f7807d-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-a589f7af-8415-4760-b6d0-ced005014bcd-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "vacuum": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "DELETE",
+    "VACUUM START",
+    "VACUUM END"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 5,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-b75732b1-7650-4167-97ed-cbb93f373fb5-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-744b1b62-739c-46a3-8abd-9a8213392c88-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-cd3878b3-f136-4b8d-bd62-cb958f69b426-c000.snappy.parquet"
+     ],
+     "rows": 149,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 3,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-b75732b1-7650-4167-97ed-cbb93f373fb5-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-744b1b62-739c-46a3-8abd-9a8213392c88-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-cd3878b3-f136-4b8d-bd62-cb958f69b426-c000.snappy.parquet"
+     ],
+     "rows": 149,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "checkpoint": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "DELETE",
+    "WRITE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 4,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-b328af9e-a387-42c4-891c-b53a19790a27-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-035c51d9-7514-4367-819b-9e782db9f49f-c000.snappy.parquet",
+      "ordered_day=2026-03-04/part-00000-0870a60e-b01e-4549-b68c-2442c1aeb244-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 3,
+     "version": 3,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-b328af9e-a387-42c4-891c-b53a19790a27-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-035c51d9-7514-4367-819b-9e782db9f49f-c000.snappy.parquet"
+     ],
+     "rows": 100,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 2,
+     "version": 2,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-b328af9e-a387-42c4-891c-b53a19790a27-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-035c51d9-7514-4367-819b-9e782db9f49f-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-bab5cd2d-cd82-4f4b-a306-52ba2cda243f-c000.snappy.parquet"
+     ],
+     "rows": 150,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  },
+  "history": {
+   "operations": [
+    "WRITE",
+    "WRITE",
+    "WRITE",
+    "DELETE",
+    "UPDATE",
+    "MERGE",
+    "WRITE",
+    "WRITE",
+    "OPTIMIZE",
+    "DELETE"
+   ],
+   "asks": [
+    {
+     "ask": null,
+     "version": 9,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-efed7ae2-7fc1-4a38-975a-2566bc2ea121-c000.zstd.parquet",
+      "ordered_day=2026-03-02/part-00000-634519cd-752e-4421-9d8a-13ee35864dce-c000.snappy.parquet",
+      "ordered_day=2026-03-04/part-00000-27e9194f-8471-4cef-ab99-e368e069b9da-c000.snappy.parquet",
+      "ordered_day=2026-03-05/part-00000-4ff183f1-f4a1-4086-a4c2-e94bbeb84cef-c000.snappy.parquet"
+     ],
+     "rows": 160,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 4,
+     "version": 4,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-a33ce246-56d0-47f3-8cb2-fb171436ba27-c000.snappy.parquet",
+      "ordered_day=2026-03-02/part-00000-634519cd-752e-4421-9d8a-13ee35864dce-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-0b82f689-0f5b-4cfe-8dbc-adc54c2454a2-c000.snappy.parquet"
+     ],
+     "rows": 149,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    },
+    {
+     "ask": 8,
+     "version": 8,
+     "files": [
+      "ordered_day=2026-03-01/part-00000-efed7ae2-7fc1-4a38-975a-2566bc2ea121-c000.zstd.parquet",
+      "ordered_day=2026-03-02/part-00000-634519cd-752e-4421-9d8a-13ee35864dce-c000.snappy.parquet",
+      "ordered_day=2026-03-03/part-00000-0b82f689-0f5b-4cfe-8dbc-adc54c2454a2-c000.snappy.parquet",
+      "ordered_day=2026-03-04/part-00000-27e9194f-8471-4cef-ab99-e368e069b9da-c000.snappy.parquet",
+      "ordered_day=2026-03-05/part-00000-4ff183f1-f4a1-4086-a4c2-e94bbeb84cef-c000.snappy.parquet"
+     ],
+     "rows": 210,
+     "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "ordered_at",
+      "status",
+      "total_cents",
+      "ordered_day"
+     ]
+    }
+   ]
+  }
+ }
+}

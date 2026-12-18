@@ -11,7 +11,7 @@
     o = o || {};
     var chg = {};
     (o.chg || []).forEach(function (p) { chg[p[0] + ',' + p[1]] = 1; });
-    var h = '<div class="tbl-wrap"><table class="tbl' + (o.mono === false ? '' : ' mono') + '"><thead><tr>' +
+    var h = '<div class="tbl-wrap"><table class="tbl' + (o.mono === false ? ' prose' : ' mono') + '"><thead><tr>' +
       cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r, ri) {
       h += '<tr class="' + (o.trk === ri ? 'trk' : '') + '">' + r.map(function (c, ci) {

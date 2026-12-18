@@ -525,3 +525,7 @@ a.logo:hover{background:#1E293B}
    On a narrow screen the cells keep breaking anywhere and a header stays on one line, so a table fits the page or scrolls as before.
    The selectors name the element too, so that they win over the older rule in a course stylesheet (.tbl td{overflow-wrap:anywhere}). */
 @media (min-width:981px){table.tbl td,table.tbl th{overflow-wrap:break-word}table.tbl th{white-space:normal}}
+/* A table of ordinary sentences (the data and the result table of a coding round, made with mono:false) keeps a word whole on a phone too. A header stays on one
+   line there, so the first column of a table that breaks anywhere shrinks to the width of its header and prints "Three loads" as "Thre", "e", "load" and "s".
+   A word keeps its width here, and a table that is then too wide scrolls inside its box. Every other table is left as it was. */
+@media (max-width:980px){table.tbl.prose td{overflow-wrap:break-word}}

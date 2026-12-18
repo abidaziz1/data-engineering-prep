@@ -28,6 +28,37 @@
   G.expect(IH.stream.files === 60 && IH.stream.opens === 20 && IH.stream.of === 60 && DH.stream.opens === 20 && IH.rewrite.files === 3 && IH.erase.had === 12 && IH.erase.rows_after === 288 && DH.vacuum.dry_run === 0 && DH.vacuum.deleted === 60 && DH.vacuum.retention === 168, 'the numbers of mission 6 that the review page quotes');
   G.expect(IR.appends.rows === 250 && IR.deletes_same.rows === 247 && IR.deletes_other.rows === 248 && DR.stale.tries === 3 && DR.stale.failed === 3 && IR.schema.same_object_failed === 3, 'the numbers of mission 7 that the review page quotes');
 
+  /* The coding round: one replay of a Delta log that is right and seven that are not, run on nine real logs and two listings of the folder (js/round.js). Nothing in it ran Spark or Iceberg. */
+  var RD = G.round, SOL = RD.file('solution'), STARTER = RD.file('starter'), CASE = {};
+  RD.cases().forEach(function (c) { CASE[c.id] = c; });
+  var WRONG_AT = {
+    adds_only: ['delete', 'overwrite', 'restore', 'compaction', 'vacuum', 'checkpoint', 'history'], set_difference: ['restore'], skips_nodata: ['compaction', 'history'],
+    first_schema: ['evolve'], no_sort: ['delete', 'overwrite', 'restore', 'compaction', 'evolve', 'vacuum', 'checkpoint', 'history'], reads_every_file: ['checkpoint', 'history'],
+    stats_as_object: ['append', 'delete', 'overwrite', 'restore', 'compaction', 'evolve', 'vacuum', 'checkpoint', 'history']
+  };
+  var ASKS = RD.cases().reduce(function (a, c) { return a + c.asks.length; }, 0);
+  function noun(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+  function answer(e) { return 'version ' + e.version + ': ' + noun(e.files, 'file') + ', ' + noun(e.rows, 'row') + ', ' + noun(e.columns, 'column'); }
+  function newest(k, id, listing) { return RD.run(k, id, listing || 'ascending').returned[0]; }
+  /* the cases that a wrong replay gets wrong, in words: 7 of 9: delete, overwrite, ... */
+  function which(k) {
+    var ids = RD.failedCases(k), listings = [];
+    RD.failed(k).forEach(function (r) { if (listings.indexOf(r.listing) < 0) listings.push(r.listing); });
+    return (ids.length === 9 ? 'All 9' : ids.length + ' of 9: ' + ids.join(', ')) + (listings.length === 1 ? ', with the ' + listings[0] + ' listing only' : '');
+  }
+  G.expect(RD.checks('solution').length === 18 && RD.failed('solution').length === 0, 'the solution is right on all nine cases with both listings');
+  G.expect(RD.order().length === 8 && RD.cases().length === 9 && ASKS === 22, 'eight replays, nine cases and 22 asks');
+  G.expect(Object.keys(WRONG_AT).every(function (k) { return JSON.stringify(RD.failedCases(k)) === JSON.stringify(WRONG_AT[k]); }), 'each wrong replay fails the cases that the lesson names');
+  var NOSORT = RD.diff('no_sort').added.map(function (l) { return l.trim(); }), WASSORTED = RD.diff('no_sort').removed.map(function (l) { return l.trim(); });
+  G.expect(NOSORT.length === 3 && WASSORTED.length === 3 && /^commits = \[/.test(NOSORT[0]) && /^commits = sorted\(/.test(WASSORTED[0]) && /^version = max\(/.test(NOSORT[1]) && WASSORTED[1] === 'version = commits[-1][0]' &&
+    NOSORT[2] === 'continue' && WASSORTED[2] === 'break', 'the replay that does not sort differs from the solution in three lines');
+  G.expect(RD.failed('no_sort').length === 8 && RD.failed('no_sort').every(function (r) { return r.listing === 'descending'; }), 'the replay that does not sort is right with the ascending listing and wrong in eight cases with the descending one');
+  G.expect(CASE.restore.operations.join() === 'WRITE,WRITE,WRITE,DELETE,RESTORE' && CASE.compaction.operations[4] === 'OPTIMIZE' && CASE.vacuum.operations.slice(4).join() === 'VACUUM START,VACUUM END', 'the operations of the restore, compaction and vacuum cases');
+  G.expect(CASE.evolve.expected[0].columns === 8 && CASE.evolve.expected[1].columns === 7 && CASE.checkpoint.folder.checkpoint && CASE.checkpoint.folder.last_checkpoint && CASE.history.folder.checkpoint && !CASE.delete.folder.checkpoint, 'the columns of the evolve case and the checkpoint files of two cases');
+  G.expect(CASE.delete.expected[0].files === 3 && newest('no_sort', 'delete', 'descending').files === 4 && CASE.restore.expected[0].files === 3 && newest('set_difference', 'restore').files === 2, 'the file counts of the delete and restore cases');
+  G.expect(CASE.compaction.expected[0].files === 1 && CASE.compaction.expected[1].files === 4 && CASE.compaction.expected[0].rows === 40 && newest('skips_nodata', 'compaction').files === 4 && newest('skips_nodata', 'compaction').rows === 40, 'the compaction case: four files become one, and the rows stay');
+  G.expect(newest('first_schema', 'evolve').columns === 7 && /UnicodeDecodeError/.test(RD.run('reads_every_file', 'checkpoint', 'ascending').said) && /string indices must be integers/.test(RD.run('stats_as_object', 'append', 'ascending').said), 'the first schema, the checkpoint file and the statistics as an object');
+
   /* the questions of the boss round, in the order of the course. The number is the tier: 1 for everyone, 2 for the senior path. */
   var QA = [
     ['qa-folder-vs-table', 1], ['qa-iceberg-structure', 1], ['qa-delta-log', 1], ['qa-iceberg-commit', 2], ['qa-time-travel', 1], ['qa-cow-vs-mor', 2],
@@ -36,15 +67,16 @@
   ];
 
   LAB.addChapter({
-    id: 'm8', n: 8, title: 'Adopt, move and choose', short: 'Choose', blurb: 'Turn a folder that you already have into a table, move a table, and choose between Iceberg, Delta Lake and the rest', minutes: 60,
+    id: 'm8', n: 8, title: 'Adopt, move and choose', short: 'Choose', blurb: 'Turn a folder that you already have into a table, move a table, choose between Iceberg, Delta Lake and the rest, and read a Delta log by hand', minutes: 75,
     focus: ['mon'],
     goals: [
       'Turn a folder of Parquet files into a table without rewriting a file, in both formats.',
       'Say what a plain writer, a deleted folder and a move do to each table.',
       'Choose a format from the engines, the platform and the catalog that you have, and say what you check first.',
-      'Answer the table format questions of an interview in two minutes each.'
+      'Answer the table format questions of an interview in two minutes each.',
+      'Write the replay of a Delta log from a blank file, and say why each rule is there.'
     ],
-    say: 'Brewline has a folder of Parquet files that was written before any table format. This mission adopts it in both formats, breaks the result in three ways, moves the tables, and ends with the choice between Iceberg and Delta Lake.',
+    say: 'Brewline has a folder of Parquet files that was written before any table format. This mission adopts it in both formats, breaks the result in three ways, moves the tables, and ends with the choice between Iceberg and Delta Lake and a coding round: read a Delta log by hand.',
     scenes: [
       B.flow({
         id: 'm8-flow', t: 1, src: 'rec', title: 'Adopt the files that you already have', g: 'adopt', legend: true,
@@ -415,6 +447,89 @@
         fu: [['Is a bridge better than choosing?', 'It suits a transition, or a second engine that reads the other format. It adds a second set of metadata to keep in step, so I would still pick one format as the home of the table.']],
         trap: 'Dismissing a format that you have not used, or promising that a bridge loses nothing.',
         real: 'Tell about a time that two teams needed the same data in two formats, and what you did.'
+      }),
+
+      B.challenge({
+        id: 'm8-ch', t: 1, title: 'Coding round: read a Delta table by hand', file: 'my_replay.py', lang: 'python',
+        say: 'Coding round. Write the replay on paper, or say it out loud, before you open a hint. The solution comes with what a checker said about it on nine real logs and two listings of the folder.',
+        q: 'The log is the table, so a reader that can replay it can answer questions without an engine. **Write** a Python function `read_log(log_dir, version=None)` that reads the `_delta_log` folder of a Delta table and says what the table held at one version. `version=None` means the newest version. Use only the standard library.\n\n' +
+          'Return a dict with **four keys**:\n\n' +
+          '- `version`: the version that you read, as an int.\n' +
+          '- `files`: the paths of the live data files as the log writes them, in **sorted** order.\n' +
+          '- `rows`: the sum of `numRecords` in the statistics of the live files.\n' +
+          '- `columns`: the names of the columns, in order, from the newest `metaData` action up to that version.\n\n' +
+          'Three things in a real folder are easy to get wrong. A commit is a file that is named by its version, like `00000000000000000003.json`, and the folder can also hold a **checkpoint** and `_last_checkpoint`, which are not commits. A folder has **no order**: the checker lists it in ascending order on one run and in descending order on the other. And `stats` is a **text** inside the `add` action, not an object.',
+        data: [
+          { name: 'One commit file: version ' + RD.sample().version + ' of the delete case, one line for each action. The paths show the file name only', mono: false, cols: RD.sample().cols, rows: RD.sample().rows },
+          {
+            name: 'The nine logs that the checker runs, each with the folder listed in two orders. The last column is the right answer for the newest version', mono: false, cols: ['Case', 'Commits', 'What the log holds', 'Versions asked', 'Newest answer'],
+            rows: RD.cases().map(function (c) {
+              var e = c.expected[0];
+              return [c.title, String(c.operations.length) + (c.folder.checkpoint ? ' and a checkpoint' : ''), c.what, c.asks.map(function (a) { return a === null ? 'newest' : String(a); }).join(', '), answer(e)];
+            })
+          }
+        ],
+        starter: STARTER,
+        hints: [
+          'Keep the live files in a **dict** from the path to the `add` action. An `add` puts a path in, and a `remove` takes it out. Read the lines of a commit in the order that they are written.',
+          'The commits are the files that are named by 20 digits and `.json`. Match that name, take the **number** from it, and sort by the number: a checkpoint and `_last_checkpoint` sit in the same folder, and the listing has no order.',
+          'Read the commits with a number **up to** `version`, and stop there. With `version=None`, take the highest number that you found.',
+          '`stats` and `schemaString` are texts that hold JSON, so parse them with `json.loads` before you read a number or a name. The columns come from the last `metaData` that you read before you stopped.'
+        ],
+        sol: SOL,
+        solSay: 'Compare it with your own. The pieces that matter: only the files named by a version, a sort by that number, a dict of live files, the last metaData, and the statistics read as a text. Your syntax can differ.',
+        res: {
+          msg: 'what the solution returned on nine real logs, each listed in two orders, run by round/roundlib.py. Nothing ran Spark or Iceberg', mono: false,
+          cols: ['Case', 'Newest version', 'Asks right'],
+          rows: RD.cases().map(function (c) {
+            var r = newest('solution', c.id);
+            return [c.title, answer(r), c.asks.length + ' of ' + c.asks.length + ', with both listings'];
+          })
+        },
+        expl: [
+          '**Sort the commits by the number in their name.** A folder has no order that code may rely on: some file systems list the names in order and some do not. The checker lists the folder both ways, and a replay that skips the sort is right with the ascending listing and wrong with the descending one. In the delete case the descending listing makes it read version **3** first: the new file joins, the remove finds nothing to take out, and version **0** then adds the old file again. The replay lists **' + newest('no_sort', 'delete', 'descending').files + '** files and the table has **' + CASE.delete.expected[0].files + '**.',
+          '**A later add can bring a path back.** In the restore case version **3** deleted an order and removed a file, and version **4** restored the table: it added that same path again. A replay that collects every add and every remove and subtracts at the end loses the file. It lists **' + newest('set_difference', 'restore').files + '** files and the table has **' + CASE.restore.expected[0].files + '**. Apply the actions one at a time, in order, and the last action for a path wins.',
+          '**`dataChange` false does not mean that the file list stayed the same.** The compaction replaced **' + CASE.compaction.expected[1].files + '** files of 10 rows with **' + CASE.compaction.expected[0].files + '** file of **' + CASE.compaction.expected[0].rows + '** rows, and every action said `dataChange` false because no row changed. A replay that skips those actions lists **' + newest('skips_nodata', 'compaction').files + '** files where the table has **' + CASE.compaction.expected[0].files + '**, and it still gets the rows right. A reader that only follows the changes between two versions can skip these actions (documentation, not run here). A reader that lists the files cannot, so the replay needs every add and every remove.',
+          '**The columns come from the log too.** The evolve case writes a second `metaData` action in version **3**, with **' + CASE.evolve.expected[0].columns + '** columns. The replay keeps the last `metaData` that it reads up to the version: **' + CASE.evolve.expected[1].columns + '** columns at version 2 and **' + CASE.evolve.expected[0].columns + '** at version 3. A replay that keeps the first one returns **' + newest('first_schema', 'evolve').columns + '** at version 3.',
+          '**Only the files that are named by a version are commits.** The checkpoint and history cases hold a checkpoint file and `_last_checkpoint` next to the commits. A replay that reads every file that starts with a digit meets the Parquet checkpoint and stops with a `UnicodeDecodeError`. The commits before the checkpoint are still in these folders, so a replay from version 0 gives the right answer, as in the recording of mission 3. Once old commits are cleaned up, a replay has to start from the checkpoint (documentation, not run here).',
+          '**The statistics are a text.** `add["stats"]` is a string that holds a JSON document, so `json.loads` comes first. A replay that reads it as an object stops in all **9** cases with `TypeError: string indices must be integers`. The rows come from the log alone: no data file was opened.',
+          'The checker does not read your code. It runs `read_log` in a new process for each of the **9** cases and each of the **2** listings. A case asks for two or three versions, **' + ASKS + '** in all, and the checker compares the four values of each answer with what delta-rs says about that version. Any replay that behaves correctly passes. It also ran **seven other replays**: each is wrong where the lesson says, and the one that skips the sort is wrong only with the descending listing.'
+        ],
+        cx: 'Time: one step for each action of each commit up to the version, so the work grows with the length of the log. The longest case here has **' + CASE.history.operations.length + '** commits, and a table that commits every minute adds **1,440** a day. A checkpoint lets a reader start near the end of a long log. Memory: one dict entry for each live file. No data file is opened, so the size of the data does not matter.'
+      }),
+
+      B.term({
+        id: 'm8-ch-run', t: 1, src: 'rec', title: 'The checker on a replay that does not sort',
+        say: 'This replay is the solution with three lines changed. It passes every case with the ascending listing. Read what the checker says about the descending one.',
+        lines: function () { return G.plain(RD.cli('no_sort')); },
+        after: 'The change is **three lines** of the solution. `' + NOSORT[0] + '` has no `sorted`, `' + NOSORT[1] + '` replaces `' + WASSORTED[1].replace('version = ', '') + '`, and `' + NOSORT[2] + '` replaces `' + WASSORTED[2] + '`. The replay keeps the commits in the order of the listing. With the ascending listing the order of the listing is the order of the versions, so it is right in all **9** cases. With the descending listing it reads version **3** of the delete case before versions **0** to **2**: the new file joins, the remove finds nothing to take out, and version **0** adds the old file again. It lists **' + newest('no_sort', 'delete', 'descending').files + '** files where the table has **' + CASE.delete.expected[0].files + '**. Only the loads case survives, because it has no remove and one `metaData` action.',
+        afterKind: 'warn',
+        doneSay: 'A folder has no order. The version in the name is the order.'
+      }),
+
+      B.cmp({
+        id: 'm8-ch-cmp', t: 2, src: 'rec', title: 'Seven other replays, and what the checker said',
+        say: 'A checker that never failed would prove nothing, so I ran seven other replays through it. Each one is the solution with a few lines changed. Press Next.',
+        cols: ['The change', 'Cases that it gets wrong', 'What the checker said first'],
+        hl: 2,
+        rows: RD.order().slice(1).map(function (k) {
+          var NAME = {
+            adds_only: 'Reads the add actions and ignores the removes',
+            set_difference: 'Collects every add and every remove, and subtracts at the end',
+            skips_nodata: 'Looks only at the actions with dataChange true',
+            first_schema: 'Keeps the first metaData and ignores the later ones',
+            no_sort: 'Reads the commits in the order of the listing',
+            reads_every_file: 'Reads every file that starts with a digit as a commit',
+            stats_as_object: 'Reads the statistics as an object'
+          }[k];
+          return [NAME, which(k), RD.failed(k)[0].said];
+        }),
+        steps: [
+          { upto: 3, say: 'The first three get the **file list** wrong. Ignoring the removes lists every file that was ever added, in **' + RD.failedCases('adds_only').length + '** of 9 cases. Subtracting at the end loses the file that a restore adds back. Skipping the actions with `dataChange` false misses the compaction, and the ten-version history that holds one.' },
+          { upto: 4, say: 'The fourth has the files and the rows right and gets one thing wrong: the **columns**. The first `metaData` wins, so the new column of the evolve case never shows.' },
+          { upto: 6, say: 'The next two are about the **folder**. Without a sort the replay is right with one listing and wrong with the other, in **' + RD.failedCases('no_sort').length + '** of 9 cases. Reading every file that starts with a digit stops on the checkpoint file, in the two cases that have one.' },
+          { upto: 7, say: 'The last one fails **everywhere**. The statistics are a text, and the checker prints the error of the first ask and counts the others. Run your own replay through the checker early: an error like this one shows on the first run.' }
+        ]
       })
     ].concat(B.mockRound(QA.map(function (x) { return x[0]; }), QA.map(function (x) { return x[1]; }))).concat([
       B.cheat({
@@ -455,6 +570,12 @@
             'A plain job that keeps writing: **' + AST.delta_on_disk + '** files on disk, **' + AST.delta_listed + '** listed. Stop plain writers first, then compare files and rows',
             'Delete the plain folder and the Iceberg table fails. Move the folders: Delta Lake read **' + AMV.delta_rows + '** rows, and the Iceberg table failed even after the catalog row was edited'
           ] },
+          { h: 'The coding round: read a Delta log', items: [
+            'The commits are the files that are named by their version in **20 digits**, like `00000000000000000003.json`. Sort by that number: a folder has no order. A checkpoint and `_last_checkpoint` are not commits',
+            'Apply the actions in order. An `add` puts a path in, a `remove` takes it out, and the last action for a path wins: a restore adds a removed path back',
+            '`dataChange` false still changes the file list: a compaction swapped **' + CASE.compaction.expected[1].files + '** files for **' + CASE.compaction.expected[0].files + '** and no row changed',
+            'The rows come from the statistics: `json.loads(add["stats"])["numRecords"]`. The columns come from the last `metaData` up to the version'
+          ] },
           { h: 'Choose (docs, not run here)', items: [
             'Check first: the **engines** that read and write, the **platform**, the **catalog**, and **how the table is written**',
             'Delta Lake is the native format on Databricks. Many other engines read and write Iceberg. Check the version of each engine',
@@ -471,12 +592,14 @@
           'You change and keep a table: a delete rewrites files, a new column leaves old files alone, small files cost **' + IH.stream.opens + '** of **' + IH.stream.of + '** files in a query, and expiry and clean up limit time travel.',
           'Two writers commit with no lock: appends go through, and two deletes in one file do not. A retry starts with a reload, and refused writers leave files behind.',
           'You adopt a folder with one commit and no rewrite: version **' + ADL.version + '** in Delta Lake, **' + AIC.snapshots + '** snapshot in Iceberg. A plain writer, a deleted folder or a move can still break the result.',
-          'You choose from the engines, the platform, the catalog and the way the table is written, and you say what you checked and what you did not run.'
+          'You choose from the engines, the platform, the catalog and the way the table is written, and you say what you checked and what you did not run.',
+          'You read a Delta table by hand: sort the commits by the number in the name, let the last action for a path win, take the rows from the statistics and the columns from the last `metaData`.'
         ],
         lines: [
           'I can walk a query from the catalog or the log to a data file.',
           'I can say what a commit, a conflict and a clean up do to the files.',
-          'I can adopt a folder, move a table, and defend a choice of format.'
+          'I can adopt a folder, move a table, and defend a choice of format.',
+          'I can write the replay of a Delta log and say why each rule is there.'
         ]
       })
     ])

@@ -15,8 +15,10 @@
  6. The numbers that the lessons write by hand: every number of two digits or more in the text is a recorded number (as it is, rounded, or in other units), a number that this file works out,
     or a number that this file lists with its reason. A control types a number into a lesson and the scan must find it.
  7. Every table, count and text that this file worked out is compared with the recording, and then the controls: one value of the recording is changed at a time, and this file must find every change.
- 8. The lint of the course (dev/lint-content.js).
- 9. With --recapture the whole recording is made again by capture_tf.py and compared with js/real.js. The only allowance is the date.
+ 8. The coding round "read a Delta table by hand" (verify_round.py, which runs with this Python): the solution and the starter on the screen are the files that the checker ran, the nine logs
+    are replayed by hand and equal what delta-rs read, every wrong replay is modelled by hand, and the checker is tried with controls. With --recapture the nine logs are made again too.
+ 9. The lint of the course (dev/lint-content.js).
+10. With --recapture the whole recording is made again by capture_tf.py and compared with js/real.js. The only allowance is the date.
 
 What this cannot show: how an object store, a catalog service (REST, Hive, Glue, Nessie, Unity), Spark, Trino, Flink, Snowflake, Databricks, Hudi or UniForm behave. Those screens carry the "From documentation" tag.
 The exact bytes of Parquet files and the second checkpoint differ from run to run, so counts of bytes are compared with the files of this run only where they cannot change, and --recapture compares the rest.
@@ -108,7 +110,13 @@ except Exception as e:        # noqa: BLE001
 import lakeread as L          # noqa: E402
 import shop                   # noqa: E402  (the orders are made by fixed rules: the generator is the data source, so this file does not copy it)
 
+def load_round(path):
+    txt = pathlib.Path(path).read_text()
+    return json.loads(txt[txt.index('LAB.round = ') + len('LAB.round = '):].rstrip().rstrip(';'))
+
+
 REAL = load_real(ROOT / 'table-formats' / 'js' / 'real.js')
+ROUND = load_round(ROOT / 'table-formats' / 'js' / 'round.js')
 r_ = runp(['node', HERE / 'dump_tf.js'], cwd=ROOT)
 if r_.returncode:
     print('PROBLEM: the course does not load: ' + (r_.stdout + r_.stderr)[-600:])
@@ -256,6 +264,8 @@ for c in DUMP['commands']:
     m = re.fullmatch(r'python (\w+\.py)', c['cmd'])
     if m:
         expect(m.group(1) in PROGRAMS and m.group(1) in F, 'the command of %s runs a program of the recording: %s' % (c['id'], c['cmd']), 'commands')
+    elif c['id'] == 'm8-ch-run':
+        expect(c['cmd'] == 'python table-formats/verify/check_round.py my_replay.py' and (HERE / 'check_round.py').is_file(), 'the command of %s is the checker of the coding round, and the file is in the repository: %s' % (c['id'], c['cmd']), 'commands')
     else:
         expect(c['cmd'] in ('python --version', 'pip list | grep -E "pyiceberg|deltalake|pyarrow|duckdb|fastavro"'), 'the command of %s is a known command: %s' % (c['id'], c['cmd']), 'commands')
 
@@ -2449,6 +2459,9 @@ claim('1.7', 'delta-rs is the package deltalake %s' % VERSIONS['deltalake'], VER
 claim('0.12', 'PyIceberg is the package pyiceberg %s' % VERSIONS['pyiceberg'], VERSIONS['pyiceberg'].startswith('0.12.'))
 claim('1440 43200', 'a commit a minute is 24 x 60 = 1,440 a day and 30 x 1,440 = 43,200 in a month', 24 * 60 == 1440 and 30 * 1440 == 43200)
 claim('1100', 'three years are 3 x 365 = %d days, about 1,100 daily folders' % (3 * 365), round(3 * 365, -2) == 1100)
+claim('00000000000000000003', 'the commit file of version 3 is named by its version in 20 digits, and the delete case of the coding round holds it',
+      len('00000000000000000003') == 20 and (HERE / 'round' / 'cases' / 'delete' / '_delta_log' / '00000000000000000003.json').is_file())
+claim('22', 'the nine logs of the coding round ask for %d versions in all' % sum(len(c['asks']) for c in ROUND['scenarios']), sum(len(c['asks']) for c in ROUND['scenarios']) == 22)
 DOCS.update({'08': 'a clock time in the made-up incident of the scene (08:15 and 08:40)', '2000': 'the made-up number of orders that the nightly job of the decision scene corrects'})
 for claim_, ok in sorted({text: ok for text, ok in HAND.values()}.items()):
     expect(ok, 'a number that the lessons write by hand: %s' % claim_, G19)
@@ -2499,7 +2512,7 @@ def hand_typed(strings, known, explained):
     return out
 
 
-KNOWN = known_numbers({k: v for k, v in REAL.items() if k != 'files'})
+KNOWN = known_numbers({k: v for k, v in REAL.items() if k != 'files'}) | known_numbers({k: v for k, v in ROUND.items() if k != 'files'})
 loose = hand_typed(STRINGS, KNOWN, set(HAND) | set(DOCS))
 expect(not loose, 'every number of two digits or more in the text of the lessons is in the recording or is explained in this file%s' % ('' if not loose else ': ' + ', '.join('%s (%s)' % kv for kv in sorted(loose.items()))), G19)
 control_ = hand_typed(STRINGS + [('control', 'The load takes 4,321 rows.')], KNOWN, set(HAND) | set(DOCS))
@@ -2722,9 +2735,27 @@ finally:
 expect(hit, 'control: a count that the recording holds and this file does not work out was not noticed', 'controls')
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 9. The lint of the course
+# 9. The coding round: read a Delta table by hand
 # ----------------------------------------------------------------------------------------------------------------------
-stage('9. The lint')
+stage('9. The coding round')
+codes = {c['id']: c for c in DUMP['code']}
+scenes = {s['id']: s for s in DUMP['scenes']}
+expect('m8-ch:sol' in codes and codes['m8-ch:sol']['lang'] == 'python' and codes['m8-ch:sol']['code'].rstrip('\n') == ROUND['files']['solution'].rstrip('\n'), 'the solution of the coding round in the lesson is the replay that the checker ran', 'coding round')
+expect('m8-ch:starter' in codes and codes['m8-ch:starter']['code'].rstrip('\n') == ROUND['files']['starter'].rstrip('\n'), 'the starter of the coding round in the lesson is the starter file of the round', 'coding round')
+expect([scenes[i]['type'] for i in ('m8-ch', 'm8-ch-run', 'm8-ch-cmp')] == ['challenge', 'term', 'cmp'] and [scenes[i]['src'] for i in ('m8-ch', 'm8-ch-run', 'm8-ch-cmp')] == [None, 'rec', 'rec'], 'the coding round has a challenge, a recorded terminal replay and a recorded comparison', 'coding round')
+expect((HERE / 'check_round.py').is_file() and (HERE / 'round' / 'gate_starter.py').is_file() and (HERE / 'round' / 'cases' / 'expected.json').is_file(), 'the checker, the starter and the nine logs that the lesson names are in the repository', 'coding round')
+expect(all(re.fullmatch(r'\d{20}\.json', p.name) for p in (HERE / 'round' / 'cases' / 'append' / '_delta_log').glob('*.json')) and sorted(f for f in F if f.endswith('replay_log.py')) == ['replay_log.py'], 'a commit file of a log is named by 20 digits, as the lesson says', 'coding round')
+r = runp([sys.executable, HERE / 'verify_round.py'] + (['--recapture'] if args.recapture else []), timeout=900)
+m = re.search(r'verify_round: all checks passed \((\d+) checks, (\d+) controls\)', r.stdout)
+expect(r.returncode == 0 and m, 'verify_round.py passes: ' + (r.stdout + r.stderr).strip()[-700:], 'coding round')
+if m:
+    counts['coding round checks'] = int(m.group(1))
+    counts['coding round controls'] = int(m.group(2))
+
+# ----------------------------------------------------------------------------------------------------------------------
+# 10. The lint of the course
+# ----------------------------------------------------------------------------------------------------------------------
+stage('10. The lint')
 r = runp(['node', ROOT / 'dev' / 'lint-content.js', 'table-formats'], cwd=ROOT)
 expect(r.returncode == 0 and 'lint clean' in r.stdout, 'the lint of the course is clean: ' + (r.stdout + r.stderr)[-300:].replace('\n', ' '), 'lint')
 
@@ -2732,7 +2763,7 @@ expect(r.returncode == 0 and 'lint clean' in r.stdout, 'the lint of the course i
 # 10. The whole recording again
 # ----------------------------------------------------------------------------------------------------------------------
 if args.recapture:
-    stage('10. The recording again')
+    stage('11. The recording again')
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='tf-recapture-')) / 'real.js'
     r = runp(PY + [HERE / 'capture_tf.py', '--out', tmp], cwd=HERE, timeout=1800)
     if r.returncode:

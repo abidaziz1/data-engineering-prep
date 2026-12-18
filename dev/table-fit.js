@@ -5,7 +5,8 @@
 //   a page that scrolls sideways, or a table, lab or box that leaves the page (a failure: nothing may push the page wider than the screen).
 // Screens 981 pixels wide or wider keep a word whole in a table (shared/css/app.css), so the default widths are 1440, 1366 and 1100.
 // A phone is not measured. On a narrow screen a cell may break anywhere on purpose, so that a table fits the page.
-// The script visits every step of every table, row list and lab scene, and the width of a word depends on the font, so only a browser can tell.
+// The script visits every step of every table, row list and lab scene, and the tables of every coding round (the data of the prompt, and the result table with the solution open),
+// and the width of a word depends on the font, so only a browser can tell.
 // Run: node dev/table-fit.js modeling                 one course, at the three widths
 //      node dev/table-fit.js modeling --width 1366    one width (repeat --width for more)
 //      node dev/table-fit.js --all                    every course, three at a time (--jobs 1 runs them one by one)
@@ -99,15 +100,19 @@ async function measureCourse(browser, base, course, width) {
   if (extraCss) await page.addStyleTag({ content: extraCss });
   const scenes = await page.evaluate(() => {
     const out = [];
-    LAB.chapters.forEach(ch => ch.scenes.forEach(sc => { if (sc.type === 'cmp' || sc.type === 'rows' || sc.type === 'widget') out.push([sc.id, sc.steps ? sc.steps.length : 1]); }));
+    LAB.chapters.forEach(ch => ch.scenes.forEach(sc => {
+      if (sc.type === 'cmp' || sc.type === 'rows' || sc.type === 'widget') out.push([sc.id, sc.steps ? sc.steps.length : 1, false]);
+      else if (sc.type === 'challenge') out.push([sc.id, 1, true]);
+    }));
     return out;
   });
   const seen = new Set(), found = { words: [], names: [], wide: [], sideways: [] };
   let frames = 0;
-  for (const [id, n] of scenes) {
+  for (const [id, n, round] of scenes) {
     for (let st = 0; st < n; st++) {
       await page.evaluate((h) => { location.hash = h; }, id + ':' + st);
       await page.waitForTimeout(140);
+      if (round) { const sol = await page.$('[data-c="sol"]'); if (sol) { await sol.click(); await page.waitForTimeout(120); } }
       frames++;
       const r = await page.evaluate(measureFrame);
       r.split.forEach(s => { const k = id + '|' + s.word; if (seen.has(k)) return; seen.add(k); (s.plain ? found.words : found.names).push(id + ':' + st + ' "' + s.word + '" (' + s.where + ')'); });
