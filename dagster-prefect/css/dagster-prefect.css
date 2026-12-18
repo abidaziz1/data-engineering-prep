@@ -13,6 +13,7 @@ a.logo:hover{background:#4527B8}
 .lab-out .big b{display:block;font:800 1.5rem Manrope,sans-serif}
 .lab-out .big.mid b{font-size:1.2rem}
 .lab-out .big.long b{font-size:1.05rem;overflow-wrap:anywhere}
+.lab-out .big.xlong b{font-size:.84rem;overflow-wrap:anywhere}
 @media (min-width:760px){.lab-out.n3 .big,.lab-out.n5 .big,.lab-out.n6 .big{flex-basis:30%}}
 .lab-out .big span{font-size:.9rem;font-weight:700;color:var(--ink2)}
 .lab-out .big.warn{background:#FEF3C7}

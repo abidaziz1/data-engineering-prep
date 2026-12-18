@@ -90,6 +90,24 @@
       });
       return out;
     },
+    /* the lines of a recorded Dagster event log, coloured by what happened. nodes maps a step name to a node of a diagram, so the diagram follows the log. */
+    drive: function (lines, nodes) {
+      nodes = nodes || {};
+      lines.forEach(function (l) {
+        var m = l.t.match(/^([A-Z_]+)\s+(\S+)/), ev = m ? m[1] : (/^[A-Z_]+$/.test(l.t) ? l.t : ''), node = m && nodes[m[2]];
+        function set(c, st) { l.c = c; if (node && st) { l.node = node; l.st = st; } }
+        if (ev === 'STEP_START') set('dim', 'run');
+        else if (ev === 'ASSET_MATERIALIZATION') set('ok', 'ok');
+        else if (ev === 'ASSET_CHECK_EVALUATION') set(/FAILED/.test(l.t) ? 'err' : 'ok');
+        else if (ev === 'STEP_UP_FOR_RETRY') set('warn', 'retry');
+        else if (ev === 'STEP_RESTARTED') set('dim', 'run');
+        else if (ev === 'STEP_FAILURE') set('err', 'fail');
+        else if (ev === 'STEP_SUCCESS') set('dim');
+        else if (ev === 'PIPELINE_SUCCESS') set('ok');
+        else if (ev === 'PIPELINE_FAILURE') set('err');
+      });
+      return lines;
+    },
     /* the rows of a recorded Dagster event log as terminal lines. nodes maps a step name to a node of a diagram, so the diagram follows the log. */
     events: function (rows, nodes, d) {
       nodes = nodes || {};
