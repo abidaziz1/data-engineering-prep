@@ -104,7 +104,7 @@ class Child:
             timer.cancel()
 
     def _silent(self):
-        return 'it did not answer in %d seconds' % TIMEOUT if self.timed_out else 'the process ended before it answered'
+        return 'no answer in %d seconds' % TIMEOUT if self.timed_out else 'no answer, because the process ended'
 
     def load_error(self):
         """None when the file loaded, else a sentence."""
@@ -230,7 +230,7 @@ def judge_run(run):
             return {'kinds': ['cursor'], 'said': 'the cursor that tick %d returned is a %s, and a cursor must be text' % (e['tick'], e['text'])}
         if e['kind'] == 'load':
             return {'kinds': ['error'], 'said': 'the file did not load (%s)' % e['text']}
-        return {'kinds': ['error'], 'said': 'it stopped at tick %d with %s' % (e['tick'], e['text'][:120])}
+        return {'kinds': ['error'], 'said': 'it stopped at tick %d: %s' % (e['tick'], e['text'][:120])}
     count = {}
     for f, _, _ in run['runs']:
         count[f] = count.get(f, 0) + 1
@@ -264,9 +264,9 @@ def judge_restart(run):
         return 'never', ''
     r = run['restart']
     if r['error']:
-        return 'error', 'it stopped with ' + r['error'][:100]
+        return 'error', 'it stopped: ' + r['error'][:100]
     if r['asked']:
-        return 'asks', 'it asked for %s that already have a run' % _s(len(r['asked']), 'file')
+        return 'asks', 'it asked for %s that already %s a run' % (_s(len(r['asked']), 'file'), 'has' if len(r['asked']) == 1 else 'have')
     return None
 
 

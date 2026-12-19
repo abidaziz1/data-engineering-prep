@@ -95,6 +95,12 @@
   G.expect(sumOf('takes_tmp', 'wrong') === 13 && /05\.json\.tmp got a run/.test(RD.failed('takes_tmp')[0].first.said), 'taking every name starts a run for the name that ends in .tmp in all 13 runs');
   G.expect(RD.failed('cursor_is_a_set').length === 4 && /is a set/.test(RD.failed('cursor_is_a_set')[0].first.said), 'a cursor that is a set stops at tick 1');
   G.expect(RUN_OK.trace.length === 6 && RUN_OK.trace.map(function (x) { return x.asked.map(nm).join(' '); }).join('|') === '01 02||04|03|05 06 07 08|', 'the solution asked for 01 02, nothing, 04, 03, 05 06 07 08 and nothing');
+  /* how far each wrong sensor is from the solution: four change two or three lines of it, and four are written differently */
+  var NEAR = RD.order().slice(1).filter(function (k) { var d = RD.diff(k); return d.removed.length <= 3 && d.added.length <= 3; });
+  var FAR = RD.order().slice(1).filter(function (k) { return NEAR.indexOf(k) < 0; });
+  function size(k) { return RD.file('wrong/' + k).split('\n').length; }
+  var FAR_MIN = Math.min.apply(null, FAR.map(size)), FAR_MAX = Math.max.apply(null, FAR.map(size));
+  G.expect(NEAR.join() === 'no_key,fresh_key,drops_backlog,takes_tmp' && FAR.length === 4 && FAR_MIN === 5 && FAR_MAX === 10, 'four wrong sensors change two or three lines of the solution, and four are written differently, in 5 to 10 lines');
 
   /* the boss round: the questions of the whole course, in the order that an interview goes */
   var QA = [
@@ -368,7 +374,7 @@
         say: 'Coding round. Decide what the cursor holds and what the run key is before you open a hint. The solution comes with what a checker said about it, and about eight other sensors.',
         q: 'A partner drops one order file for each day into an inbox. A Dagster sensor lists the inbox at every tick and starts **one run for each new file**. The process that runs the sensor can die at **any** moment, and a new process takes over. **Write** `tick(files, cursor)` so that, after any crash and restart, every file that lands gets **exactly one run**. One call of `tick` is one tick. Use only the standard library.\n\n' +
           '- `files` is the list of names that the inbox shows now, in order of the names. A name that ends in `.tmp` is a file that the partner still writes. It gets its `.json` name when it is finished.\n' +
-          '- `cursor` is the text that the last **saved** tick returned. It is empty at the first tick, and it is the only thing that survives a crash. Dagster accepts only text as a cursor.\n' +
+          '- `cursor` is the text that the last **saved** tick returned. It is empty at the first tick, and it is the only thing that survives a crash. Dagster stores a cursor as text.\n' +
           '- Return `(requests, cursor)`. `requests` is a list of `(file, run_key)`, one run for each pair, and `run_key` is a text or `None`. The daemon skips a request whose run key already has a run of this sensor, and it saves the cursor when the tick ends.\n\n' +
           'The checker plays the daemon. It reads the inbox **' + RD.script().length + ' times**, and **' + RD.landed().length + ' files** land, one of them late. It kills your process while a tick runs, and again after the runs of a tick started and before its cursor was saved, once for each tick. The new process runs the same tick with the cursor that was saved. A last check starts the sensor again after the sixth tick: it must ask for nothing.',
         data: [
@@ -408,7 +414,7 @@
         expl: [
           '**A crash while a tick runs changes nothing.** The answer of the tick is lost before a run starts, and the cursor stays the old one. The new process runs the same tick on the same cursor and gets the same answer. Any sensor that gives the same answer for the same input passes this check, even the two that have a bug in the next two paragraphs: the sensor with no run key and the sensor with a changing key are right in all **' + chk('no_key', 'during').runs + '** runs.',
           '**A crash after the runs start is the one that doubles runs.** The runs exist and the cursor is not saved, so the new process asks for the same files again. The daemon compares run keys. With the file name as the key it **skips** the second request: after a crash at tick 1 it skipped **' + RUN_CR.skipped + '**, and the solution ended with **' + RUN_CR.runs.length + '** runs for **' + RD.landed().length + '** files. With no key every request starts a run, and **' + frac(NK_B) + '** crash points end with a file that has two runs. Tick 2 and tick 6 have nothing new to ask for, so a crash there is harmless.',
-          '**A key that changes on every try is no key.** The sensor that builds the key from the file name and the time is wrong in the same **' + frac(chk('fresh_key', 'between')) + '** runs as the sensor with no key. The second try of a tick must build the **same** key as the first, so the key comes from the file, never from the clock or from a counter.',
+          '**A key that changes on every try is no key.** The sensor that builds the key from the file name and the time is wrong in the same **' + frac(chk('fresh_key', 'between')) + '** runs as the sensor with no key. The second try of a tick must build the **same** key as the first, so the key comes from the file, never from the clock or from a counter that the process keeps in memory.',
           '**The cursor is the only memory.** A sensor that keeps its names in a variable of the module is right until the process dies. A new process has forgotten them and asks for every file of the listing again: **' + frac(IM_D) + '** runs of the crash while a tick runs are wrong, and the sensor that is started again after the sixth tick asks for **' + IM_R.counts.asked + '** files. The run key stops a second run, so no file gets two runs, and the checker still fails it: a tick must ask only for files that no saved tick has asked for. With 50,000 files in the inbox, each restart would send 50,000 requests for the daemon to check.',
           '**A cursor that holds the highest name loses the late file.** After tick 3 that sensor holds the name of file 04. File 03 lands at tick 4 with a smaller name and never gets a run. It is wrong in all **' + sumOf('high_water', 'wrong') + '** runs of the first three checks, with a crash or without. Mission 2 recorded the same fault: the sensor with a cursor that only moves forward missed the late file of March 3.',
           '**A name that ends in .tmp is not a file yet.** The sensor that takes every name starts a run for `orders_2026-03-05.json.tmp` at tick 4, while the partner is still writing it, and a second run for file 05 at tick 5. Ask only for the names that mean finished. Check with the partner which name that is: `.json` is the rule of this inbox.',
@@ -468,7 +474,7 @@
 
       B.cmp({
         id: 'm6-ch-cmp', t: 2, src: 'rec', title: 'Eight other sensors, and what the checker said',
-        say: 'A checker that never failed would prove nothing, so I ran eight other sensors through it. Each one is the solution with a few lines changed. Press Next.',
+        say: 'A checker that never failed would prove nothing, so I ran eight other sensors through it. Each one has one mistake. Four are the solution with two or three lines changed, and four are written differently, in ' + FAR_MIN + ' to ' + FAR_MAX + ' lines. Press Next.',
         cols: ['The sensor', 'Checks that it fails (wrong runs)', 'What the checker said first'],
         hl: 2,
         rows: RD.order().slice(1).map(function (k) {

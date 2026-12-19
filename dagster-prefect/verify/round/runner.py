@@ -29,7 +29,7 @@ def main():
         spec.loader.exec_module(mod)
         fn = getattr(mod, 'tick', None)
         if fn is None:
-            out({'load_error': 'the file has no function named tick'})
+            out({'load_error': 'no function named tick'})
             return
     except BaseException as e:      # SyntaxError, a failed import, SystemExit
         out({'load_error': describe(e)})

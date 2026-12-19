@@ -5,7 +5,7 @@ LAB.round = {
   "recorded_on": "2026-12-19",
   "ticks": 6,
   "landed": 8,
-  "note": "Recorded by dagster-prefect/verify/capture_round.py. The daemon is played by round/roundlib.py with the rules of dagster/_daemon/sensor.py. Nothing ran Dagster."
+  "note": "Recorded by dagster-prefect/verify/capture_round.py. The daemon is played by round/roundlib.py with the rules of dagster/_daemon/sensor.py in Dagster 1.13.34. Nothing ran Dagster."
  },
  "files": {
   "solution": "import json\n\n\ndef tick(files, cursor):\n    # The cursor lists every name that an earlier tick asked for, as JSON text.\n    seen = set(json.loads(cursor)) if cursor else set()\n    # A name that ends in .tmp is still being written. Wait for the .json name.\n    new = sorted(f for f in files if f.endswith('.json') and f not in seen)\n    # The file name is the run key: a second request for it starts no second run.\n    requests = [(f, f) for f in new]\n    return requests, json.dumps(sorted(seen | set(new)))\n",

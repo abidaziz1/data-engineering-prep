@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Record the coding round of mission 6: one sensor that is right and eight that are not, each crashed at every tick, in two places.
 
-The round asks the learner to write tick(files, cursor). round/roundlib.py holds the six listings of the inbox and plays the Dagster daemon: it keeps the runs and the saved cursor, skips a
-request whose run key already has a run, and saves the cursor when a tick ends. round/runner.py runs a sensor in a new process, and the checker kills it to make a crash. This script runs
+The round asks the learner to write tick(files, cursor). round/roundlib.py holds the six listings of the inbox and plays the Dagster daemon by the rules in dagster/_daemon/sensor.py of Dagster
+1.13.34: it keeps the runs and the saved cursor, skips a request whose run key already has a run, and saves the cursor when a tick ends. round/runner.py runs a sensor in a new process, and the checker kills it to make a crash. This script runs
 the checker for the right sensor and for every wrong one in round/wrong, runs check_round.py on each of them as a learner would, and writes what happened into js/round.js, which the
 lessons read.
 
@@ -77,7 +77,7 @@ def record():
     traces = {'%s/%s%s' % (k, w, '' if c is None else c): trace_of(sensors[k], w, c) for k, w, c in TRACES}
 
     meta = {'python': '%d.%d.%d' % sys.version_info[:3], 'recorded_on': datetime.date.today().isoformat(), 'ticks': len(R.SCRIPT), 'landed': len(R.LANDED),
-            'note': 'Recorded by dagster-prefect/verify/capture_round.py. The daemon is played by round/roundlib.py with the rules of dagster/_daemon/sensor.py. Nothing ran Dagster.'}
+            'note': 'Recorded by dagster-prefect/verify/capture_round.py. The daemon is played by round/roundlib.py with the rules of dagster/_daemon/sensor.py in Dagster 1.13.34. Nothing ran Dagster.'}
     return {'meta': meta, 'files': files, 'diff': {w: changed_lines(files['solution'], files['wrong/' + w]) for w in WRONG},
             'script': [{'tick': e['tick'], 'files': e['files'], 'what': e['what']} for e in R.SCRIPT], 'landed': R.LANDED, 'traces': traces,
             'checks': checks, 'cli': cli, 'order': ['solution'] + WRONG}
