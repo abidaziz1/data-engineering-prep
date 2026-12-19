@@ -127,4 +127,34 @@
       });
     }
   });
+
+  /* The coding round (js/round.js, written by verify/capture_round.py): one sensor that is right and eight that are not, each crashed at every tick, in two places.
+     Dagster did not run. verify/round/roundlib.py plays the daemon with the rules of dagster/_daemon/sensor.py: a request whose run key already has a run is skipped, and the cursor is saved when a tick ends. */
+  var RO = LAB.round;
+  if (!RO) throw new Error('js/round.js is missing. Run: python dagster-prefect/verify/capture_round.py');
+  G.round = {
+    meta: function (k) { return need(RO.meta, k, 'round meta value'); },
+    /* a file of the round: "solution", "starter" or "wrong/<id>" */
+    file: function (k) { return need(RO.files, k, 'round file').replace(/\n+$/, ''); },
+    /* the six listings of the inbox: [{ tick, files, what }] */
+    script: function () { return RO.script.map(function (e) { return { tick: e.tick, files: e.files.slice(), what: e.what }; }); },
+    /* the files that landed, in order of the names */
+    landed: function () { return RO.landed.slice(); },
+    /* one recorded run of the six ticks: { crash_at, where, trace: [{ tick, asked, cursor }], runs: [[file, key, tick]], again, skipped }. The key is "<sensor>/<clean|during<k>|between<k>>" */
+    run: function (k) { return need(RO.traces, k, 'round run'); },
+    /* the four checks of the solution or of a wrong sensor: [{ check, title, ok, runs, wrong, counts, first, said }] */
+    checks: function (k) { return need(RO.checks, k, 'round checks'); },
+    check: function (k, id) {
+      var c = G.round.checks(k).filter(function (x) { return x.check === id; })[0];
+      if (!c) throw new Error('round has no check ' + id + ' for ' + k);
+      return c;
+    },
+    failed: function (k) { return G.round.checks(k).filter(function (c) { return !c.ok; }); },
+    /* the lines that a wrong sensor removed from the solution, and the lines that it added: { removed, added } */
+    diff: function (k) { return need(RO.diff, k, 'round change'); },
+    /* what check_round.py printed for the solution or a wrong sensor: the command, the lines and the exit code, as recorded text */
+    cli: function (k) { return need(RO.cli, k, 'round output'); },
+    /* the sensors in the order that the lessons show them: the solution first */
+    order: function () { return RO.order.slice(); }
+  };
 })();
