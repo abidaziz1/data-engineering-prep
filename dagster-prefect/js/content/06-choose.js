@@ -9,6 +9,8 @@
   var DAYS = G.objs('plain.days'), PFD = G.objs('pf.days'), SW = G.objs('pf.swallow'), PC = G.objs('pf.cache'), SEL = G.objs('dg.select');
   var SNC = G.objs('dg.sensor.partner_files'), SNF = G.objs('dg.sensor.partner_files_fixed'), TESTS = G.objs('dg.test');
   var PLANTED = G.objs('shop.planted')[0];
+  var CLEAN_WEEK = G.objs('plain.days').reduce(function (a, r) { return a + r.clean; }, 0);
+  G.expect(CLEAN_WEEK === SH.week_orders - 1, 'the plain job kept one order fewer than the shop sold in the week: day 5 has one order with no amount');
 
   function find(list, f, what) { var r = list.filter(f)[0]; G.expect(!!r, 'a recorded row for ' + what); return r; }
   function byDay(list, d) { return find(list, function (x) { return x.day === d; }, d); }
@@ -505,7 +507,7 @@
         sections: [
           { h: 'One job, three tools', items: [
             'The plain job (**' + PL.lines_of_code + '** lines), the Dagster assets and the Prefect flows gave **' + n(P2.cents) + '** cents for March 2 and **' + n(P3.cents) + '** for March 3',
-            'The rules sit in `core.py`: **' + CORE_LINES + '** lines, no import of an orchestrator. The week came to **' + G.usd(SH.week_cents) + '** from **' + SH.week_orders + '** orders in **' + SH.days + '** days',
+            'The rules sit in `core.py`: **' + CORE_LINES + '** lines, no import of an orchestrator. The week came to **' + G.usd(SH.week_cents) + '** from **' + CLEAN_WEEK + '** clean orders in **' + SH.days + '** days',
             'A tool decides **when** code runs, what a **failure** means and what you can **see**. It does not decide the answer'
           ] },
           { h: 'Dagster: assets and time', items: [

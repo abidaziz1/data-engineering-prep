@@ -55,11 +55,12 @@
       return NAMES.filter(function (x) { return s[x]; });
     }
     /* what the graph says must happen: an asset whose input is outside the selection loads that input from storage,
-       and on an empty instance the storage holds nothing */
+       and on an empty instance the storage holds nothing. Dagster loads the inputs in the order of the arguments and stops at the first one that
+       it cannot load, so the step is broken by the first input that is outside the selection: daily_revenue fails on clean_orders, not on store_dim */
     function plan(a, op, warm) {
       var S = members(a, op), inS = {}, needs = {}, broken = {}, never = {}, ran = {};
       S.forEach(function (x) { inS[x] = 1; });
-      S.forEach(function (x) { UP[x].forEach(function (u) { if (!inS[u]) { needs[u] = 1; if (!warm) broken[x] = u; } }); });
+      S.forEach(function (x) { UP[x].forEach(function (u) { if (!inS[u]) { needs[u] = 1; if (!warm && !broken[x]) broken[x] = u; } }); });
       S.forEach(function (x) { if (!broken[x] && UP[x].some(function (u) { return broken[u] || never[u]; })) never[x] = 1; });
       S.forEach(function (x) { if (!broken[x] && !never[x]) ran[x] = 1; });
       return { S: S, needs: needs, broken: broken, never: never, ran: ran, ok: Object.keys(broken).length === 0 };
