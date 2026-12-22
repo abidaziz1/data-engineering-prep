@@ -314,7 +314,7 @@
         items: [
           ['Task runners and submit', 'Calling a task runs it and waits for it. `submit` hands the call to a **task runner**, which runs it in a thread by default and returns a future. Other runners send tasks to Dask or Ray. The recordings called tasks directly, except in the seven swallowed failures.', 'submit returns a future at once.', 'think'],
           ['Results and storage', 'A cache hit needs a stored result. Prefect keeps results in result storage, a folder by default, and you can point it at a bucket. A task that returns a large table is a reason to store a reference and not the table.', 'A cache needs a stored result.', 'think'],
-          ['Hooks', 'A task or a flow can run a function when its state changes: on failure, on completion, on cancellation. A hook on failure is a good place to send an alert. It does not replace the rule that a flow must fail when its work fails.', 'A hook alerts. It does not fix the state.', 'happy'],
+          ['Hooks', 'A task or a flow can run a function when its state changes: on failure, on completion, or when it starts to run. A flow can also react to a cancellation and to a crash. A hook on failure is a good place to send an alert. It does not replace the rule that a flow must fail when its work fails.', 'A hook alerts. It does not fix the state.', 'happy'],
           ['Retry delay and jitter', '`retry_delay_seconds` can be a list such as `[10, 60, 300]`, so each retry waits longer. A jitter factor adds some randomness, so that many runs do not retry in the same second. The recordings used 0 seconds, so that the programs ran fast.', 'Wait longer each time.', 'cheer']
         ],
         cols: 2

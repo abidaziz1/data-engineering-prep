@@ -183,7 +183,7 @@
         id: 'm1-term-warm', t: 1, src: 'rec', title: 'Four selections of clean_orders after a full run',
         say: 'Dagster can run part of the graph. A **selection** says which assets. I ran four selections of `clean_orders` on an instance that had already run everything. Press Next.',
         lines: function () { return selLines('warm', ['clean_orders', 'clean_orders*', '*clean_orders', '*clean_orders*']); },
-        after: 'Read each line as: the instance, the selection, the result, the assets that ran, the error and the kind of selection. `clean_orders` runs **1** asset. `clean_orders*` adds everything after it: **3**. `*clean_orders` adds everything before it: **2**. `*clean_orders*` does both: **4**. After a fix in `clean_orders`, the line that you want is `clean_orders*`: it rebuilds the three assets that depend on the fix and leaves `raw_orders` alone.',
+        after: 'Read each line as: the instance, the selection, the result, the assets that ran, the error and the kind of selection. `clean_orders` runs **1** asset. `clean_orders*` adds everything after it: **3**. `*clean_orders` adds everything before it: **2**. `*clean_orders*` does both: **4**. After a fix in `clean_orders`, the line that you want is `clean_orders*`: it rebuilds `clean_orders` and the two assets after it, and it leaves `raw_orders` alone.',
         afterKind: 'tip',
         doneSay: 'The star on the right means after. The star on the left means before.'
       }),
@@ -217,7 +217,7 @@
         q: 'A new teammate starts with an empty instance and selects only `daily_revenue`. What does the run do?',
         opts: [
           { t: 'It fails with `DagsterExecutionLoadInputError`, and no asset runs', fb: '' },
-          { t: 'It runs the five assets before it, then `daily_revenue`', fb: 'That is the selection `*daily_revenue`, which ran **5** assets in the recording. A plain name selects only that asset.' },
+          { t: 'It runs the four assets before it, then `daily_revenue`', fb: 'That is the selection `*daily_revenue`, which ran **5** assets in the recording: four before it, and itself. A plain name selects only that asset.' },
           { t: 'It succeeds and writes the warehouse from the day in the code', fb: 'The asset needs `clean_orders` and `store_dim` as inputs. Nothing stored them on this instance, so the step cannot start.' },
           { t: 'It waits until the other assets have run', fb: 'A run is a fixed set of steps. Dagster does not wait for assets that are not in it. The run failed at once in the recording.' }
         ],
@@ -280,7 +280,7 @@
         alert: '**A teammate selects only `daily_revenue` to rebuild the report, and Dagster fails within seconds with `DagsterExecutionLoadInputError`.** The same selection works on the old laptop. The data did not change, and the code is the same commit.',
         clues: ['The code location loads and shows six assets', 'The failed step belongs to `daily_revenue`, and **no** asset ran in this run', 'The new laptop has a new, empty Dagster instance: no run has ever happened there', 'On the old laptop the last full run had stored the inputs (recorded: the same selection failed on an empty instance with **0** assets run)'],
         opts: [
-          { t: 'Select `*daily_revenue`. It runs the five assets before it, so every input is stored on this instance first', fb: '' },
+          { t: 'Select `*daily_revenue`. It runs the four assets before it, so every input is stored on this instance first', fb: '' },
           { t: 'Run the same selection again, because a retry creates the missing input', fb: 'A retry runs the same step with the same inputs. Nothing stores `clean_orders` or `store_dim` between two tries.' },
           { t: 'Add a retry policy to `daily_revenue`', fb: 'A retry policy repeats a step that raised an error, such as a 503 from the API. This step never starts: its input does not exist, and a second try finds it missing again.' },
           { t: 'Copy the `dagster_home` folder from the old laptop', fb: 'It may work, but it copies the history of another instance, and the stored values may be days old. A selection that builds what the step needs is repeatable.' }
@@ -291,7 +291,7 @@
           ['Read the error class', '`DagsterExecutionLoadInputError` says that an input could not be loaded. It does not say that your function raised an error.'],
           ['Find the inputs of the failed step', 'The arguments of `daily_revenue` are `clean_orders` and `store_dim`. Ask whether either was ever materialized on this instance.'],
           ['Compare the two instances', 'The old laptop has a stored value for both. The new one has none, so a single asset cannot start there.'],
-          ['Choose the selection', '`*daily_revenue` builds the five assets before it. Use `*daily_revenue*` if the report should be rebuilt as well.']
+          ['Choose the selection', '`*daily_revenue` builds the four assets before it, then `daily_revenue`. Use `*daily_revenue*` if the report should be rebuilt as well.']
         ],
         tell: 'The rebuild failed because this laptop has an empty instance, so the inputs of `daily_revenue` were never stored. The code is fine. I will select `*daily_revenue` so that the assets before it run first. On a warm instance one asset is enough, and on a new instance it needs its inputs.',
         prevent: ['Write the selection for a **new instance** in the runbook: `*asset` builds the inputs first', 'Keep stored values where every machine can read them, with an IO manager that writes to shared storage (documentation, not run here)', 'Run the whole graph once on an empty instance in a test, so that a missing input shows up before a person finds it (mission 3)']

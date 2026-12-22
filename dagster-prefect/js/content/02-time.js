@@ -213,7 +213,7 @@
           ['Sensor', 'A condition is true at a tick, such as a new file', 'A cursor', 'A cursor that skips: the late file of this mission'],
           ['Backfill', 'A person asks for a range of partitions', 'Which partitions exist', 'A failed day that nobody repairs, so the range stays incomplete'],
           ['Manual run', 'A person presses a button', 'Nothing', 'A run that only one person knows about'],
-          ['Declarative automation', 'A rule about an asset becomes true, such as an input that is newer than the asset', 'The events of the assets', 'A rule that is broader than you meant (documentation, not run)']
+          ['Declarative automation', 'A rule about an asset becomes true, such as an input that was updated', 'The events of the assets', 'A rule that is broader than you meant (documentation, not run)']
         ],
         steps: [
           { upto: 3, say: 'Schedule, sensor and backfill are the three that this mission ran. A schedule remembers nothing, a sensor keeps a cursor, and a backfill depends on the list of partitions that exist.' },
@@ -264,7 +264,7 @@
           ['Time zones', 'A schedule and a time partition can take a time zone. A daily partition in UTC and a business day in Chicago are two different days, and a report that mixes them is off by hours for part of the night. Pick one rule and write it in the definition.', 'Write the time zone in the definition.', 'think'],
           ['Backfill policies', 'A backfill runs one run for each partition by default, as the loop of this mission did. A backfill policy can send a range of partitions to one run. It suits a warehouse that handles a range in one statement and an API that rate-limits calls.', 'One run for each partition, or one for a range.', 'think'],
           ['Dynamic partitions', 'A fixed list of days is a static definition. Dynamic partitions are added while the system runs, for example one for each new file or each new store. A sensor can add the key and request the run in the same tick.', 'Keys that come from the data.', 'happy'],
-          ['Declarative automation', 'Instead of a clock or a file, you write a rule for an asset: run when an input has changed and the asset is older. It removes some schedules and some sensors, and it moves the risk into the rule.', 'A rule replaces a clock.', 'cheer']
+          ['Declarative automation', 'Instead of a clock or a file, you write a rule for an asset, for example: run when an input has been updated. It removes some schedules and some sensors, and it moves the risk into the rule.', 'A rule replaces a clock.', 'cheer']
         ],
         cols: 2
       }),

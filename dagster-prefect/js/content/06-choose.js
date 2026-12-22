@@ -190,7 +190,7 @@
           ['How do you see which day is missing?', 'The grid lists one run for each date. You notice the gap (documentation)', 'The asset lists its partitions: ' + PA.after_backfill + ' of ' + PA.of + ', missing ' + PA.missing_before + ' (recorded)', 'Runs are named by day, so you read the list. A backfill is a loop that you write (recorded)'],
           ['How do you stop on bad data?', 'A task that raises, for example a check operator (documentation)', 'A blocking asset check: the run failed and the revenue asset never started (recorded)', 'A task that raises. The flow can still end Completed (recorded)'],
           ['How do you reuse a result?', 'You build it yourself, or you run the task again (documentation)', 'Select one asset and rerun only that one. It reads the stored results of its inputs (recorded)', 'A cache policy: an identical call returned Cached (recorded)'],
-          ['What runs it at 02:00?', 'A scheduler and a web server (documentation)', 'A daemon. The recorded schedule was STOPPED until I started it (recorded)', 'A server, a work pool and a worker. No worker, no run (recorded)'],
+          ['What runs it at 02:00?', 'A scheduler, a DAG processor and an API server (documentation)', 'A daemon. The recorded schedule was STOPPED until I started it (recorded)', 'A server, a work pool and a worker. No worker, no run (recorded)'],
           ['How do you test it?', 'Import the DAG file and call the task functions (documentation)', TESTS.length + ' tests passed in memory (recorded)', 'Call the flow as a Python function. I did not record tests (documentation)'],
           ['Where would I start?', 'Where the company already runs it', 'With tables, freshness and checks', 'With ordinary Python jobs and a small team']
         ],
@@ -265,7 +265,7 @@
         opts: [
           { t: 'Dagster', d: 'An asset is a table, so freshness, checks and "rerun this table" are the first screens. A dbt project shows its models as assets (documentation).', lose: 'Fewer engineers have used it than Airflow. A web server and a daemon to run, or a paid Dagster+ account (documentation). You learn assets first.' },
           { t: 'Prefect', d: 'A flow is a function with a decorator. A local flow, a server, a pool and a worker took few lines in the recordings.', lose: 'It models runs, not tables. Freshness for each table is your own code, or the assets module of Prefect, which I did not run.' },
-          { t: 'Airflow', d: 'The largest community, the most provider packages and the most engineers who already know it (documentation).', lose: 'You run a scheduler, a web server and a metadata database for 25 jobs. Airflow added assets in version 3 (documentation, not run here), so check what your version supports before you rely on them.' },
+          { t: 'Airflow', d: 'The largest community, the most provider packages and the most engineers who already know it (documentation).', lose: 'You run a scheduler, a DAG processor, an API server and a metadata database for 25 jobs. Airflow added assets in version 3 (documentation, not run here), so check what your version supports before you rely on them.' },
           { t: 'Cron lines and scripts', d: 'Nothing new to learn or run.', lose: 'The plain job in the recording shows what is missing: no record of a failed step, no rerun by day and no check that stops bad data. At 25 jobs you build a scheduler by hand.' }
         ],
         pick: 0,

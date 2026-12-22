@@ -169,7 +169,7 @@
           ['Airflow, Docker, Kubernetes, Dask and Ray', 'The Airflow course of this library ran Airflow. Containers and clusters did not run here', 'Not run']
         ],
         steps: [
-          { upto: 6, say: 'The first six rows ran. They are enough to follow a job from the first run to a deployment, break it in ten ways, and read every state that the tools wrote.' },
+          { upto: 6, say: 'The first six rows ran. They are enough to follow a job from the first run to a deployment, break it on purpose, and read every state that the tools wrote.' },
           { upto: 9, say: 'The last three rows did not run. Every statement about them is from documentation, and the README lists what to check again on your own platform before you rely on it.' }
         ]
       }),

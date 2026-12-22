@@ -175,7 +175,7 @@
     edges: [
       { id: 'e1', a: 'fed', b: 'old', d: 'M164 170 C186 170 186 85 209 85', n: 1, bx: 186, by: 128 },
       { id: 'e2', a: 'fed', b: 'new', d: 'M164 210 C186 210 186 295 209 295', n: 1, nb: true },
-      { id: 'e3', a: 'old', b: 'rea', d: 'M373 85 H418', n: 2, nb: true },
+      { id: 'e3', a: 'old', b: 'rea', d: 'M373 85 H418', n: 2, bx: 395, by: 56 },
       { id: 'e4', a: 'new', b: 'sha', d: 'M373 295 H418', n: 2, nb: true },
       { id: 'e5', a: 'rea', b: 'cmp', d: 'M582 110 C605 110 605 175 627 175', n: 3, bx: 605, by: 143 },
       { id: 'e6', a: 'sha', b: 'cmp', d: 'M582 270 C605 270 605 205 627 205', n: 3, nb: true },

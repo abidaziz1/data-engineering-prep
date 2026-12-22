@@ -15,6 +15,7 @@
         { c: 'quality', t: 'senior', why: 'Checks, a gate, a contract and lineage: what you build around the models so that a wrong number is caught before a dashboard shows it.' },
         { c: 'migration', t: 'senior', why: 'Moving a legacy system into the warehouse: a load that a rerun cannot double, four checks that prove the copy, and the switch.' },
         { c: 'airflow', t: 'junior', why: 'Schedule the build, and know what a retry does.' },
+        { c: 'dagster-prefect', t: 'junior', why: 'The other two orchestrators that teams use for the build: assets and partitions in Dagster, flows and retries in Prefect, and how to choose against Airflow.' },
         { c: 'bi', t: 'junior', why: 'What a dashboard needs from your tables.' },
         { c: 'project-elt', t: 'senior', why: 'One whole pipeline that you can defend in a review.' }
       ]
@@ -56,6 +57,7 @@
         { c: 'table-formats', t: 'junior', why: 'A table on S3 is files plus a commit. Open the files of an Iceberg table and of a Delta table.' },
         { c: 'migration', t: 'senior', why: 'The move onto AWS: a mapping that three teams sign, a load you can rerun, reconciliation and a cutover with a way back.' },
         { c: 'airflow', t: 'senior', why: 'Orchestration, whether you use MWAA or run it yourself.' },
+        { c: 'dagster-prefect', t: 'junior', why: 'MWAA is managed Airflow. Dagster and Prefect run the same kind of job with other ideas: assets and partitions, flows and states.' },
         { c: 'spark', t: 'junior', why: 'Glue and EMR run Spark.' },
         { c: 'project-elt', t: 'junior', why: 'A complete pipeline to read before you build your own.' }
       ]

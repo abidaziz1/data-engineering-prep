@@ -108,7 +108,8 @@ LAB.chapters.forEach(ch => {
       sc.steps.forEach((st, i) => {
         if (!st.say) bad(where + ' step ' + i + ' has no say');
         if (st.lines) {
-          if (st.lines[0] < 1 || st.lines[1] > n || st.lines[0] > st.lines[1]) bad(where + ' step ' + i + ' lines out of range ' + st.lines + ' of ' + n);
+          if (!Array.isArray(st.lines) || st.lines.length !== 2 || !Number.isInteger(st.lines[0]) || !Number.isInteger(st.lines[1])) bad(where + ' step ' + i + ' lines must be [first, last], one line is [n, n]: ' + JSON.stringify(st.lines));
+          else if (st.lines[0] < 1 || st.lines[1] > n || st.lines[0] > st.lines[1]) bad(where + ' step ' + i + ' lines out of range ' + st.lines + ' of ' + n);
           else if (verbose) console.log(where, 'step', i, st.lines, '=>', JSON.stringify(sc.code.split('\n')[st.lines[0] - 1]), '...', JSON.stringify(sc.code.split('\n')[st.lines[1] - 1]));
         }
         if (st.clines && sc.compiled) { const m = sc.compiled.code.split('\n').length; if (st.clines[1] > m) bad(where + ' clines out of range'); }
