@@ -241,6 +241,168 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await ctx.close();
   }
 
+  /* ---------- the drill: a job posting picks the tutorials ---------- */
+  {
+    const { page, ctx, errs } = await open('/drill/index.html?seed=t3');
+    await page.waitForSelector('#start');
+    await page.click('.match summary');
+    const posting = 'We need Snowflake and dbt. Snowflake experience is a must, with Airflow. PostgreSQL helps. Hadoop or Oracle is a plus. Terraform for infrastructure. MARKER-ZQ';
+    await page.fill('#jd', posting);
+    await page.click('[data-a="match"]');
+    const chosen = await page.locator('.cb[aria-pressed="true"]').evaluateAll(els => els.map(e => e.getAttribute('data-c')).sort());
+    const want = ['airflow', 'dbt', 'postgresql', 'snowflake', 'snowflake-dbt'].concat(course('terraform') ? ['terraform'] : []).sort();
+    eq(chosen, want, 'the posting chooses the tutorials it names, and PostgreSQL does not count as SQL');
+    const said = await page.locator('#matched').innerText();
+    ok(/^Chosen from your posting: Snowflake \(2\)/.test(said), 'the most mentioned tool comes first, with its count: ' + said);
+    ok(/No tutorial here covers: Hadoop, Oracle/.test(said) && (course('terraform') ? !/covers:.*Terraform/.test(said) : /covers:.*Terraform/.test(said)), 'tools without a tutorial are named: ' + said);
+    const kept = await page.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).join(' '));
+    ok(!kept.includes('MARKER-ZQ'), 'the pasted text is not stored');
+    await page.click('[data-l="1"]');
+    eq(await page.locator('#jd').inputValue(), posting, 'the posting stays in the box when the level changes');
+    await page.click('[data-c="airflow"]');
+    eq(await page.locator('#matched').innerText(), '', 'a choice made by hand clears the note about the posting');
+    await page.fill('#jd', 'You spark curiosity, stay at the helm and design dataflows. NoSQL and JavaScript only.');
+    const before = await page.locator('.cb[aria-pressed="true"]').count();
+    await page.click('[data-a="match"]');
+    ok(/your choice is unchanged/.test(await page.locator('#matched').innerText()) && (await page.locator('.cb[aria-pressed="true"]').count()) === before, 'everyday words that look like tool names change nothing');
+    eq(errs, [], 'the posting matcher has no errors');
+    await ctx.close();
+  }
+
+  /* ---------- the drill: a mock interview, its report, the streak and the progress panel ---------- */
+  {
+    const d = today();
+    const seed = { v: 1, prefs: { sel: ['sql', 'python'], level: 2, mode: 'mock', size: 5 }, items: { 'sql/x1': { s: 3, d: d + 9, l: 3, n: 3 }, 'sql/x2': { s: 0, d: d, l: 1, n: 1 }, 'sql/x3': { s: 1, d: d + 1, l: 2, n: 1 } }, days: [d - 2, d - 1] };
+    const { page, ctx, errs } = await open('/drill/index.html?seed=t4', { fn: s => { if (!localStorage.getItem('dep.drill.v1')) localStorage.setItem('dep.drill.v1', JSON.stringify(s)); }, arg: seed });
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.waitForSelector('#start');
+    eq(await page.locator('.stats .st.streak b').innerText(), '2', 'two days of practice make a run of two');
+    eq(await page.locator('#progress .panel h2').innerText(), 'Where you stand', 'progress shows once something is graded');
+    eq(await page.locator('.progress [data-course="sql"] > span:last-child').innerText(), '1 solid, 1 learning, 1 missed, of ' + course('sql').byLevel[3], 'the progress panel counts solid, learning and missed');
+    await page.click('#start'); await page.waitForSelector('.qtext');
+    const asked = [];
+    for (let i = 0; i < 5; i++) {
+      eq(await page.locator('.runbar .count').innerText(), 'Mock interview: question ' + (i + 1) + ' of 5', 'the round counts its questions');
+      eq(await page.locator('.answer, .grade, .chk').count(), 0, 'no answer shows during the round');
+      asked.push({ course: await page.locator('.tag.course').innerText(), level: await page.locator('.tag.lvl').innerText() });
+      ok(/^0:0\d of about \d+:\d\d$/.test(await page.locator('.tout').innerText()), 'the clock starts by itself: ' + await page.locator('.tout').innerText());
+      await page.keyboard.press('Space');
+      await page.waitForFunction(n => { const c = document.querySelector('.runbar .count'); return c && c.textContent !== 'Mock interview: question ' + n + ' of 5'; }, i + 1);
+    }
+    eq([...new Set(asked.map(a => a.course))].sort(), ['Python', 'SQL'], 'the round takes turns between the tutorials');
+    const rank = { Junior: 1, Senior: 2, Extra: 3 };
+    ok(asked.every((a, i) => !i || rank[asked[i - 1].level] <= rank[a.level]), 'easier questions come first: ' + asked.map(a => a.level).join(' '));
+    const grades = [3, 2, 1, 3, 3];
+    for (let i = 0; i < 5; i++) {
+      await page.waitForSelector('.grade');
+      eq(await page.locator('.runbar .count').innerText(), 'Review ' + (i + 1) + ' of 5', 'the review walks through the answers');
+      ok(/You took 0:0\d\. The target was/.test(await page.locator('.took').innerText()), 'the review says how long you took');
+      if (i === 0) {
+        const n = await page.locator('.chk input').count();
+        await page.locator('.chk input').nth(0).check();
+        eq(await page.locator('.grade button.suggested').getAttribute('data-g'), '2', 'one point of ' + n + ' suggests Partly');
+        for (let k = 1; k < n; k++) await page.locator('.chk input').nth(k).check();
+        eq(await page.locator('.grade button.suggested').getAttribute('data-g'), '3', 'every point suggests Nailed it');
+        ok(new RegExp('^You ticked ' + n + ' of ' + n + ' points').test(await page.locator('#suggest').innerText()), 'and says why');
+      }
+      await page.keyboard.press(String(grades[i]));
+    }
+    await page.waitForSelector('.report');
+    eq(await page.locator('#score').innerText(), '70%', 'three Nailed, one Partly and one Missed make 70 percent');
+    eq(await page.locator('.review.gaps > li').count(), 2, 'the report lists the two answers that were not nailed');
+    ok((await page.locator('.review.gaps > li ul li').count()) >= 4, 'with the points that were not ticked');
+    eq(await page.locator('.review.gaps > li > a[href^="../"]').count(), 2, 'each gap links into its tutorial');
+    eq(await page.locator('.panel h2', { hasText: 'Go back to these' }).count(), 0, 'and the list is not repeated below');
+    await page.click('[data-a="copy"]');
+    await page.waitForFunction(() => /Copied/.test(document.getElementById('copied').textContent));
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    ok(/^Mock interview: 70% on 5 graded answers\nTime: 0:\d\d used, \d+:\d\d planned, 0 over time\n/.test(clip) && clip.split('\n').some(l => l.startsWith('  - ')), 'the copied report holds the score, the time and the points: ' + clip.slice(0, 80));
+    await page.keyboard.press('1'); await page.keyboard.press('3');
+    const st = await store(page, 'dep.drill.v1');
+    eq([st.mocks.length, st.mocks[0].pct, st.mocks[0].n], [1, 70, 5], 'the score of the round is kept');
+    ok(st.days.includes(d), 'today counts as a day of practice');
+    eq(Object.keys(st.items).length, 8, 'the five answers were graded into the repetition plan');
+    await page.click('[data-a="setup"]'); await page.waitForSelector('#start');
+    eq(await page.locator('.stats .st.streak b').innerText(), '3', 'the run of days grows to three');
+    ok(/Your last mock rounds: 70%\./.test(await page.locator('#mocks').innerText()), 'the start screen shows the last score');
+    // ending a round early reviews only what was answered
+    await page.click('#start'); await page.waitForSelector('.qtext');
+    await page.keyboard.press('Space'); await page.waitForFunction(() => /question 2 of/.test(document.querySelector('.runbar .count').textContent));
+    await page.keyboard.press('Space'); await page.waitForFunction(() => /question 3 of/.test(document.querySelector('.runbar .count').textContent));
+    await page.click('[data-a="stop"]'); await page.waitForSelector('.grade');
+    eq(await page.locator('.runbar .count').innerText(), 'Review 1 of 2', 'an early end reviews the two answers');
+    await page.click('[data-a="skip"]');
+    eq(await page.locator('.runbar .count').innerText(), 'Review 2 of 2', 'an answer can be left without a grade');
+    await page.keyboard.press('3'); await page.waitForSelector('.report');
+    eq(await page.locator('#score').innerText(), '100%', 'the score counts graded answers only');
+    eq(errs, [], 'the mock interview has no errors, also when a digit is pressed on the report');
+    await ctx.close();
+  }
+
+  /* ---------- the drill: record an answer and hear it again ---------- */
+  {
+    const mic = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+    for (const denied of [false, true]) {
+      const c = await mic.newContext({ viewport: { width: 390, height: 844 } });
+      await c.addInitScript(no => {
+        const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        window.__tracks = [];
+        navigator.mediaDevices.getUserMedia = q => no ? Promise.reject(new Error('denied')) : real(q).then(s => { window.__tracks.push(...s.getTracks()); return s; });
+      }, denied);
+      const page = await c.newPage(), errs = [];
+      page.on('pageerror', e => errs.push(String(e)));
+      await page.goto(base + '/drill/index.html?seed=t5');
+      await page.waitForSelector('#start'); await page.click('#start'); await page.waitForSelector('.qtext');
+      await page.click('[data-a="rec"]');
+      if (denied) {
+        await page.waitForFunction(() => /did not give access/.test(document.querySelector('.recout').textContent));
+        await page.click('[data-a="reveal"]'); await page.waitForSelector('.grade');
+        eq(await page.locator('audio').count(), 0, 'without a microphone the drill goes on without a recording');
+      } else {
+        await page.waitForSelector('[data-a="rec"].live');
+        await page.waitForTimeout(900);
+        await page.click('[data-a="rec"]'); await page.waitForSelector('.rec audio');
+        eq(await page.locator('[data-a="rec"]').innerText(), 'Record it again', 'a recording can be made again');
+        ok((await page.locator('.rec audio').getAttribute('src')).startsWith('blob:'), 'the recording stays in the page');
+        eq(await page.evaluate(() => window.__tracks.map(t => t.readyState)), ['ended'], 'the microphone is released');
+        const src = await page.locator('.rec audio').getAttribute('src');
+        await page.click('[data-a="reveal"]'); await page.waitForSelector('.grade');
+        eq(await page.locator('.rec audio').getAttribute('src'), src, 'the answer screen plays the same recording');
+        await page.waitForFunction(() => { const a = document.querySelector('.rec audio'); return a && isFinite(a.duration) && a.duration > 0.5 && a.currentTime === 0; }, null, { timeout: 5000 }).catch(() => {});
+        const dur = await page.locator('.rec audio').evaluate(a => [a.duration, a.currentTime]);
+        ok(isFinite(dur[0]) && dur[0] > 0.5 && dur[1] === 0, 'the player knows how long the recording is and starts at the beginning: ' + dur);
+        const size = await page.evaluate(u => fetch(u).then(r => r.blob()).then(b => b.size), src);
+        ok(size > 500, 'the recording holds sound data (' + size + ' bytes)');
+        await page.keyboard.press('3'); await page.waitForSelector('.qtext');
+        // the microphone goes away while recording: the recorder stops by itself and nothing hangs
+        await page.click('[data-a="rec"]'); await page.waitForSelector('[data-a="rec"].live'); await page.waitForTimeout(400);
+        await page.evaluate(() => window.__tracks.forEach(t => { if (t.readyState === 'live') { t.stop(); t.dispatchEvent(new Event('ended')); } }));
+        await page.waitForTimeout(400);
+        await page.click('[data-a="reveal"]'); await page.waitForSelector('.grade', { timeout: 5000 });
+        await page.keyboard.press('3'); await page.waitForSelector('.qtext');
+        await page.evaluate(() => { window.__tracks.length = 1; });
+        // recording while moving on: the clip is finished and the microphone is let go
+        await page.keyboard.press('r'); await page.waitForSelector('[data-a="rec"].live'); await page.waitForTimeout(500);
+        await page.click('[data-a="reveal"]'); await page.waitForSelector('.grade');
+        eq(await page.locator('.rec audio').count(), 1, 'showing the answer ends the recording and keeps it');
+        eq(await page.evaluate(() => window.__tracks.map(t => t.readyState)), ['ended', 'ended'], 'and releases the microphone');
+        const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+        ok(w[0] <= w[1] + 1, 'the answer screen with a recording does not scroll sideways on a phone (' + w.join(' > ') + ')');
+      }
+      eq(errs, [], 'recording (' + (denied ? 'denied' : 'allowed') + ') has no errors');
+      await c.close();
+    }
+    await mic.close();
+  }
+
+  /* ---------- the drill: a first visit has no empty progress panel ---------- */
+  {
+    const { page, ctx } = await open('/drill/index.html');
+    await page.waitForSelector('#start');
+    eq(await page.locator('#progress .panel').count(), 0, 'no progress panel before anything is graded');
+    await ctx.close();
+  }
+
   // phone width: nothing scrolls sideways on the three pages
   for (const u of ['/index.html', '/drill/index.html', '/paths/index.html']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

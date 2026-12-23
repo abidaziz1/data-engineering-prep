@@ -30,6 +30,8 @@
 .cb:hover{background:#F0F9FF}
 .cb[aria-pressed="true"]:hover{background:#A7F3C4}
 .opts{display:flex;flex-wrap:wrap;gap:.6rem}
+.opts.square{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:600px){.opts.square{grid-template-columns:minmax(0,1fr)}}
 .opt{flex:1 1 13rem;border:3px solid var(--ink);border-radius:14px;padding:.55rem .8rem;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
 .opt b{display:block;font:800 1rem Manrope,sans-serif}
 .opt span{font-size:.92rem;color:var(--ink3);font-weight:600}
@@ -94,6 +96,38 @@ select.sel{font:700 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border
 .bycourse .meter{height:.8rem;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;display:flex}
 .bycourse .meter i{display:block;height:100%}
 .bycourse .meter .a{background:#16A34A}.bycourse .meter .b{background:#F59E0B}.bycourse .meter .c{background:#DC2626}
+
+/* the drill: job posting, mock round, recording, progress */
+.match{margin:.8rem 0 0;border:2.5px dashed var(--ink);border-radius:14px;padding:.5rem .9rem;background:#F8FAFC}
+.match summary{cursor:pointer;font-weight:800}
+.match label{display:block;font-weight:600;font-size:.95rem;margin:.5rem 0 .3rem}
+.match textarea{width:100%;box-sizing:border-box;font:500 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border-radius:12px;padding:.5rem .7rem;resize:vertical;margin-bottom:.5rem}
+.match p{margin:.5rem 0 .2rem;font-weight:600;overflow-wrap:anywhere}
+.match p:empty,.mocks:empty,.suggest:empty{display:none}
+.match .other{color:var(--ink3)}
+.mocks{margin:.2rem 0;font-weight:700}
+.rec{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.6rem;font-weight:700}
+.rec audio{max-width:100%;height:2.4rem}
+.rec .btn.live{background:#FECACA}
+.rec .btn.live::before{content:"";display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:#DC2626;margin-right:.4rem}
+.took{margin:.2rem 0 .4rem;font-weight:700}
+.suggest{margin:.8rem 0 0;font-weight:700;color:var(--ink2)}
+.grade button.suggested{outline:4px solid #2563EB;outline-offset:2px}
+.bycourse.progress div{grid-template-columns:minmax(8rem,14rem) 1fr minmax(0,17rem)}
+.bycourse.progress .meter .a,.bycourse.progress .meter .b,.bycourse.progress .meter .c{flex:none}
+.bycourse.progress div>span:last-child{font-size:.9rem;color:var(--ink3)}
+.more{margin-top:.6rem}
+.more summary{cursor:pointer;font-weight:800}
+.report h3{font:800 1rem Manrope,sans-serif;margin:.8rem 0 .2rem}
+.review.gaps ul{margin:.3rem 0 0;padding-left:1.2rem;font-weight:600}
+.review.gaps ul li{border:0;padding:0;background:none}
+.report .row{margin-top:.8rem}
+.grade+.row{margin:.6rem 0 0}
+@media (max-width:760px){
+  .bycourse.progress div{grid-template-columns:1fr}
+  .bycourse.progress .meter{grid-column:1;order:2}
+  .bycourse.progress div>span:last-child{order:3}
+}
 
 /* learning paths */
 .paths-list{display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
