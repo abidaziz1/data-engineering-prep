@@ -97,7 +97,8 @@
         { c: 'spark', t: 'senior', why: 'The engine, from the API down to the plan.' },
         { c: 'kafka', t: 'senior', why: 'Producers, consumers, delivery guarantees and lag.' },
         { c: 'flink', t: 'senior', why: 'Stateful stream processing on the JVM.' },
-        { c: 'kubernetes', t: 'junior', why: 'Where the jobs run.' }
+        { c: 'kubernetes', t: 'junior', why: 'Where the jobs run.' },
+        { c: 'terraform', t: 'junior', why: 'The buckets, roles and clusters those jobs need, written as code and reviewed before anything changes.' }
       ]
     },
     {
