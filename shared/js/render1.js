@@ -34,7 +34,8 @@
       '<div class="code-body" tabindex="0">';
     lines.forEach(function (l, i) {
       var isOn = on && i + 1 >= on[0] && i + 1 <= on[1];
-      h += '<div class="ln' + (isOn ? ' on' : '') + (o.clickable ? ' clk' : '') + '" data-n="' + (i + 1) + '"><span class="no">' + (i + 1) + '</span><span class="tx">' + (l || ' ') + '</span></div>';
+      /* in a bug hunt every line is a real button, so Tab, Enter and a screen reader reach it */
+      h += (o.clickable ? '<button type="button" class="ln clk"' : '<div class="ln' + (isOn ? ' on' : '') + '"') + ' data-n="' + (i + 1) + '"><span class="no">' + (i + 1) + '</span><span class="tx">' + (l || ' ') + '</span>' + (o.clickable ? '</button>' : '</div>');
     });
     return h + '</div></div>';
   };
@@ -124,7 +125,7 @@
           (s.ctl ? '<span><i class="lg lg-ctl"></i>teal dashes = Airflow signal</span>' : '') +
           '<span><i class="lg lg-num">1</i>step number</span></div>';
         box.innerHTML = '<div class="graph-wrap"></div><div class="cap"></div>' + legend +
-          (s.steps.length > 2 ? '<button type="button" class="btn-play" data-act="auto">Play all steps</button>' : '');
+          '<div class="flow-tools">' + (s.steps.length > 2 ? '<button type="button" class="btn-play" data-act="auto">Play all steps</button>' : '') + '<button type="button" class="btn-sm btn-still" data-act="still"></button></div>';
         A.gctl = LAB.Graph.mount(box.querySelector('.graph-wrap'), LAB.graphs[s.g || 'master']);
         A.gctl.numbers(stepNumbers(s));
         A.gctlScene = s.id;

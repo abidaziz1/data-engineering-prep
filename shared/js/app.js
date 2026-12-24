@@ -11,15 +11,15 @@
     } catch (e) { /* the learning experience does not depend on measurement */ }
   }
   var KEY = CFG.storageKey || 'lab.v1';
+  var PLAY_MS = 4600;                            /* how long Play all steps stays on one step */
   var TRACKS = (CFG.tracks && CFG.tracks.length) ? CFG.tracks : [
     { id: 'fast', level: 1, name: 'Fast track', text: 'The key ideas and the main exercises.' },
     { id: 'standard', level: 2, name: 'Standard track', text: 'Core topics, exercises and decisions.', rec: true },
     { id: 'all', level: 3, name: 'Everything', text: 'Every lesson, drill and follow-up.' }
   ];
   var DEFAULT_TRACK = CFG.defaultTrack || TRACKS[Math.min(1, TRACKS.length - 1)].id;
-  var WIDEST_TRACK = TRACKS[TRACKS.length - 1].id;
 
-  var DEFAULTS = { frame: null, xp: 0, seen: {}, ans: {}, ticks: {}, grades: {}, awarded: {}, track: DEFAULT_TRACK, scale: 1, chosen: false };
+  var DEFAULTS = { frame: null, xp: 0, seen: {}, ans: {}, ticks: {}, grades: {}, awarded: {}, ev: {}, track: DEFAULT_TRACK, scale: 1, chosen: false, still: false };
   var saved = LAB.store.get(KEY, null) || {};
   var state = {};
   Object.keys(DEFAULTS).forEach(function (k) { state[k] = saved[k] !== undefined ? saved[k] : JSON.parse(JSON.stringify(DEFAULTS[k])); });
@@ -69,9 +69,13 @@
     render: function (refresh) { renderFrame(!!refresh); },
     goScene: function (id) {
       for (var i = 0; i < frames.length; i++) if (frames[i].sc.id === id) { go(i); return; }
-      /* not in this track: open the full course, then jump */
-      state.track = WIDEST_TRACK; A.save(); buildFrames();
-      for (var j = 0; j < frames.length; j++) if (frames[j].sc.id === id) { go(j); return; }
+      /* not on this path: take the smallest path that has it, say so, then jump */
+      var j = openOn(id + ':0'); if (j >= 0) go(j);
+    },
+    /* the practice tasks of the mission that holds this screen, on the path you chose. A decision has no wrong answer, so it is not a task. */
+    tasks: function (id) {
+      var ch = null; frames.forEach(function (f) { if (f.sc.id === id) ch = f.ch; });
+      return frames.filter(function (f) { return f.ch === ch && f.i === 0 && isTask(f.sc); }).map(function (f) { return { id: f.sc.id, title: f.sc.title || DEFAULT_TITLE[f.sc.type] || 'Task' }; });
     },
     hasMock: function (qid) {
       for (var i = 0; i < frames.length; i++) if (frames[i].sc.type === 'mock' && frames[i].sc.qid === qid) return true;
@@ -96,7 +100,7 @@
     timerId: null
   });
 
-  var frames = [], idx = 0, byId = {}, lastScene = null, autoTimer = null;
+  var frames = [], idx = 0, byId = {}, lastScene = null, autoTimer = null, autoStep = false, note = null;
 
   /* ---------- frames ---------- */
   function secOf(sc, i) {
@@ -191,6 +195,7 @@
   var DEFAULT_TITLE = { quiz: 'Quick check', bug: 'Bug hunt', order: 'Put it in order', decide: 'Architecture decision', challenge: 'Coding round', incident: 'Incident drill', qa: 'Interview question', mock: 'Boss round', score: 'Your scorecard', recap: 'Mission recap', cheat: 'Cheat sheet', welcome: 'Welcome' };
   var LEVELS = CFG.levels || ['Rookie', 'Learner', 'Practitioner', 'Builder', 'Specialist', 'Senior', 'Expert'];
 
+  function isTask(sc) { return ['quiz', 'bug', 'order', 'incident', 'challenge'].indexOf(sc.type) >= 0 || !!sc.task; }
   function completedMissions() {
     var n = 0;
     LAB.chapters.forEach(function (ch) {
@@ -231,8 +236,10 @@
     if (!f) return;
     var sc = f.sc, r = R[sc.type];
     var sameScene = lastScene === sc.id;
+    var held = refresh ? holdFocus() : null;
     if (!refresh) {
-      stopAuto(!sameScene);
+      if (!autoStep) stopAuto();                 /* any move that Play did not make itself gives the control back to you */
+      if (note && note.scene && note.scene !== sc.id) { note = null; drawNote(); }
       clearInterval(A.timerId);
       if (A.termCtl) { A.termCtl.destroy(); A.termCtl = null; }
       A.bindWidget = null;
@@ -270,6 +277,8 @@
     $('#crumb').textContent = ch.n ? 'Mission ' + ch.n + ' of ' + LAB.chapters.filter(function (c) { return c.n; }).length + '  ·  ' + ch.short : ch.short;
 
     r.render(body, sc, f.i, A, { same: keepDom || (refresh && r.keep) });
+    if (held) giveFocus(held);
+    drawFoot(sc, ch);
 
     if (!refresh) {
       var said = r.say(sc, f.i);
@@ -293,6 +302,9 @@
     $('#pos').textContent = 'Step ' + posIn + ' of ' + inCh.length;
     updateStats();
     drawSegments();
+    drawPath();
+    playLabel();
+    drawStill();
   }
 
   /* ---------- navigation ---------- */
@@ -310,26 +322,101 @@
   }
   function back() { if (idx > 0) go(idx - 1); }
 
-  function stopAuto(force) {
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    var b = document.querySelector('.btn-play'); if (b) b.textContent = 'Play all steps';
+  /* Play all steps: the timer moves one screen at a time. It survives its own redraw (autoStep), stops on the last step of the diagram,
+     and lets go as soon as you press Pause, Next, Back or the Map, change the path, follow a link, or leave the page. */
+  function playLabel() {
+    var b = document.querySelector('.btn-play'), f = frames[idx]; if (!b || !f) return;
+    b.textContent = autoTimer ? 'Pause' : f.n > 1 && f.i === f.n - 1 ? 'Play again' : 'Play all steps';
   }
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    playLabel();
+  }
+  function stepAuto(i) { autoStep = true; try { go(i); } finally { autoStep = false; } }
   function toggleAuto() {
     if (autoTimer) { stopAuto(); return; }
-    var b = document.querySelector('.btn-play'); if (b) b.textContent = 'Pause';
+    var f = frames[idx]; if (!f) return;
+    if (f.i === f.n - 1) { if (f.n < 2) return; stepAuto(idx - f.i); }        /* at the end, start again from the first step */
     autoTimer = setInterval(function () {
-      var cur = frames[idx], nx = frames[idx + 1];
-      if (!nx || nx.sc.id !== cur.sc.id) { stopAuto(); return; }
-      idx++;
-      var keep = autoTimer; /* renderFrame(false) calls stopAuto; restore it */
-      renderFrame(false);
-      autoTimer = keep;
-      var pb = document.querySelector('.btn-play'); if (pb) pb.textContent = 'Pause';
-    }, 4600);
+      var cur = frames[idx];
+      if (!cur || cur.i >= cur.n - 1) { stopAuto(); return; }
+      stepAuto(idx + 1);
+      if (frames[idx].i >= frames[idx].n - 1) stopAuto(); else playLabel();
+    }, PLAY_MS);
+    playLabel();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') stopAuto(); });
+  window.addEventListener('pagehide', stopAuto);
+
+  /* ---------- which path you are on, and links from outside ---------- */
+  /* movement that repeats can be stopped on every diagram, and the choice is saved. A device that asks for reduced motion never gets it. */
+  function drawStill() {
+    LAB.calm = !!state.still;
+    document.documentElement.classList.toggle('calm', LAB.calm);
+    var b = document.querySelector('.btn-still'); if (!b) return;
+    var asked = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    b.hidden = !!asked; b.textContent = state.still ? 'Start the movement' : 'Stop the movement';
+  }
+  function trackOf(id) { return TRACKS.filter(function (t) { return t.id === id; })[0] || { id: id, name: id }; }
+  /* the frame of an address such as qa-order:1. A screen that is not on your path opens on the smallest path that has it, and the page says so. */
+  function openOn(key) {
+    var j = findKey(key); if (j >= 0) return j;
+    var sc = byId[String(key).split(':')[0]]; if (!sc) return -1;
+    var j0 = findKey(sc.id + ':0'); if (j0 >= 0) return j0;
+    var from = state.track, to = TRACKS.filter(function (t) { return t.level >= (sc.t || 3); }).sort(function (x, y) { return x.level - y.level; })[0];
+    if (!to) return -1;
+    state.track = to.id; A.save(); buildFrames();
+    if (state.chosen) note = { kind: 'wide', from: from, to: to.id, scene: sc.id };
+    drawNote();
+    j = findKey(key); return j >= 0 ? j : findKey(sc.id + ':0');
+  }
+  function drawNote() {
+    var box = document.getElementById('arrive');
+    if (!box) { box = document.createElement('div'); box.id = 'arrive'; box.className = 'arrive'; box.setAttribute('role', 'status'); var col = $('.stagecol'); col.insertBefore(box, col.firstChild); }
+    if (!note) { box.hidden = true; box.innerHTML = ''; return; }
+    var a = trackOf(note.from), b = trackOf(note.to);
+    box.hidden = false;
+    box.innerHTML = note.kind === 'wide'
+      ? '<p><b>You are now on: ' + esc(b.name) + '.</b> The screen that you opened is not part of: ' + esc(a.name) + '. Your progress is the same on both.</p><button type="button" class="btn-sm" data-n="' + esc(a.id) + '">Go back to: ' + esc(a.name) + '</button><button type="button" class="btn-sm" data-n="">Stay here</button>'
+      : '<p><b>You are on: ' + esc(b.name) + '.</b> This link was made for: ' + esc(a.name) + '. You can switch now, and back again at any time. Your progress stays.</p><button type="button" class="btn-sm" data-n="' + esc(a.id) + '">Switch to: ' + esc(a.name) + '</button><button type="button" class="btn-sm" data-n="">Stay here</button>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-n]'), function (x) { x.onclick = function () { var t = x.getAttribute('data-n'); note = null; drawNote(); if (t) A.setTrack(t); $('#next').focus(); }; });
+  }
+  function drawPath() {
+    var c = document.getElementById('path-chip');
+    if (!c) { c = document.createElement('button'); c.type = 'button'; c.id = 'path-chip'; c.className = 'path-chip'; c.onclick = openMenu; var h = $('.stage-head'); h.insertBefore(c, h.querySelector('h1')); }
+    c.textContent = 'Path: ' + trackOf(state.track).name.replace(/ path$/i, ''); c.title = 'Change the path. Your progress stays.';
+  }
+
+  /* ---------- the line under each screen ---------- */
+  var REPO = 'https://github.com/abidaziz1/data-engineering-prep';
+  function drawFoot(sc, ch) {
+    var f = document.getElementById('stage-foot');
+    if (!f) { f = document.createElement('div'); f.id = 'stage-foot'; f.className = 'stage-foot'; $('.stagecol').appendChild(f); }
+    var id = (CFG.id || '') + '/' + sc.id, src = (CFG.srcLabels || {})[sc.src];
+    /* The report names the lesson and nothing else: no answer, no query, no progress. */
+    var u = REPO + '/issues/new?title=' + encodeURIComponent('Problem in ' + id) + '&body=' + encodeURIComponent('Lesson: ' + id + '\n\nWhat is wrong:\n\nWhat you expected:\n');
+    f.innerHTML = '<a href="' + REPO + '/blob/HEAD/' + esc(CFG.id || '') + '/README.md" target="_blank" rel="noopener">How this lesson was checked' + (src ? ' (this screen: ' + esc(src.toLowerCase()) + ')' : '') + '</a><a href="' + esc(u) + '" target="_blank" rel="noopener">Report a problem</a><span>Lesson ' + esc(id) + '</span>';
+  }
+
+  /* ---------- the keyboard keeps its place ---------- */
+  /* An answer redraws the screen. The control that you pressed is found again by its data attributes; when it is gone or switched off, the feedback takes the focus. */
+  function holdFocus() {
+    var el = document.activeElement, body = $('#stage-body');
+    if (!el || el === document.body || !body.contains(el)) return null;
+    var at = Array.prototype.filter.call(el.attributes, function (a) { return a.name.indexOf('data-') === 0; }).map(function (a) { return '[' + a.name + '="' + a.value.replace(/["\\]/g, '\\$&') + '"]'; }).join('');
+    return { sel: el.id ? '#' + el.id : at ? el.tagName.toLowerCase() + at : '', tag: el.tagName };
+  }
+  function giveFocus(h) {
+    var body = $('#stage-body'), now = document.activeElement;
+    if (now && now !== document.body && body.contains(now)) return;
+    var el = null; try { el = h.sel && body.querySelector(h.sel); } catch (e) { el = null; }
+    if (!el || el.disabled) { el = body.querySelector('.fb .callout, .verdict .callout'); if (el) el.setAttribute('tabindex', '-1'); }
+    if (el) el.focus({ preventScroll: true });
   }
 
   /* ---------- menu ---------- */
   function openMenu() {
+    stopAuto();
     var perCh = {};
     frames.forEach(function (f, i) { var c = perCh[f.ch] || (perCh[f.ch] = { n: 0, seen: 0, first: i }); c.n++; if (state.seen[f.key]) c.seen++; });
     var tcounts = trackCounts();
@@ -340,11 +427,17 @@
       var pct = Math.round(c.seen / c.n * 100);
       h += '<button type="button" class="mrow' + (frames[idx] && frames[idx].ch === ch.index ? ' cur' : '') + '" data-first="' + c.first + '"><span class="mn">' + (ch.n || 'Go') + '</span><span class="mt"><b>' + esc(ch.title) + '</b><small>' + esc(ch.blurb || '') + '</small></span><span class="mmin">' + A.missionMinutes(ch.index) + ' min</span><span class="mp"><i style="width:' + pct + '%"></i></span><span class="mpc">' + pct + '%</span></button>';
     });
-    h += '</div><div class="menu-foot"><button type="button" class="btn-sm" data-m="reset">Reset all progress</button><a class="btn-sm" href="../shared/analytics.html" target="_blank" rel="noopener">Analytics and privacy</a></div></div>';
+    var rt = window.EVID ? window.EVID.retry(state, function (id) { var x = byId[id]; return !x || x.type === 'decide'; }).filter(function (x) { return byId[x.id]; }) : [];
+    h += '</div><h3 class="mh3">Try these again</h3>' + (rt.length ? '<ul class="evlist">' + rt.slice(0, 12).map(function (x) {
+      var sx = byId[x.id];
+      return '<li><button type="button" data-retry="' + esc(x.id) + '"><b>' + esc(sx.title || DEFAULT_TITLE[sx.type] || sx.id) + '</b><span class="evs ev-tried">' + (x.kind === 'say' ? 'You rated it: missed' : x.kind === 'code' ? 'Needs more practice' : 'Tried, not solved yet') + '</span></button></li>';
+    }).join('') + '</ul>' + (rt.length > 12 ? '<p>And ' + (rt.length - 12) + ' more.</p>' : '') : '<p>Nothing is waiting. A task that you miss, a coding task marked "Needs more practice" and an answer that you rate as missed will appear here.</p>') + '<div class="menu-foot"><button type="button" class="btn-sm" data-m="reset">Reset all progress</button><a class="btn-sm" href="../shared/analytics.html" target="_blank" rel="noopener">Analytics and privacy</a></div></div>';
     var o = $('#overlay');
     o.innerHTML = h;
     o.classList.add('open');
     Array.prototype.forEach.call(o.querySelectorAll('.mrow'), function (b) { b.onclick = function () { closeMenu(); go(+b.getAttribute('data-first')); }; });
+    Array.prototype.forEach.call(o.querySelectorAll('[data-retry]'), function (b) { b.onclick = function () { closeMenu(); A.goScene(b.getAttribute('data-retry')); }; });
+    var firstBtn = o.querySelector('[data-m="close"]'); if (firstBtn) firstBtn.focus();
     o.onclick = function (e) {
       var m = e.target.getAttribute && e.target.getAttribute('data-m');
       if (e.target === o || m === 'close') closeMenu();
@@ -354,7 +447,7 @@
       }
     };
   }
-  function closeMenu() { var o = $('#overlay'); o.classList.remove('open'); o.innerHTML = ''; }
+  function closeMenu() { var o = $('#overlay'); o.classList.remove('open'); o.innerHTML = ''; $('#menu-btn').focus({ preventScroll: true }); }
 
   /* ---------- text size ---------- */
   function applyScale() {
@@ -380,7 +473,7 @@
       var detail = el.closest('details');
       if (!detail || !detail.open) kind = 'interview-followup';
     }
-    else if (el.closest('[data-go]')) kind = 'interview-review';
+    else if (el.closest('.scorelist [data-go]')) kind = 'interview-review';
     else if (type === 'challenge' && el.closest('[data-c="hint"]')) kind = 'challenge-hint';
     else if (type === 'challenge' && el.closest('[data-c="sol"]')) kind = 'challenge-solution';
     else if (type === 'quiz' && el.closest('.opt[data-k]')) kind = 'quiz';
@@ -407,6 +500,7 @@
     else if (act === 'replay' && A.termCtl) A.termCtl.replay();
     else if (act === 'skip' && A.termCtl) A.termCtl.skip();
     else if (act === 'auto') toggleAuto();
+    else if (act === 'still') { state.still = !state.still; A.save(); drawStill(); if (A.gctl && A.gctl.redraw) A.gctl.redraw(); }
     else if (A.bindWidget) A.bindWidget(act, t);
   });
   document.addEventListener('keydown', function (e) {
@@ -418,28 +512,45 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
   });
   window.addEventListener('hashchange', function () {
-    var k = decodeURIComponent(location.hash.slice(1));
-    var j = findKey(k);
+    var j = openOn(decodeURIComponent(location.hash.slice(1)));
     if (j >= 0 && j !== idx) go(j);
   });
+
+  function addSkip() {
+    var m = $('#stage-body'), a = document.createElement('a');
+    a.className = 'skip'; a.href = '#'; a.textContent = 'Skip to the lesson';
+    m.setAttribute('tabindex', '-1');
+    a.onclick = function (e) { e.preventDefault(); m.focus({ preventScroll: true }); $('.stage-head').scrollIntoView({ block: 'start' }); };      /* the address stays: it names the screen */
+    document.body.insertBefore(a, document.body.firstChild);
+  }
 
   /* ---------- boot ---------- */
   function boot() {
     LAB.coach.mount($('#coach-photo'));
-    /* index.html?path=senior#qa-order:1 opens the tutorial on the path it names when no path was chosen yet. After that a link only ever widens the path. */
-    var want = /[?&]path=([\w-]+)/.exec(location.search);
-    if (want && LEVEL[want[1]] && (!state.chosen || LEVEL[want[1]] > lvl())) { state.track = want[1]; state.chosen = true; A.save(); }
+    /* index.html?path=senior#qa-order:1 opens the tutorial on the path it names when no path was chosen yet. After that a link only ever widens the path,
+       and the page says which path is active and offers the other one. */
+    var want = /[?&]path=([\w-]+)/.exec(location.search), had = state.track;
+    if (want && LEVEL[want[1]] && want[1] !== had) {
+      var wide = LEVEL[want[1]] > lvl();
+      if (state.chosen) note = wide ? { kind: 'wide', from: had, to: want[1] } : { kind: 'keep', from: want[1], to: had };
+      if (!state.chosen || wide) { state.track = want[1]; A.save(); }
+    }
+    if (want && LEVEL[want[1]] && !state.chosen) { state.chosen = true; A.save(); }
     buildFrames();
     var start = decodeURIComponent((location.hash || '').slice(1)) || state.frame;
-    var j = start ? findKey(start) : -1;
+    var j = start ? openOn(start) : -1;
     idx = j >= 0 ? j : 0;
     applyScale();
+    LAB.calm = !!state.still;
+    addSkip();
     $('#next').onclick = next;
     $('#back').onclick = back;
     $('#menu-btn').onclick = openMenu;
     $('#fs-down').onclick = function () { bump(-0.08); };
     $('#fs-up').onclick = function () { bump(0.08); };
     renderFrame(false);
+    if (note) note.scene = frames[idx].sc.id;
+    drawNote();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

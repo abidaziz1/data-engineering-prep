@@ -144,7 +144,7 @@
       rows.forEach(function (r) {
         var done = r.pr.pct >= X.DONE, isNext = !done && !nextDone;
         if (isNext) nextDone = true;
-        var href = r.c.href + '?path=' + encodeURIComponent(r.s.t);
+        var href = '../' + r.c.href + '?path=' + encodeURIComponent(r.s.t);
         items += '<li class="' + (done ? 'done' : isNext ? 'next' : '') + '"><a class="name" href="' + LAB_ESC(href) + '">' + LAB_ESC(r.c.short) + (isNext ? ' (Next)' : '') + '</a>' +
           '<span class="tm">' + LAB_ESC(r.pr.track.name) + ', about ' + X.hours(r.pr.track.sec) + '</span>' +
           '<span class="why">' + LAB_ESC(r.s.why) + '</span>' +

@@ -231,8 +231,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const lakehouse = found.filter(r => r[0] === 'lakehouse');
     eq(lakehouse[0][2], 'done', 'the lakehouse path starts with SQL junior, which is done');
     eq(lakehouse[1][2], 'next', 'and the next step is Python');
-    const link = await page.locator('#lakehouse li a.name').nth(1).getAttribute('href');
-    ok(/^python\/index\.html\?path=senior$/.test(link.replace('../', '')), 'a step links to its tutorial on the path it names: ' + link);
+    /* the address that the browser resolves, not the text of the attribute: dev/routes-test.js follows every one of them inside a project folder */
+    const link = await page.locator('#lakehouse li a.name').nth(1).evaluate(e => e.href);
+    eq(link, base + '/python/index.html?path=senior', 'a step links to its tutorial on the path it names');
     const sum = await page.locator('#foundations .meta').innerText();
     const nFound = await page.evaluate(() => window.PATHS.find(p => p.id === 'foundations').steps.length);
     ok(new RegExp('\\b' + nFound + ' tutorials').test(sum) && /hours/.test(sum) && /weeks? at an hour a day/.test(sum), 'a path shows its size and time: ' + sum.replace(/\s+/g, ' '));

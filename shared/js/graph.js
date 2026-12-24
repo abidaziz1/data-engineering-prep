@@ -169,6 +169,8 @@
     var edgeById = {};
     (spec.edges || []).forEach(function (e) { edgeById[e.id] = e; });
 
+    /* CSS cannot stop an SVG motion path, so the setting is read here: the device asks for reduced motion, or the learner pressed Stop the movement */
+    function calm() { return !!LAB.calm || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
     function clearPk() { while (lPk.firstChild) lPk.removeChild(lPk.firstChild); }
 
     function addPacket(edgeId, o) {
@@ -184,6 +186,11 @@
       } else {
         el('rect', { x: -9, y: -9, width: 18, height: 18, rx: 4 }, g);
       }
+      if (calm()) {                                   /* no movement: the block waits at its place on the arrow */
+        var at = path.getPointAtLength(len * (0.25 + 0.5 * ((o.offset || 0) / dur)));
+        g.setAttribute('transform', 'translate(' + at.x + ' ' + at.y + ')');
+        return;
+      }
       var am = el('animateMotion', { dur: dur + 's', repeatCount: 'indefinite', begin: '-' + (o.offset || 0).toFixed(2) + 's', rotate: '0' }, g);
       var mp = el('mpath', null, am);
       mp.setAttribute('href', '#ep-' + safe(edgeId));
@@ -193,8 +200,9 @@
     var ctl = {
       svg: svg,
       spec: spec,
+      redraw: function () { ctl.set(ctl.last); },
       set: function (st) {
-        st = st || {};
+        st = ctl.last = st || {};
         var on = st.on || [];
         var focus = st.focus || null;
         var inFocus = function (id) { return !focus || focus.indexOf(id) >= 0; };

@@ -7,6 +7,9 @@
 (function () {
   'use strict';
   var LAB = window.LAB = window.LAB || {};
+  /* This script lives in <site>/shared/js/. The privacy page is found from here, so the link works on every page and at every address the site is served from. */
+  var HERE = document.currentScript && document.currentScript.src;
+  function privacyPage() { try { return new URL('../analytics.html', HERE).href; } catch (e) { return 'shared/analytics.html'; } }
   var CODE = 'abidaziz';
   var cfg = window.LAB_ANALYTICS || {};
   var code = cfg.code || CODE;
@@ -199,7 +202,7 @@
     var footer = document.querySelector('body > footer');
     if (!footer || tut) return;
     footer.appendChild(document.createTextNode(' This site counts visits and aggregate learning interactions with GoatCounter, without cookies. '));
-    var a = document.createElement('a'); a.href = 'shared/analytics.html'; a.textContent = 'Analytics and privacy'; footer.appendChild(a);
+    var a = document.createElement('a'); a.href = privacyPage(); a.textContent = 'Analytics and privacy'; footer.appendChild(a);
     footer.appendChild(document.createTextNode(' Add ?notrack=1 to the address to opt out.'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice); else notice();
