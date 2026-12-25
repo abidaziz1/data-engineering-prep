@@ -323,7 +323,7 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .tg.on{background:var(--ink);color:#fff}
 
 /* ---------- terminal ---------- */
-.term-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;gap:.6rem}
+.term-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:.4rem;gap:.6rem}
 .term-title{font:800 .95rem Manrope,sans-serif}
 .term-tools .btn-sm{margin-left:.4rem}
 .term-body{background:#0B1220;color:#E2E8F0;border:3px solid var(--ink);border-radius:14px;padding:.7rem .9rem;height:13.5rem;overflow:auto;font:500 .8rem/1.55 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;box-shadow:0 4px 0 var(--ink)}
@@ -633,3 +633,6 @@ span.evs.ev-solo{background:#BBF7D0}span.evs.ev-help{background:#FEF08A}span.evs
 .typeit textarea{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;font:500 1rem/1.5 'DM Sans',sans-serif;border:2.5px solid var(--ink);border-radius:10px;padding:.5rem .7rem;color:var(--ink);background:#fff}
 .yours{border:2.5px dashed var(--ink);border-radius:12px;background:#fff;padding:.5rem .8rem;margin:.6rem 0}
 .yours p{margin:.2rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* the mission map on a narrow screen: the name of the mission takes the first line, the time and the progress take the second */
+@media (max-width:30rem){.mrow{flex-wrap:wrap;row-gap:.35rem}.mrow .mt{flex:1 1 calc(100% - 4rem);min-width:0}.mrow .mmin{width:auto;margin-right:auto;text-align:left}.mrow .mp{width:4rem}.mrow .mpc{width:auto;min-width:2.4rem}.mrow{column-gap:.6rem}}

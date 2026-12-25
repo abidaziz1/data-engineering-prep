@@ -31,6 +31,8 @@ One line stands out. The library asks for code 116 times and could judge it once
 | 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | The first run itself | Planned |
 | 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | Recorded on three engines, like the first case | Planned |
 
+Also done between steps 3 and 4: the mission map fits a 320 pixel screen, the terminal buttons wrap with large text, and a mission that has only reading screens gives a "Reading badge" instead of a "Practice badge".
+
 The numbering follows the order of work. The security site has its own plan in its own repository.
 
 ## What I left out, and why

@@ -455,7 +455,7 @@
       var tasks = A.tasks(s.id), open = tasks.filter(function (t) { return !window.EVID.solved(A.state, t.id); });
       var had = !!A.state.awarded['recap:' + s.id], first = !open.length && A.award('recap:' + s.id, 25), got = had || first;
       var h = '<div class="recap"><div class="badge' + (got ? '' : ' locked') + '"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6 L112 24 V70 C112 100 90 124 60 134 C30 124 8 100 8 70 V24 Z" fill="var(--bc)" stroke="#0B1220" stroke-width="6" stroke-linejoin="round"/><text x="60" y="84" text-anchor="middle" font-size="52" font-weight="800" fill="#0B1220">' + esc(String(s.n)) + '</text></svg>' +
-        '<div><div class="badge-t">' + (got ? 'Practice badge earned' : 'Practice badge: ' + (tasks.length - open.length) + ' of ' + tasks.length + ' tasks solved') + '</div><div class="badge-n">' + esc(s.badge) + '</div></div></div>' +
+        '<div><div class="badge-t">' + (!tasks.length ? 'Reading badge' : got ? 'Practice badge earned' : 'Practice badge: ' + (tasks.length - open.length) + ' of ' + tasks.length + ' tasks solved') + '</div><div class="badge-n">' + esc(s.badge) + '</div></div></div>' +
         '<h3 class="qh">Remember</h3><ul class="notes big">' + s.pts.map(function (p) { return '<li>' + md(p) + '</li>'; }).join('') + '</ul>' +
         (s.lines ? '<h3 class="qh">Say these in the interview</h3><div class="say">' + s.lines.map(function (l) { return '<p>' + md(l) + '</p>'; }).join('') + '</div>' : '') +
         (tasks.length ? '<h3 class="qh">Your tasks in this mission</h3><ul class="evlist">' + tasks.map(function (t) {
