@@ -2,6 +2,8 @@
 
 Review branch: `claude/first-release-pilot`. The public site still runs commit `1462e7b`. Nothing on this branch is published until you merge it into `claude/snowflake-tutorial`.
 
+This version stays as it is for the trial, so your testers see one fixed site. The next improvements are on their own branch, `claude/second-round`, which starts from this one.
+
 To try it, get the branch:
 
 ```bash
@@ -63,7 +65,30 @@ I also found these:
 
 ## Tests
 
-The full run over all 35 courses is in progress. The next commit adds the results.
+Every number below comes from the code of this branch, on 25 December 2026.
+
+| What ran | Result |
+|---|---|
+| `dev/e2e.js`: walks each course with mouse and keyboard, answers every task, reloads | 35 courses, 35,197 checks, 0 failed |
+| `*/verify/e2e_labs.js`: the labs of the courses that have them | 24 courses, 16,086 checks, 0 failed |
+| `dev/smoke.js`: opens every screen and looks for errors, cut text and text below the minimum size | 35 courses, 21,062 screens, 0 findings |
+| `dev/routes-test.js`, `search-test.js`, `evidence-test.js`, `library-test.js`, `analytics-test.js`, `analytics-detail-test.js` | 486 + 1,196 + 296 + 345 + 324 + 105 = 2,752 checks, 0 failed |
+| `dev/access-test.js` with the axe rules for WCAG 2.2 A and AA, 320 pixels, 400% zoom, text at 200%, keyboard, reduced motion, slow connection | 21 screens, 207 checks, 0 failed |
+| `sales-report/verify/check_browser.js`: the case, with real SQL typed into the box | 111 checks, 0 failed |
+| `sales-report/verify/capture_sales.py --check`: the recorded answers again | the same on DuckDB 2.0.1, PostgreSQL 16.15 and SQLite 3.53.1 |
+| `dev/lint-content.js`, `dev/build-library.js --check`, `dev/step-numbers.js` | clean, current (35 tutorials, 1,279 questions), 777 diagram steps with 0 wrong numbers |
+
+**What failed on the way.** The first full run had 94 parts and 4 of them failed: three walks (sales-report, table-formats, sql) and one text size (sales-report). I repaired the causes and ran those parts again, plus the courses that share the changed files. All 18 repeats passed.
+
+**Two style clashes.** The shared labels of the new screens changed the look of three older labs. `dev/style-diff.js` is new and finds such clashes: it compares every screen with the published version. Over 14,210 screens in the 34 older courses, one difference is left, and it is meant to be there (the lines of a bug hunt are buttons now, with their text on the left).
+
+**The checks that courses and projects bring along** (`*/verify/verify_*.py`) ran as well:
+
+- Clean: the ELT, CDC and lakehouse projects, table formats, Fabric, BI, SQL, Databricks (without `--recapture`) and AWS (offline).
+- SQL is clean with the versions of its recording (DuckDB 2.0.0, sqlglot 30.31.0). With DuckDB 2.0.1 and sqlglot 30.41.0 it reports 10 differences, and it did so before this release too. The lessons name their versions.
+- dbt reports 6 tables, on this branch and on the published version alike. The coding rounds show excerpts such as "first 5 rows", and the check knows whole tables only. I compared them by hand: five are part of a table that dbt wrote, and the sixth describes a model in words.
+
+**From a fresh copy.** A clone took 2.5 seconds and 49 MB. The ELT project was set up in 54 seconds (754 MB) and the lakehouse project in 49 seconds (483 MB). In the published version `make setup` of the ELT project fails, and this branch repairs it. I tested the rollback in both directions: progress saved with the new version opens in the old one, and the other way round.
 
 ## Cost and hosting
 
