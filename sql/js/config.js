@@ -35,5 +35,13 @@ LAB.config = {
     row2: [['sf', 'Plans'], ['air', 'Locks'], ['qual', 'Checks'], ['mon', 'Dialects'], ['ci', 'Load'], ['snap', 'History']]
   },
   sql: { role: 'analyst', wh: 'DuckDB', db: 'brewline' },
+  /* the coding rounds run in the browser (shared/js/sql-lab.js). verify/capture_practice.py records what they accept. */
+  practice: {
+    sql: 'js/practice.js',
+    paper: {
+      'm7-ch-localday': 'This round stays on paper. It needs time zones, and the small database in your browser has none.',
+      'm10-ch-skip': 'This round stays on paper. It needs two workers and row locks, and the small database in your browser has one user.'
+    }
+  },
   langLabels: { sql: 'SQL', json: 'JSON', bash: 'Shell', python: 'Python', text: 'Text', yaml: 'YAML' }
 };

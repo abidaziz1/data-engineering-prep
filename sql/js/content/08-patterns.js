@@ -298,7 +298,7 @@
 
       B.challenge({
         id: 'm8-ch-pivot', t: 1, title: 'Coding round: revenue by store and channel', file: 'pivot.sql', lang: 'sql',
-        q: 'Return the **paid revenue of each store in three columns**: `web`, `app` and `in_store`. A channel with no paid orders must show 0, not NULL. Order by store.',
+        q: 'Return the **paid revenue of each store in three columns**: `web`, `app` and `in_store`. A channel with no paid orders must show 0, not NULL. A store with no paid order needs no row. Order by store.',
         data: [{ name: 'orders (4 columns)', cols: G.cols('data.orders', ['store_id', 'status', 'channel', 'total']).cols, rows: G.cols('data.orders', ['store_id', 'status', 'channel', 'total']).rows, types: ['INTEGER', 'VARCHAR', 'VARCHAR', 'DECIMAL(10,2)'] }],
         starter: '-- paid revenue of each store by channel\nSELECT ...',
         hints: ['One sum for each column.', 'A CASE inside the sum picks the channel.', 'ELSE 0 gives zeros instead of NULL.'],

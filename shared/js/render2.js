@@ -193,40 +193,64 @@
   };
 
   /* ------------------------------ CHALLENGE (coding problem) ------------------------------ */
+  /* On paper by default. With config.practice = { sql: 'js/practice.js', paper: { <id>: 'why' } } a round in this language gets an editor that runs the code in the
+     browser and checks it on changed data. The editor and its data load when you open the first round. A round under paper stays on paper, and the screen says why. */
+  var LABS = { sql: { file: '../shared/js/sql-lab.js', ready: function () { return LAB.SqlLab && LAB.practice; }, draw: function (slot, s, A, o) { LAB.SqlLab.mount(slot, s, A, LAB.SqlLab.round(LAB.practice, s.id), o); },
+    own: function (s) { var r = LAB.practice.rounds[s.id]; return r && r.own ? { title: 'The same in SQLite, for the box above', file: 'sqlite.sql', code: r.ref } : null; } } };
+  function whyPaper(s) { return ((LAB.config && LAB.config.practice || {}).paper || {})[s.id]; }
+  function runsHere(s) { var P = LAB.config && LAB.config.practice; return P && P[s.lang] && LABS[s.lang] && !whyPaper(s) ? P[s.lang] : ''; }
   R.challenge = {
-    sec: 140, seg: 'try',
+    sec: function (s) { return runsHere(s) ? 300 : 140; }, seg: 'try',
     steps: function () { return 1; },
-    say: function (s) { return s.say || 'Coding round. Read the problem and sketch your solution on paper or out loud. Use a hint if you are stuck. Then compare.'; },
+    say: function (s) { return s.say || (runsHere(s) ? 'Coding round. Read the problem, write your answer and run it. I also run it on changed tables, because a query that is right by luck breaks tomorrow.' : 'Coding round. Read the problem and sketch your solution on paper or out loud. Use a hint if you are stuck. Then compare.'); },
     mood: function () { return 'think'; },
-    hint: 'Try it first. Hints, then solution.',
+    hint: function (s) { return runsHere(s) ? 'Write it, then press Run.' : 'Try it first. Hints, then solution.'; },
     render: function (box, s, i, A) {
-      var L = A.local, key = s.id;
+      var L = A.local, key = s.id, file = runsHere(s), lab = LABS[s.lang];
       var st = L[key] || (L[key] = { hints: 0, sol: false });
-      var g = A.state.grades['c:' + s.id];
+      var g = A.state.grades['c:' + s.id], a = A.state.ans[s.id] || {};
+      var kept = box.querySelector('.chal-lab'); if (kept && (kept.getAttribute('data-for') !== s.id || !kept.querySelector('.sqllab,.pylab'))) kept = null;      /* a hint must not wipe what you typed or the rows you look at */
       var h = '<div class="chal"><div class="prompt">' + mdb(s.q) + '</div>';
       if (s.data) {
         s.data.forEach(function (d) { h += '<div class="layer-h"><span class="lname">' + esc(d.name) + '</span></div>' + H.table(d.cols, d.rows, { mono: d.mono }); });
       }
-      if (s.starter) h += H.code({ file: 'your answer', lang: s.lang, code: s.starter });
+      if (file) h += '<div class="chal-lab" data-for="' + esc(s.id) + '"><p class="sl-d" role="status">Loading the editor.</p></div>';
+      else if (s.starter) h += H.code({ file: 'your answer', lang: s.lang, code: s.starter });
+      if (whyPaper(s)) h += '<p class="sl-d">' + md(whyPaper(s)) + '</p>';
       h += '<div class="chal-tools">';
       if (s.hints && s.hints.length) h += '<button type="button" class="btn-sm" data-c="hint"' + (st.hints >= s.hints.length ? ' disabled' : '') + '>' + (st.hints ? 'Next hint' : 'Show a hint') + '</button>';
       h += '<button type="button" class="btn-sm primary" data-c="sol">' + (st.sol ? 'Hide solution' : 'Show solution') + '</button></div>';
       if (st.hints) h += '<div class="hints">' + s.hints.slice(0, st.hints).map(function (x, k) { return '<div class="callout tip"><b>Hint ' + (k + 1) + '.</b> ' + md(x) + '</div>'; }).join('') + '</div>';
+      var own = file && lab.ready() && lab.own ? lab.own(s) : null;
       if (st.sol) {
         h += '<div class="solution"><div class="fixh">Solution</div>' + H.code({ file: s.file || 'solution', lang: s.lang, code: s.sol });
+        if (own) h += '<div class="sol-own"><div class="fixh">' + esc(own.title) + '</div>' + H.code({ file: own.file, lang: s.lang, code: own.code }) + '</div>';
         if (s.res) h += '<div class="result"><div class="result-h">Result <span>' + esc(s.res.msg || '') + '</span></div>' + H.table(s.res.cols, s.res.rows, { mono: s.res.mono }) + '</div>';
         if (s.expl) h += '<ul class="notes">' + s.expl.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul>';
         if (s.cx) h += '<div class="callout tip"><b>Say the complexity.</b> ' + md(s.cx) + '</div>';
-        h += '<div class="rate"><span>How did it go? Nobody checks this, so be honest.</span><button type="button" class="btn-sm' + (g === 2 ? ' on' : '') + '" data-c="got">I solved it</button><button type="button" class="btn-sm' + (g === 1 ? ' on' : '') + '" data-c="more">Needs more practice</button></div></div>';
+        h += '<div class="rate"><span>' + (file ? (a.ok ? 'This round is solved. Do you want to see it again on another day?' : 'Did you solve it on paper? Rate yourself. It counts as Solved with help, and an answer that you run above counts for more.') : 'How did it go? Nobody checks this, so be honest.') + '</span>' +
+          (file && a.ok ? '' : '<button type="button" class="btn-sm' + (g === 2 ? ' on' : '') + '" data-c="got">I solved it</button>') + '<button type="button" class="btn-sm' + (g === 1 ? ' on' : '') + '" data-c="more">Needs more practice</button></div></div>';
       }
       box.innerHTML = h + '</div>';
       if (st.sol) H.bindCode(box.querySelector('.solution'), s.sol);
+      if (st.sol && own) H.bindCode(box.querySelector('.sol-own'), own.code);
+      var slot = box.querySelector('.chal-lab');
+      if (kept) slot.parentNode.replaceChild(kept, slot);
+      else if (file) {
+        var draw = function () { lab.draw(slot, s, A, { round: true, again: function () { draw(); A.render(true); }, solved: function () { A.state.grades['c:' + s.id] = 2; if (st.sol) A.render(true); } }); };
+        if (lab.ready()) draw();
+        else LAB.need([lab.file, file], function (ok) {
+          if (!slot.parentNode || !box.contains(slot)) return;            /* you moved on, or the screen was drawn again and has a slot of its own */
+          if (ok) draw(); else slot.innerHTML = (s.starter ? H.code({ file: 'your answer', lang: s.lang, code: s.starter }) : '') + '<p class="sl-d">The editor did not load. You can solve this round on paper, or open the page again when you have a connection.</p>';
+        });
+      }
       Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) {
         b.onclick = function () {
           var c = b.getAttribute('data-c');
+          if (file && (c === 'hint' || (c === 'sol' && !st.sol))) { var now = ansOf(A, s.id); if (!now.ok && !now.help) { now.help = true; A.save(); } }
           if (c === 'hint') st.hints++;
           if (c === 'sol') { st.sol = !st.sol; if (st.sol) A.say(s.solSay || 'Compare it with your approach. The point is the pattern, not matching my exact syntax.', 'happy'); }
-          if (c === 'got') { A.state.grades['c:' + s.id] = 2; shown(A, s.id, st.hints ? 'help' : 'solo'); A.award('c:' + s.id, 10); A.save(); A.say('Nice. Move on while it is fresh.', 'cheer'); }
+          if (c === 'got') { A.state.grades['c:' + s.id] = 2; shown(A, s.id, file || st.hints ? 'help' : 'solo'); A.award('c:' + s.id, 10); A.save(); A.say('Nice. Move on while it is fresh.', 'cheer'); }
           if (c === 'more') { A.state.grades['c:' + s.id] = 1; shown(A, s.id, 'tried'); A.save(); A.say('It is on your retry list. Open the Map to see the list.', 'happy'); }
           A.render(true);
         };

@@ -4,7 +4,6 @@ window.LAB = window.LAB || {};
 LAB.practice = {
 "meta":{"duckdb":"2.0.1","sqlite":"3.53.1","postgres":"16.15","sqljs":"1.17.0","date":"2026-12-25"},
 "keys":{"store_day":"PRIMARY KEY (store_id, day)","acct":"PRIMARY KEY (id)"},
-"paper":{"m7-ch-localday":"This round stays on paper. It needs time zones, and the small database in your browser has none.","m10-ch-skip":"This round stays on paper. It needs two workers and row locks, and the small database in your browser has one user."},
 "types":{
 "acct":[["id","INTEGER"],["owner","VARCHAR"],["balance","INTEGER"]],
 "categories":[["category_id","INTEGER"],["name","VARCHAR"],["parent_id","INTEGER"]],

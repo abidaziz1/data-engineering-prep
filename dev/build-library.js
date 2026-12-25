@@ -49,7 +49,8 @@ function secOf(R, sc, i) {
   if (sc.type === 'qa') return [70, 45, 25][i];
   if (sc.type === 'mock') return [95, 35][i];
   if (sc.type === 'incident') return [50, 40, 45][i];
-  return R[sc.type].sec || 25;
+  const sec = R[sc.type].sec;
+  return (typeof sec === 'function' ? sec(sc) : sec) || 25;
 }
 
 /* a short name for buttons: the card title without "for data engineers" and what follows; a few titles need their own */

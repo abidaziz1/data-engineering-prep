@@ -21,4 +21,4 @@ LAB.chapters.forEach(ch => ch.scenes.forEach(sc => {
   if (sc.type === 'qa') o.words = String(sc.short || '').split(/\s+/).length;
   scenes.push(o);
 }));
-process.stdout.write(JSON.stringify({ scenes: scenes, chapters: LAB.chapters.map(c => ({ id: c.id, n: c.n, title: c.title, scenes: c.scenes.length })), labs: Object.keys(LAB.W), graphs: Object.keys(LAB.graphs) }));
+process.stdout.write(JSON.stringify({ paper: Object.keys((LAB.config.practice || {}).paper || {}), scenes: scenes, chapters: LAB.chapters.map(c => ({ id: c.id, n: c.n, title: c.title, scenes: c.scenes.length })), labs: Object.keys(LAB.W), graphs: Object.keys(LAB.graphs) }));

@@ -117,7 +117,7 @@
     if (sc.type === 'qa') return [70, 45, 25][i];
     if (sc.type === 'mock') return [95, 35][i];
     if (sc.type === 'incident') return [50, 40, 45][i];
-    return r.sec || 25;
+    return (typeof r.sec === 'function' ? r.sec(sc) : r.sec) || 25;
   }
   function buildFrames() {
     frames = [];
@@ -537,6 +537,7 @@
     else if (el.closest('.scorelist [data-go]')) kind = 'interview-review';
     else if (type === 'challenge' && el.closest('[data-c="hint"]')) kind = 'challenge-hint';
     else if (type === 'challenge' && el.closest('[data-c="sol"]')) kind = 'challenge-solution';
+    else if (type === 'challenge' && el.closest('[data-sl="run"],[data-sl="pick"]')) kind = 'sql-run';
     else if (type === 'quiz' && el.closest('.opt[data-k]')) kind = 'quiz';
     else if (type === 'bug' && el.closest('.ln.clk[data-n]')) kind = 'bug';
     else if (type === 'order' && el.closest('.chip-btn[data-o]')) kind = 'order';

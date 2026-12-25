@@ -47,6 +47,20 @@
   LAB.$ = function (sel, root) { return (root || document).querySelector(sel); };
   LAB.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  /* Load script files when a screen needs them, one after the other, and each file once. on(true) when all are there, on(false) when one did not load. */
+  var loads = {};
+  LAB.need = function (files, on) {
+    var f = files[0]; if (!f) { on(true); return; }
+    var x = loads[f] || (loads[f] = { w: [] });
+    function next(ok) { if (ok) LAB.need(files.slice(1), on); else on(false); }
+    if (x.ok) { next(true); return; }
+    x.w.push(next); if (x.el) return;
+    var el = x.el = document.createElement('script'); el.src = f;
+    el.onload = function () { x.ok = true; x.w.splice(0).forEach(function (w) { w(true); }); };
+    el.onerror = function () { delete loads[f]; el.parentNode.removeChild(el); x.w.forEach(function (w) { w(false); }); };      /* the next visit of the screen tries again */
+    document.head.appendChild(el);
+  };
+
   /* Deterministic shuffle so "put in order" games look the same on every visit. */
   LAB.shuffle = function (arr, seedStr) {
     var seed = 0, i;

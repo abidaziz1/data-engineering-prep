@@ -11,15 +11,9 @@ A round has
   dec      how many decimals a column shows.
 Rounds that change a table have check (a query that shows the table afterwards) and may run the statements twice.
 
-Two rounds stay on paper: m7-ch-localday needs time zones and m10-ch-skip needs row locks. SQLite has neither.
+Two rounds stay on paper: m7-ch-localday needs time zones and m10-ch-skip needs row locks. SQLite has neither. js/config.js names them, with the reason for the reader.
 """
 ROUNDS = {}
-PAPER = {
-    'm7-ch-localday': 'This round stays on paper. It needs time zones, and the small database in your browser has none.',
-    'm10-ch-skip': 'This round stays on paper. It needs two workers and row locks, and the small database in your browser has one user.',
-}
-
-
 def R(key, **o):
     ROUNDS[key] = o
 
@@ -456,3 +450,32 @@ R('m14-ch-span', tables=['orders'], order=[('customer_id', 'asc')], ref=SPAN, da
          ('Subtract the two times as they are', SPAN.replace('CAST(julianday(date(max(order_ts))) - julianday(date(min(order_ts))) AS INTEGER)', 'max(order_ts) - min(order_ts)')),
          ('The same as the first, without the filter on NULL', SPAN.replace('WHERE customer_id IS NOT NULL\n', '')),
          ('Subtract the day numbers of the month', SPAN.replace('CAST(julianday(date(max(order_ts))) - julianday(date(min(order_ts))) AS INTEGER)', "CAST(strftime('%d', max(order_ts)) AS INTEGER) - CAST(strftime('%d', min(order_ts)) AS INTEGER)"))])
+
+
+# ------------------------------------------------------------------------------------------------------------ what PostgreSQL refuses
+# SQLite accepts some queries that PostgreSQL stops with an error. The page warns about two kinds. The recorder asks PostgreSQL, and dev/practice-test.js compares.
+STRICT = [
+    'SELECT store_id, sum(total) AS revenue FROM orders GROUP BY store_id',
+    'SELECT store_id, status, sum(total) AS revenue FROM orders GROUP BY store_id',
+    'SELECT o.store_id, o.status, o.channel, count(*) FROM orders AS o GROUP BY o.store_id',
+    'SELECT store_id AS s, sum(total) FROM orders GROUP BY s',
+    'SELECT store_id, status, count(*) FROM orders GROUP BY 1, 2',
+    'SELECT store_id, status, count(*) FROM orders GROUP BY 1',
+    'SELECT date(order_ts) AS day, count(*) FROM orders GROUP BY date(order_ts)',
+    'SELECT date(order_ts) AS day, count(*) FROM orders GROUP BY day',
+    'SELECT c.customer_id, c.name, min(o.order_ts) FROM customers AS c JOIN orders AS o ON o.customer_id = c.customer_id GROUP BY c.customer_id',
+    'SELECT c.customer_id, c.name, min(o.order_ts) FROM customers AS c JOIN orders AS o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.name',
+    'SELECT c.name customer, sum(o.total) spent FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name HAVING sum(o.total) > 20 ORDER BY spent DESC',
+    "SELECT store_id, sum(CASE WHEN status = 'paid' THEN total ELSE 0 END) AS paid FROM orders GROUP BY store_id ORDER BY store_id",
+    "WITH d AS (SELECT store_id, date(order_ts) AS day, sum(total) AS r FROM orders GROUP BY store_id, date(order_ts)) SELECT store_id, max(r) FROM d GROUP BY store_id",
+    "WITH d AS (SELECT store_id, order_ts, sum(total) AS r FROM orders GROUP BY store_id) SELECT store_id, max(r) FROM d GROUP BY store_id",
+    "SELECT store_id, count(*) FROM orders WHERE customer_id IN (SELECT customer_id FROM customers WHERE country = 'SG') GROUP BY store_id",
+    'SELECT order_id, total FROM orders WHERE status = "paid"',
+    'SELECT order_id AS "id", total FROM orders ORDER BY "id"',
+    'SELECT "store_id", count(*) FROM orders GROUP BY "store_id"',
+    "SELECT order_id, total FROM orders WHERE status = 'paid'",
+    'SELECT status, count(*) FROM orders GROUP BY status UNION ALL SELECT channel, count(*) FROM orders GROUP BY channel',
+    'SELECT status, count(*) FROM orders GROUP BY status UNION ALL SELECT channel, count(*) FROM orders GROUP BY store_id',
+    "SELECT coalesce(c.tier, 'none') AS tier, count(*) FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id GROUP BY coalesce(c.tier, 'none')",
+    'SELECT customer_id, count(*) FROM orders GROUP BY customer_id HAVING count(*) > 1 ORDER BY count(*) DESC, customer_id LIMIT 3',
+]

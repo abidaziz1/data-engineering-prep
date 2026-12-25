@@ -602,6 +602,10 @@ span.evs.ev-solo{background:#BBF7D0}span.evs.ev-help{background:#FEF08A}span.evs
 .sl-h{font:800 1.08rem Manrope,sans-serif;margin:.8rem 0 .35rem}
 .sl-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:.4rem 1rem}
 .sl-pair>div{min-width:0}.sl-pair h4{margin:.2rem 0;font:800 1rem Manrope,sans-serif}
+.sl-pair.wide{grid-template-columns:minmax(0,1fr)}
+.sl-pair .tbl.mono th,.sl-pair .tbl.mono td{padding:.45rem .55rem}
+.chal-lab .sl-list{grid-template-columns:minmax(0,1fr)}
+.chal-lab .sl-pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .sl-none{font-weight:600;margin:.2rem 0}
 .sl-sets{list-style:none;margin:.3rem 0;padding:0;display:flex;flex-direction:column;gap:.4rem}
 .sl-sets>li{border:2.5px solid var(--ink);border-radius:10px;padding:.4rem .7rem;background:#fff;font-weight:600}

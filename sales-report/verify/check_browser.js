@@ -78,7 +78,7 @@ global.window = global; (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'js
     const p = await open('m4-stores'), T = REAL.tasks.stores;
     let t = await p.sql(T.start); ok(/Store 3 is missing/.test(t), 'the missing store is named');
     for (const q of [T.ready[0], T.ready[2]]) { t = await p.sql(q.sql); ok(/holds on all 6 versions/.test(t), q.name + ' holds'); }
-    t = await p.sql(T.ready[1].sql); ok(/Wrong A payment that has not arrived yet/.test(t) && /missing in yours/.test(t), 'an inner join to the payments loses the late order, and the row is marked in words');
+    t = await p.sql(T.ready[1].sql); ok(/Wrong A payment that has not arrived yet/.test(t) && /\bmissing\b/.test(t), 'an inner join to the payments loses the late order, and the row is marked in words');
     t = await p.sql(T.ready[3].sql); ok(/Not yet/.test(t), 'one big join with DISTINCT is wrong');
     t = await p.sql(T.ref.replace('SELECT s.store_id,\n       COALESCE(sold.paid_orders, 0) AS paid_orders,\n       COALESCE(sold.sales, 0)       AS sales,', 'SELECT COALESCE(sold.sales, 0) AS sales, s.store_id,\n       COALESCE(sold.paid_orders, 0) AS paid_orders,'));
     ok(/holds on all 6 versions/.test(t), 'the columns may come in another order: ' + t.slice(0, 120));

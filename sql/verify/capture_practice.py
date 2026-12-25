@@ -189,14 +189,13 @@ def uses_index(plan):
 # ------------------------------------------------------------------------------------------------------------ all rounds
 def solutions():
     d = json.loads(subprocess.check_output(['node', str(HERE / 'dump_sql.js')]))
-    return {s['id']: s for s in d['scenes'] if s['type'] == 'challenge'}
+    return {s['id']: s for s in d['scenes'] if s['type'] == 'challenge'}, set(d['paper'])
 
 
 def record(labs, only=None):
     types, base = world()
-    course, problems, out = solutions(), [], {}
-    missing = set(course) - set(practice.ROUNDS) - set(practice.PAPER)
-    assert not missing, ('rounds without an entry', missing)
+    (course, paper), problems, out = solutions(), [], {}
+    assert set(course) == set(practice.ROUNDS) | paper and not set(practice.ROUNDS) & paper, ('a round is in practice.py, or js/config.js says why it stays on paper', set(course) ^ (set(practice.ROUNDS) | paper))
     for rid, r in practice.ROUNDS.items():
         if only and rid not in only:
             continue
@@ -252,6 +251,7 @@ def record(labs, only=None):
             for s in sets:
                 k = s['key']
                 ok = len(res[k]['cols']) == len(cols) and same(res[k]['rows'], expect[k]) and ordered(res[k]['rows'], res[k]['cols'], order)
+                ok = ok and (not res[k].get('failed') or bool(s.get('constraint')))        # a job that stops with an error is not done, even when the rows look right
                 if not ok:
                     bad.append(k)
             item = {'name': name, 'sql': text, 'rows': {k: v['rows'] for k, v in res.items()}, 'bad': bad}
@@ -294,7 +294,7 @@ def record(labs, only=None):
         first = (sc.get('starter') or '').split('\n')[0]
         o['start'] = (first + '\n' if first.startswith('--') else '') + 'SELECT * FROM ' + names[0] + ';'
         out[rid] = o
-    return dict(types=types, base=base, keys=KEYS, rounds=out, paper=practice.PAPER), problems
+    return dict(types=types, base=base, keys=KEYS, rounds=out), problems
 
 
 def num(v):
@@ -315,8 +315,8 @@ def pack(s):
 
 
 def functions(labs):
-    """SQLite has no split_part and no date_diff, and the page adds them. This records what the real ones return, for dev/practice-test.js."""
-    out = {'split_part': [], 'date_diff': []}
+    """SQLite has no split_part and no date_diff, and the page adds them. This records what the real ones return, and which queries PostgreSQL refuses, for dev/practice-test.js."""
+    out = {'split_part': [], 'date_diff': [], 'postgres': []}
     for text, sep, n in [('ana@example.com', '@', 1), ('ana@example.com', '@', 2), ('ana@example.com', '@', 3), ('ana@example.com', '@', -1), ('a-b-c', '-', -2), ('a-b-c', '-', -4), ('abc', '@', 1), ('abc', '@', 2),
                          ('', '@', 1), ('a@@b', '@', 2), ('a--b--c', '--', 3), (None, '@', 2), ('Ünï@côdé', '@', 2)]:
         got = {e: labs[e].e.run('SELECT split_part(%s, %s, %d)' % ('CAST(NULL AS VARCHAR)' if text is None else lit(text), lit(sep), n)).rows[0][0] for e in ('duckdb', 'postgres')}
@@ -325,8 +325,18 @@ def functions(labs):
     pairs = [('2026-03-01', '2026-03-05'), ('2026-03-05', '2026-03-01'), ('2026-03-04 23:50:00', '2026-03-05 00:10:00'), ('2026-01-05', '2026-03-01 02:15:00'), ('2026-03-02 12:00:00', '2026-03-02 12:30:01'),
              ('2025-12-31 23:59:59', '2026-01-01 00:00:00'), ('2026-03-01', '2026-03-02'), ('2024-02-28', '2024-03-01'), ('2026-03-02 10:59:59', '2026-03-02 11:00:00')]
     for a, b in pairs:
-        for u in ('day', 'hour', 'minute', 'second', 'week', 'month', 'year'):
+        for u in ('day', 'hour', 'minute', 'second', 'month', 'year'):
             out['date_diff'].append([u, a, b, labs['duckdb'].e.run("SELECT date_diff('%s', TIMESTAMP '%s', TIMESTAMP '%s')" % (u, a, b)).rows[0][0]])
+    types, base = world()
+    labs['postgres'].tables(types, base, ['orders', 'customers'], {})
+    for sql in practice.STRICT:
+        try:
+            labs['postgres'].e.run(sql)
+            said = ''
+        except Exception as e:
+            said = engines.error_text(e).split('\n')[0]
+        assert not said or 'must appear in the GROUP BY clause' in said or 'does not exist' in said, (sql, said)
+        out['postgres'].append([sql, said])
     return out
 
 
@@ -344,8 +354,8 @@ def main():
     for p in problems:
         print('PROBLEM:', p)
     n = sum(len(r['sets']) for r in out['rounds'].values())
-    print('%d rounds, %d versions of the tables, %d queries to choose from, %d of them right, %d rounds on paper' % (
-        len(out['rounds']), n, sum(len(r['ready']) for r in out['rounds'].values()), sum(x['right'] for r in out['rounds'].values() for x in r['ready']), len(out['paper'])))
+    print('%d rounds, %d versions of the tables, %d queries to choose from, %d of them right' % (
+        len(out['rounds']), n, sum(len(r['ready']) for r in out['rounds'].values()), sum(x['right'] for r in out['rounds'].values() for x in r['ready'])))
     if problems:
         sys.exit(1)
     if only:
@@ -363,7 +373,7 @@ def main():
         return
     meta.update(sqljs=SQLJS, date=datetime.date.today().isoformat())
     c = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-    body = '{\n"meta":' + c(meta) + ',\n"keys":' + c(out['keys']) + ',\n"paper":' + c(out['paper']) + ',\n"types":{\n' + ',\n'.join(c(k) + ':' + c(v) for k, v in out['types'].items()) + '\n},\n"base":{\n' + \
+    body = '{\n"meta":' + c(meta) + ',\n"keys":' + c(out['keys']) + ',\n"types":{\n' + ',\n'.join(c(k) + ':' + c(v) for k, v in out['types'].items()) + '\n},\n"base":{\n' + \
            ',\n'.join(c(k) + ':' + c(v) for k, v in out['base'].items()) + '\n},\n"rounds":{\n' + ',\n'.join(c(k) + ':{\n' + ',\n'.join(c(a) + ':' + c(b) for a, b in v.items()) + '\n}' for k, v in out['rounds'].items()) + '\n}\n}'
     assert json.loads(body)['rounds'] == json.loads(json.dumps(out['rounds']))
     f.write_text('/* Generated by python3 sql/verify/capture_practice.py from sql/verify/practice.py. Do not edit by hand.\n   The coding rounds that run in the browser. A coding round loads this file when you open it. */\nwindow.LAB = window.LAB || {};\nLAB.practice = ' + body + ';\n')
