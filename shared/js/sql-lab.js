@@ -172,7 +172,8 @@
       }
       function settle(j, helped) {
         if (j.ok && !a.ok) {
-          a.ok = true; mark(helped || a.help ? 'help' : 'solo'); A.award(s.id, helped || a.help ? 10 : 25);
+          mark(helped || a.help ? 'help' : 'solo'); a.ok = true;          /* write the state first: mark() reads an answer without a state as an older save */
+          A.award(s.id, helped || a.help ? 10 : 25);
           A.say(helped || a.help ? 'That one holds. Come back tomorrow and write it without help.' : 'Your own query, and it holds on every version. ' + (s.cheer || ''), 'cheer');
         } else if (!j.ok) { a.tries++; if (!a.ok) mark('tried'); A.say(j.base.ok ? 'Close. It is right on this page and wrong on a changed table.' : 'Compare your answer with the expected one, then change one thing.', 'think'); }
         A.save();

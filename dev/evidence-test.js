@@ -20,6 +20,7 @@ const E = require('../shared/js/evidence.js');
   E.mark(st, 'b', 'solo', 12); eq(E.count(st).later, 1, 'a clean answer on a later day counts as Reviewed later');
   eq(E.count({ seen: { 'x:0': 1, 'y:0': 1 } }).solo, 0, 'opening a screen solves nothing');
   eq(E.of({ ans: { q: { ok: true, tries: 0 } } }, 'q').s, 'solo', 'an older save keeps its right answers');
+  eq(E.of({ ans: { q: { ok: true, tries: 0, help: true } } }, 'q').s, 'help', 'an answer that needed help is not independent');
   const list = E.retry({ grades: { 'c:round': 1, 'm:qa-x': 1, 'm:qa-y': 3 }, ans: { q1: { tries: 1 }, q2: { ok: true, tries: 1 } }, ev: { q1: { s: 'tried', d: 1 } } }).map(r => r.id).sort();
   eq(list, ['q1', 'qa-x', 'round'], 'the retry list holds the coding task, the missed question and the unsolved task');
   eq(E.mock([3, 2, 1]).pct, 50, 'clear, partly and missed make 50 percent'); eq(E.mock([1, 1]).pct, 0, 'missed counts 0');
@@ -97,6 +98,18 @@ for (const c of LIB.courses) {
         await a.click(); await page.waitForURL(/sales-report/); ok(/#m[23]-/.test(page.url()), 'the link opens the task'); eq(errs, [], p + ' has no errors'); await ctx.close();
       }
       const r = await open('/sql/index.html?path=junior#m3-recap:0'); await r.page.waitForSelector('#stage-body'); ok(await r.page.locator('.badge.locked').count() === 1 && /0 of \d+ tasks solved/i.test(await r.page.locator('.badge').innerText()) && !(await get(r.page, 'dep.sql.v1')).awarded['recap:m3-recap'], 'opening a recap by link gives no badge'); ok(await r.page.locator('.recap .notes li').count() > 3, 'and its notes are open for revision'); await r.ctx.close();
+    },
+    async () => {   /* help comes first and the right answer second: the state has to say so */
+      const { page, ctx, errs } = await open('/sales-report/index.html?path=all#m2-fix:0'); await page.click('[data-sl="ready"]');
+      const k = await page.evaluate(() => LAB.real.tasks[LAB.chapters.flatMap(c => c.scenes).find(s => s.id === 'm2-fix').key].ready.findIndex(q => !q.bad.length)); await page.click('[data-sl="pick"][data-k="' + k + '"]');
+      eq((await get(page, 'dep.sales-report.v1')).ev['m2-fix'].s, 'help', 'a right query that you chose is Solved with help'); eq(errs, [], 'no errors in the case'); await ctx.close();
+      const q = await open('/python/index.html?path=all#welcome:0'), ids = await q.page.evaluate(() => LAB.chapters.flatMap(c => c.scenes).filter(s => s.type === 'challenge').slice(0, 2).map(s => s.id));
+      for (const [id, hint, want] of [[ids[0], true, 'help'], [ids[1], false, 'solo']]) {
+        await q.page.evaluate(h => { location.hash = h; }, id + ':0'); await q.page.waitForFunction(x => document.querySelector('.chal [data-c="sol"]') && document.querySelector('.scene-foot, .foot-note, #stage-body').closest('main, body').innerText.includes('python/' + x), id);
+        if (hint) await q.page.click('[data-c="hint"]'); await q.page.click('[data-c="sol"]'); await q.page.click('[data-c="got"]');
+        eq((await get(q.page, 'dep.python.v1')).ev[id].s, want, 'a round on paper ' + (hint ? 'after a hint is Solved with help' : 'without a hint is Solved independently'));
+      }
+      eq(q.errs, [], 'no errors in the coding rounds'); await q.ctx.close();
     },
     async () => {   /* a word is explained where you are, with rows, and you keep your place */
       const { page, ctx, errs } = await open('/sales-report/index.html?path=all#m1-grain:1', null, { width: 320, height: 800 }); const w = page.locator('.words'); await w.waitFor();
