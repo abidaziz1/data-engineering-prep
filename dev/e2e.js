@@ -37,7 +37,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
     items: s.items && s.items.length, steps: s.steps && s.steps.map(x => ({ on: (x.on || []).length, upto: x.upto, lines: !!x.lines, run: !!x.run, tabs: (x.tabs || []).length })),
     rows: s.rows && s.rows.length, pts: s.pts && s.pts.length, long: !!s.long, fu: s.fu && s.fu.length, hints: s.hints && s.hints.length, result: !!s.result, resultRows: s.result && s.result.rows.length,
     after: !!s.after, nlines: typeof s.lines === 'function' ? s.lines().length : (s.lines && s.lines.length), checks: s.checks && s.checks.length, prevent: s.prevent && s.prevent.length,
-    sections: s.sections && s.sections.length, qid: s.qid, goals: s.goals && s.goals.length, itemsN: s.items && s.items.length, kind: s.kind, t: s.t
+    sections: s.sections && s.sections.length, qid: s.qid, goals: s.goals && s.goals.length, itemsN: s.items && s.items.length, kind: s.kind, t: s.t, task: !!s.task
   }))));
   const go = async key => { await page.evaluate(k => { location.hash = k; }, key); await page.waitForTimeout(25); };
   const q = (sel) => page.$$(sel);
@@ -161,7 +161,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
     }
     if (s.type === 'recap') {
       ok(await cnt('.badge') === 1, where + ' shows the badge');
-      ok(!!(await state()).awarded['recap:' + s.id], where + ' awards XP once');
+      /* The badge needs solved tasks. This run solves every scene type above, but not a lab that is a task of its own (task: true): there the badge must stay locked. The course's own browser check solves those. */
+      const left = S.some(x => x.ch === s.ch && x.task), st = await state();
+      ok(!!st.awarded['recap:' + s.id] === !left && await cnt('.badge.locked') === (left ? 1 : 0), where + (left ? ' keeps the badge locked while a lab task is open' : ' awards XP once'));
     }
   }
   // ---------- dbt only: the labs must reproduce what dbt really did ----------
@@ -1774,8 +1776,11 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
   }
 
   // score screen counts every mock question on the path
-  await go('mock-score:0');
-  ok(await cnt('.ring') === 1 && await cnt('.srow') === S.filter(x => x.type === 'mock').length, 'scorecard lists every boss question');
+  const mocks = S.filter(x => x.type === 'mock').length;
+  if (mocks) {
+    await go('mock-score:0');
+    ok(await cnt('.ring') === 1 && await cnt('.srow') === mocks, 'scorecard lists every boss question');
+  }
 
   // ---------- the app itself ----------
   const firstScene = S.find(x => x.ch === 'm1' && x.type !== 'intro');

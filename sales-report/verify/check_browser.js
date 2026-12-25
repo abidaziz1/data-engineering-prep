@@ -151,6 +151,31 @@ global.window = global; (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'js
     await p.context().close();
   };
 
+  jobs.badges = async () => {   /* each badge stays locked until the last task of its mission is solved, and then it is there */
+    const p = await open('m1-recap'), at = async key => { await p.evaluate(k => { location.hash = k; }, key); await p.waitForTimeout(80); };
+    const plan = await p.evaluate(() => ['m1', 'm2', 'm3', 'm4'].map(m => ({ m, tasks: LAB.app.tasks(m + '-recap').map(t => { const c = LAB.chapters.flatMap(x => x.scenes).find(x => x.id === t.id); return { id: c.id, type: c.type, kind: c.kind, key: c.key, ok: c.ok, bad: [].concat(c.bad)[0], best: c.best, n: (c.items || []).length }; }) })));
+    const solve = async t => {
+      await at(t.id + ':0');
+      if (t.type === 'quiz') await p.click('.opt[data-k="' + t.ok + '"]');
+      else if (t.type === 'incident') await p.click('.opt[data-k="' + t.best + '"]');
+      else if (t.type === 'bug') await p.click('.code:not(.fixc) .ln.clk[data-n="' + t.bad + '"]');
+      else if (t.type === 'order') { for (let k = 0; k < t.n; k++) await p.click('.chip-btn[data-o="' + k + '"]'); }
+      else if (t.kind === 'sqltask') await p.sql(REAL.tasks[t.key].ref);
+      else if (t.kind === 'pick') await p.click('[data-act=row][data-k="2"]');
+      else if (t.kind === 'gate') { await p.check('[data-chk=total]'); await p.check('[data-chk=unique]'); await p.click('[data-act=gate]'); }
+      else ok(false, 'this check knows no way to solve ' + t.id);
+    };
+    for (const { m, tasks } of plan) {
+      ok(tasks.length >= 2, m + ' has tasks: ' + tasks.length);
+      for (let k = 0; k <= tasks.length; k++) {
+        await at(m + '-recap:0'); const locked = await p.locator('.badge.locked').count(), done = k === tasks.length, said = await p.locator('.badge-t').innerText();
+        ok(locked === (done ? 0 : 1) && (done ? /earned/i.test(said) : said.toLowerCase().includes(k + ' of ' + tasks.length + ' tasks')) && !!(await p.evaluate(id => LAB.app.state.awarded['recap:' + id], m + '-recap')) === done, m + ' after ' + k + ' of ' + tasks.length + ' tasks: ' + said);
+        if (!done) await solve(tasks[k]);
+      }
+    }
+    await p.context().close();
+  };
+
   await Promise.all(Object.keys(jobs).map(k => jobs[k]().catch(e => ok(false, k + ' stopped: ' + e.message.split('\n')[0]))));
   // the links to other lessons open the screen they name
   const p = await open('m5-next'), links = await p.$$eval('.nexts a', a => a.map(x => x.href)); ok(links.length === 6, 'six links');
