@@ -2,7 +2,19 @@
 
 Review branch: `claude/first-release-pilot`. The public site still runs commit `1462e7b`. Nothing on this branch is published until you merge it into `claude/snowflake-tutorial`.
 
-To try it, open `index.html` from a checkout of the branch, or start a small server in the folder with `python3 -m http.server` and open `http://localhost:8000`.
+To try it, get the branch:
+
+```bash
+git clone --depth 1 -b claude/first-release-pilot https://github.com/abidaziz1/data-engineering-prep.git dep-review
+```
+
+Start a small server, then open `http://localhost:8000`:
+
+```bash
+cd dep-review && python3 -m http.server 8000
+```
+
+You can also double-click `index.html`. Everything works that way except typed SQL in the new case, because browsers do not start that engine from a plain file. The ready queries still work.
 
 ## What I found
 
@@ -78,13 +90,13 @@ You can check these in the Hostinger account without sharing a password: the ren
 - I did not open the public site, because this environment blocks its address. GitHub's deployment record names commit `1462e7b`.
 - The CDC project was not installed from zero, so its page says that the setup time is not measured. The ELT and lakehouse projects were.
 - Vendor claims: AWS prices, Fabric, Delta Lake and Iceberg defaults were checked on 25 December 2026. Other courses say "No review of the vendor pages is recorded".
-- **Left for after the trial:** a translation (learners choose the language), video clips, more cases (a doubled load, a late event after a deletion, an expensive cloud query) and a wider redesign.
+- **Left for after the trial:** a translation (learners choose the language), video clips, more cases (a late event after a deletion, a cloud query that scanned too much, and a full case about a doubled load, which has only a short incident now) and a wider redesign.
 
 ## How to roll back
 
 Before you merge, there is nothing to undo: close or delete the branch.
 
-After a merge, undo the merge commit and push. GitHub Pages publishes the old site again.
+After a merge through a pull request, open that pull request on GitHub and press **Revert**, then merge the pull request that GitHub makes for you. GitHub Pages publishes the old site again. The same thing on the command line, for a merge commit:
 
 ```bash
 git revert -m 1 <merge commit>

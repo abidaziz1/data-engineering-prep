@@ -100,6 +100,12 @@ A small tag on a screen shows whether it belongs only to Senior or Extra. Times 
 
 It works from `file://` and from any web server, because every path is relative and there are no modules.
 
+There is one exception. In the sales report case you can type your own SQL, and browsers do not start that engine from a plain file. Choose a ready query there, or start a small server in the folder and open `http://localhost:8000`:
+
+```bash
+python3 -m http.server 8000
+```
+
 ## Publish on GitHub Pages
 
 1. Merge updates into `claude/snowflake-tutorial`, this repository's default branch.

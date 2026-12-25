@@ -15,10 +15,30 @@ One person can fill two lines. Pay for their time, for example with a gift card.
 
 ## Before you start
 
-- Send the review version, not the public site. They use their own device and their own settings.
+- They use the review version on their own device, with their own settings. The next section says how they open it.
 - Say this: "We are testing the page, and not you. Please say aloud what you think. I will not help, because I want to see where the page fails. You can stop at any time."
 - Ask before you record. Write no names. Delete a recording after two weeks.
 - Start with an empty browser profile or a private window, so no old progress shows.
+
+## How they open the review version
+
+The branch has no web address of its own, and that keeps the public site safe. If you sit in the same room, your computer can serve it to their phones. Get the branch once:
+
+```bash
+git clone --depth 1 -b claude/first-release-pilot https://github.com/abidaziz1/data-engineering-prep.git dep-review
+```
+
+Start the server and leave the window open:
+
+```bash
+cd dep-review && python3 -m http.server 8000
+```
+
+On that computer, open `http://localhost:8000/?notrack=1`. On a phone in the same Wi-Fi, open `http://ADDRESS:8000/?notrack=1` and put the network address of the computer in place of ADDRESS. The network settings show it, for example `192.168.1.20`. `?notrack=1` keeps the trial out of your visitor numbers.
+
+Do not send the files themselves. A page that is opened as a file cannot start the SQL engine, so your testers would only see the ready queries.
+
+If someone is far away, you have two choices. Watch over a video call while they use your shared screen, which tells you less about their own device. Or give the branch a temporary address with a second free Vercel project. That is a change in your account, so it is your decision.
 
 ## Beginners, 25 minutes
 
