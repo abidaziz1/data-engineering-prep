@@ -559,3 +559,48 @@ button.ln.bugline{background:#FECACA}
 .badge.locked svg{opacity:.75}
 .mh3{margin:1.1rem 0 .3rem;font-size:1.1rem}
 @media (max-width:480px){.path-chip{order:5}.scorebig{flex-wrap:wrap}}
+
+/* ---------- the SQL lab and the work note (shared/js/sql-lab.js, shared/js/note.js) ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sqllab [hidden],.notelab [hidden]{display:none!important}
+.sl-lead{font-weight:600;margin:.4rem 0 .6rem}
+.sl-see{border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:.35rem .8rem;margin:.6rem 0}
+.sl-see summary,.sl-why summary{cursor:pointer;font-weight:800;min-height:1.8rem;padding:.15rem 0}
+.sl-tabs{padding-bottom:.5rem}
+@media (min-width:1000px){.sl-tabs{columns:2;column-gap:1.2rem}.sl-tabs .sl-tn{break-after:avoid}.sl-tabs .tbl-wrap{break-inside:avoid}}
+.sl-tn{margin:.6rem 0 .25rem;font:800 1rem Manrope,sans-serif}.sl-tn span{font-weight:600;color:var(--ink2);font-size:.9rem}
+.sl-mode{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0 .5rem}
+.sl-label{display:block;font-weight:800;margin:.2rem 0}
+.sl-edit{display:block;width:100%;box-sizing:border-box;font:600 1rem/1.55 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.6rem .8rem;resize:vertical;white-space:pre;overflow-x:auto;tab-size:2}
+.sl-edit:focus-visible,.notelab textarea:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+.sl-d{margin:.35rem 0;font-size:.92rem;font-weight:600;color:var(--ink2)}
+.sl-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}.sl-btns .btn-run{margin-left:0;min-height:2.4rem}
+.sl-btns .btn-run:disabled{background:#475569;cursor:progress}
+.sl-state{min-height:1.5rem;font-weight:700;margin:.3rem 0}
+.sl-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:.7rem}
+.sl-item{border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:.55rem .7rem;min-width:0;display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
+.sl-name{font-weight:800}
+.sl-pre{margin:0;width:100%;box-sizing:border-box;overflow-x:auto;background:#F8FAFC;border:2px solid #CBD5E1;border-radius:8px;padding:.45rem .6rem;font:500 .88rem/1.5 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.sl-item .sl-pre{flex:1}
+.sl-out:focus{outline:none}
+.sl-h{font:800 1.08rem Manrope,sans-serif;margin:.8rem 0 .35rem}
+.sl-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:.4rem 1rem}
+.sl-pair>div{min-width:0}.sl-pair h4{margin:.2rem 0;font:800 1rem Manrope,sans-serif}
+.sl-none{font-weight:600;margin:.2rem 0}
+.sl-sets{list-style:none;margin:.3rem 0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.sl-sets>li{border:2.5px solid var(--ink);border-radius:10px;padding:.4rem .7rem;background:#fff;font-weight:600}
+.sl-sets>li>b{display:inline-block;min-width:3.6rem}.sl-sets>li.ok{background:#DCFCE7}.sl-sets>li.no{background:#FEF2F2}
+.sl-why p{margin:.3rem 0}
+.sqllab .lab-out,.lab .lab-out{display:flex;flex-wrap:wrap;gap:.6rem}
+.sqllab .big{flex:1 1 8rem;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.4rem .8rem;box-shadow:0 3px 0 var(--ink)}
+.sqllab .big b{display:block;font:800 1.5rem Manrope,sans-serif}.sqllab .big span{font-size:.92rem;font-weight:700;color:var(--ink2)}
+.sqllab .big.good{background:#DCFCE7}.sqllab .big.bad{background:#FEE2E2}
+.sqllab .tbl tr.dup td{background:#FEE2E2;font-weight:800}
+.nf{margin:.2rem 0 .8rem}.nf label{display:block;font:800 1.05rem Manrope,sans-serif}.nf p{margin:.1rem 0 .3rem;font-weight:600;color:var(--ink2)}
+.notelab textarea{display:block;width:100%;box-sizing:border-box;font:500 1rem/1.5 'DM Sans',sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:.5rem .7rem}
+.note-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow-y:auto}
+.typeit{margin-top:.7rem;font-weight:600}
+.typeit summary{cursor:pointer;font-weight:800;min-height:1.7rem}
+.typeit textarea{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;font:500 1rem/1.5 'DM Sans',sans-serif;border:2.5px solid var(--ink);border-radius:10px;padding:.5rem .7rem;color:var(--ink);background:#fff}
+.yours{border:2.5px dashed var(--ink);border-radius:12px;background:#fff;padding:.5rem .8rem;margin:.6rem 0}
+.yours p{margin:.2rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}

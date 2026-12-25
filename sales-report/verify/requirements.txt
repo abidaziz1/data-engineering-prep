@@ -1,0 +1,4 @@
+# python3 -m venv .venv && .venv/bin/pip install -r sales-report/verify/requirements.txt
+# PostgreSQL 16 server programs must be installed too (initdb and pg_ctl).
+duckdb==2.0.1
+psycopg[binary]

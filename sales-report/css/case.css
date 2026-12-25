@@ -1,0 +1,48 @@
+/* Styles for the sales report case. The shared engine and the SQL lab are in shared/css/app.css. */
+:root{--blue:#4338CA;--blue-bg:#E0E7FF}
+a.logo{background:#4338CA}
+a.logo:hover{background:#3730A3}
+.wsbar span:nth-child(1) b{font-size:0}.wsbar span:nth-child(1) b::after{content:"User";font-size:1rem}
+.wsbar span:nth-child(2) b{font-size:0}.wsbar span:nth-child(2) b::after{content:"Engine";font-size:1rem}
+.wsbar span:nth-child(3) b{font-size:0}.wsbar span:nth-child(3) b::after{content:"Database";font-size:1rem}
+.lab{display:flex;flex-direction:column;gap:.7rem}
+.lab .lab-out{display:flex;flex-wrap:wrap;gap:.6rem}
+.lab .big{flex:1 1 8rem;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.4rem .8rem;box-shadow:0 3px 0 var(--ink)}
+.lab .big b{display:block;font:800 1.5rem Manrope,sans-serif}.lab .big span{font-size:.92rem;font-weight:700;color:var(--ink2)}
+.lab .big.good{background:#DCFCE7}.lab .big.bad{background:#FEE2E2}.lab .big.warn{background:#FEF3C7}
+.lab-h{font:800 1.08rem Manrope,sans-serif;margin:.3rem 0 .1rem}
+.choice{display:flex;flex-wrap:wrap;gap:.5rem}
+.choice .btn-sm{min-height:2.4rem}.choice .btn-sm.on{background:#FEF3C7;box-shadow:0 3px 0 var(--ink)}
+.lab .callout{margin:0}
+
+/* one order, its payments and the rows that the report writes */
+.twice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.8rem 1.2rem;align-items:start}
+.tw-card{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:.5rem .8rem;box-shadow:0 3px 0 var(--ink)}
+.tw-card h3{margin:0 0 .2rem;font:800 1.02rem Manrope,sans-serif}.tw-card p{margin:0;font-weight:600}
+.tw-card .amt{font:800 1.35rem Manrope,sans-serif}
+.tw-pay{display:flex;flex-direction:column;gap:.5rem}
+.tw-pay .tw-card{border-style:dashed;box-shadow:none;background:#F8FAFC}
+.tw-pay .tw-card.on{border-style:solid;background:#FEF3C7;box-shadow:0 3px 0 var(--ink)}
+.tw-pay .tag{display:inline-block;font-weight:800;font-size:.92rem;margin-top:.15rem}
+.lab .tbl tr.dup td{background:#FEE2E2;font-weight:800}
+.lab .tbl tr.off td{background:#F1F5F9;color:#475569;text-decoration:line-through}
+.lab .tbl tr.off td:first-child{text-decoration:none}
+.lab .tbl tr.hit td{background:#FEF3C7;font-weight:800}
+.picklab .tbl td{vertical-align:middle}
+.picklab .tbl .btn-sm{min-height:2.2rem;white-space:nowrap}
+@media (max-width:640px){.picklab .tbl th,.picklab .tbl td{padding-left:.45rem;padding-right:.45rem}}
+
+/* the gate */
+.checks{display:flex;flex-direction:column;gap:.4rem;margin:0;padding:0;border:0;min-width:0}
+.checks legend{font:800 1.05rem Manrope,sans-serif;padding:0;margin-bottom:.3rem}
+.checks label{display:flex;gap:.6rem;align-items:flex-start;border:2.5px solid var(--ink);border-radius:10px;background:#fff;padding:.4rem .7rem;font-weight:700;cursor:pointer}
+.checks label:has(input:checked){background:#E0E7FF}
+.checks input{width:1.3rem;height:1.3rem;flex:none;margin:.1rem 0 0}
+.checks small{display:block;font-size:.92rem;font-weight:600;color:var(--ink2)}
+.verd{font-weight:800}
+
+/* links to the same problem in other tools */
+.nexts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:.7rem;list-style:none;margin:0;padding:0}
+.nexts li{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:.6rem .8rem;box-shadow:0 3px 0 var(--ink);display:flex;flex-direction:column;gap:.25rem}
+.nexts a{font:800 1.05rem Manrope,sans-serif;color:#3730A3}.nexts p{margin:0;font-weight:600}.nexts small{font-size:.92rem;font-weight:700;color:var(--ink2)}
+@media (max-width:640px){.twice{grid-template-columns:minmax(0,1fr)}}

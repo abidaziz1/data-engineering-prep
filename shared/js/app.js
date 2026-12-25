@@ -19,7 +19,7 @@
   ];
   var DEFAULT_TRACK = CFG.defaultTrack || TRACKS[Math.min(1, TRACKS.length - 1)].id;
 
-  var DEFAULTS = { frame: null, xp: 0, seen: {}, ans: {}, ticks: {}, grades: {}, awarded: {}, ev: {}, track: DEFAULT_TRACK, scale: 1, chosen: false, still: false };
+  var DEFAULTS = { frame: null, xp: 0, seen: {}, ans: {}, ticks: {}, grades: {}, awarded: {}, ev: {}, notes: {}, track: DEFAULT_TRACK, scale: 1, chosen: false, still: false };
   var saved = LAB.store.get(KEY, null) || {};
   var state = {};
   Object.keys(DEFAULTS).forEach(function (k) { state[k] = saved[k] !== undefined ? saved[k] : JSON.parse(JSON.stringify(DEFAULTS[k])); });
@@ -250,7 +250,7 @@
     if (!refresh && !keepDom) { body.innerHTML = ''; body.classList.remove('dual', 'has-result'); A.gctl = null; A.gctlScene = null; }
 
     /* header of the stage */
-    var segKey = sc.type === 'intro' ? 'meta' : (r.seg || 'see');
+    var segKey = sc.type === 'intro' ? 'meta' : sc.task ? 'try' : (r.seg || 'see');        /* a lab that you solve is a TRY screen */
     var ch = LAB.chapters[f.ch];
     var inCh = frames.filter(function (x) { return x.ch === f.ch; });
     var posIn = inCh.indexOf(f) + 1;

@@ -292,16 +292,21 @@
     };
   }
 
+  /* an answer that you type in place of saying it. It is kept until you leave the page, and never saved or sent. */
+  function typing(A, id) { return '<details class="typeit"' + (A.local['typed:' + id] ? ' open' : '') + '><summary>I would rather write it</summary><label>Your answer. It stays on this page and is not saved.<textarea rows="4" data-typed="' + esc(id) + '">' + esc(A.local['typed:' + id] || '') + '</textarea></label></details>'; }
+  function typed(A, id) { var t = (A.local['typed:' + id] || '').trim(); return t ? '<div class="yours"><b>What you wrote</b><p>' + esc(t) + '</p></div>' : ''; }
+  function bindTyping(box, A) { var t = box.querySelector('[data-typed]'); if (t) t.oninput = function () { A.local['typed:' + t.getAttribute('data-typed')] = t.value; }; }
+
   R.qa = {
     sec: 60, seg: 'say',
     steps: function () { return 3; },
     say: function (s, i) {
-      return [s.say || 'Interview question. Answer out loud before you look at anything. That one habit is worth more than reading ten model answers.',
+      return [s.say || 'Interview question. Answer it before you look at anything: say it out loud, or write it down. That one habit is worth more than reading ten model answers.',
         'This is the version to aim for. It names the tools and gives a reason for each choice. Tick the points you covered.',
         'Interviewers love follow-ups. Open each one and say your answer first. The warning box shows the mistake I hear most often.'][i];
     },
     mood: function (s, i) { return i === 0 ? 'think' : 'happy'; },
-    hint: function (s) { return 'Say it out loud, then press Next.'; },
+    hint: function (s) { return 'Say it or write it, then press Next.'; },
     nextLabel: function (s, i) { return i === 0 ? 'Show the model answer' : (i === 1 ? 'Show follow-ups' : null); },
     render: function (box, s, i, A) {
       var h = '';
@@ -310,13 +315,13 @@
         h += '<div class="qa-ask"><div class="who"><span class="who-badge">INTERVIEWER</span>' + (s.tag ? '<span class="tagchip">' + esc(s.tag) + '</span>' : '') + '</div>' +
           '<h2 class="qtext big">&ldquo;' + md(s.q) + '&rdquo;</h2>' +
           '<div class="think"><b>Your turn.</b> Say your answer out loud. Aim for about ' + secs + ' seconds.' +
-          '<div class="timer"><button type="button" class="btn-sm" data-q="timer">Start ' + secs + '-second timer</button><span class="timer-bar"><i></i></span><span class="timer-out"></span></div></div>' +
+          '<div class="timer"><button type="button" class="btn-sm" data-q="timer">Start ' + secs + '-second timer</button><span class="timer-bar"><i></i></span><span class="timer-out"></span></div>' + typing(A, s.id) + '</div>' +
           '<div class="expect"><b>Cover ' + s.pts.length + ' things.</b> Coach will list them on the next screen.</div></div>';
       } else if (i === 1) {
         var mode = A.local['qm:' + s.id] || 'short';
         var ticks = A.state.ticks[s.id] || (A.state.ticks[s.id] = {});
         var cnt = Object.keys(ticks).filter(function (k) { return ticks[k]; }).length;
-        h += '<div class="qa-mini">&ldquo;' + md(s.q) + '&rdquo;</div>';
+        h += '<div class="qa-mini">&ldquo;' + md(s.q) + '&rdquo;</div>' + typed(A, s.id);
         h += '<div class="tabs2"><button type="button" class="tg' + (mode === 'short' ? ' on' : '') + '" data-q="mode" data-v="short">' + (s.shortLabel || '60-second answer') + '</button>' +
           (s.long ? '<button type="button" class="tg' + (mode === 'long' ? ' on' : '') + '" data-q="mode" data-v="long">2-minute answer</button>' : '') + '</div>';
         h += '<div class="answer">' + mdb(mode === 'long' && s.long ? s.long : s.short) + '</div>';
@@ -333,7 +338,7 @@
         if (s.real) h += '<div class="callout tip"><b>Make it yours.</b> ' + md(s.real) + '</div>';
       }
       box.innerHTML = h;
-      if (i === 0) timerBox(box, A, secs);
+      if (i === 0) { timerBox(box, A, secs); bindTyping(box, A); }
       Array.prototype.forEach.call(box.querySelectorAll('[data-q="mode"]'), function (b) {
         b.onclick = function () { A.local['qm:' + s.id] = b.getAttribute('data-v'); A.render(true); };
       });
@@ -370,14 +375,14 @@
       var h;
       if (i === 0) {
         h = '<div class="qa-ask boss"><div class="who"><span class="who-badge">BOSS ROUND ' + s.k + ' / ' + s.of + '</span><span class="tagchip">' + esc(q.tag || '') + '</span></div>' +
-          '<h2 class="qtext big">&ldquo;' + md(q.q) + '&rdquo;</h2><div class="think"><b>No notes.</b> 90 seconds.<div class="timer"><button type="button" class="btn-sm" data-q="timer">Start 90-second timer</button><span class="timer-bar"><i></i></span><span class="timer-out"></span></div></div></div>';
+          '<h2 class="qtext big">&ldquo;' + md(q.q) + '&rdquo;</h2><div class="think"><b>No notes.</b> 90 seconds.<div class="timer"><button type="button" class="btn-sm" data-q="timer">Start 90-second timer</button><span class="timer-bar"><i></i></span><span class="timer-out"></span></div>' + typing(A, 'm:' + s.qid) + '</div></div>';
       } else {
-        h = '<div class="qa-mini">&ldquo;' + md(q.q) + '&rdquo;</div><div class="answer">' + mdb(q.short) + '</div><div class="pts"><div class="pts-h">Points to hit</div>' +
+        h = '<div class="qa-mini">&ldquo;' + md(q.q) + '&rdquo;</div>' + typed(A, 'm:' + s.qid) + '<div class="answer">' + mdb(q.short) + '</div><div class="pts"><div class="pts-h">Points to hit</div>' +
           q.pts.map(function (p) { return '<div class="chk static"><span>' + md(p) + '</span></div>'; }).join('') + '</div>' +
           '<div class="rate big"><span>Rate your answer. This is practice feedback for you.</span><button type="button" class="btn-sm' + (g === 3 ? ' on' : '') + '" data-g="3">Clear</button><button type="button" class="btn-sm' + (g === 2 ? ' on' : '') + '" data-g="2">Partly</button><button type="button" class="btn-sm' + (g === 1 ? ' on' : '') + '" data-g="1">Missed</button></div>';
       }
       box.innerHTML = h;
-      if (i === 0) timerBox(box, A, 90);
+      if (i === 0) { timerBox(box, A, 90); bindTyping(box, A); }
       Array.prototype.forEach.call(box.querySelectorAll('[data-g]'), function (b) {
         b.onclick = function () {
           A.state.grades['m:' + s.qid] = +b.getAttribute('data-g');
