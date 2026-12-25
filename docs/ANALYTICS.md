@@ -86,7 +86,7 @@ Campaign tags on a library landing are not automatically carried into a later un
 
 ## Privacy boundary
 
-- Do Not Track, Global Privacy Control and a saved `dep.notrack=1` opt-out disable tracking. `?notrack=1` saves the opt-out, and `?notrack=0` removes it; browser privacy signals still take precedence. Existing course tabs react to a cross-tab saved opt-out. Removing the preference requires reloading those tabs to resume eligible measurement.
+- Do Not Track, Global Privacy Control and a saved `dep.notrack=1` opt-out disable tracking. `?notrack=1` saves the opt-out. Only the button on `shared/analytics.html` removes it, so a shared link cannot switch counting back on. Browser privacy signals still take precedence. Existing course tabs react to a cross-tab saved opt-out. Removing the preference requires reloading those tabs to resume eligible measurement.
 - Localhost, loopback and `file://` browsing are excluded. The test-only `LAB_ANALYTICS.force` host override never overrides browser privacy signals or opt-out.
 - No answers, selected options, grades, checklist ticks, question IDs, code, form contents or saved learning-state objects are transmitted. Hooks send only a fixed activity category.
 - The provider's current `get_data()` serializer independently includes URL query text. Before queued hits are flushed, the integration wraps that serializer to replace `.q` with the strict campaign allowlist and `.r` with the referrer's origin. Cleaning the page path alone would not protect query text. URL fragments are not used as page paths.

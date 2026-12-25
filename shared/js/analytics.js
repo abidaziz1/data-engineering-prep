@@ -1,6 +1,7 @@
 /* Aggregate analytics for the static library, using the existing GoatCounter account.
    No cookies, user IDs, answers, grades, code or saved learning state are sent.
-   DNT, Global Privacy Control and ?notrack=1 disable collection. ?notrack=0 opts in.
+   DNT, Global Privacy Control and ?notrack=1 disable collection. A link can only switch counting off:
+   the saved opt-out is removed with the button on shared/analytics.html and in no other way.
    Session events are deduplicated in this tab for 30 minutes of inactivity; these
    are aggregate navigation reach signals, not verified learning or a person-level funnel.
    Read shared/analytics.html and docs/ANALYTICS.md for definitions and limits. */
@@ -24,11 +25,11 @@
   var session = { v: 2, last: 0, sent: {}, engaged: {} };
   function now() { return typeof cfg.now === 'function' ? cfg.now() : Date.now(); }
   function opt(op, value) {
-    try { if (op === 'get') return localStorage.getItem(OPT); if (op === 'set') localStorage.setItem(OPT, value); else localStorage.removeItem(OPT); } catch (e) { /* privacy storage may be blocked */ }
+    try { if (op === 'get') return localStorage.getItem(OPT); localStorage.setItem(OPT, value); } catch (e) { /* privacy storage may be blocked */ }
     return null;
   }
   var query = /[?&]notrack=(\d)(?:&|$)/.exec(location.search);
-  if (query) { if (query[1] === '1') opt('set', '1'); else if (query[1] === '0') opt('del'); }
+  if (query && query[1] === '1') opt('set', '1');
   function allowed() {
     if (!/^[a-z0-9-]+$/i.test(code || '')) return false;
     if (opt('get') === '1' || query && query[1] === '1') return false;
@@ -202,7 +203,7 @@
     var footer = document.querySelector('body > footer');
     if (!footer || tut) return;
     footer.appendChild(document.createTextNode(' This site counts visits and aggregate learning interactions with GoatCounter, without cookies. '));
-    var a = document.createElement('a'); a.href = privacyPage(); a.textContent = 'Analytics and privacy'; footer.appendChild(a);
+    if (!footer.querySelector('a[href$="shared/analytics.html"]')) { var a = document.createElement('a'); a.href = privacyPage(); a.textContent = 'Analytics and privacy'; footer.appendChild(a); }
     footer.appendChild(document.createTextNode(' Add ?notrack=1 to the address to opt out.'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice); else notice();

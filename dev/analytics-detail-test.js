@@ -201,8 +201,11 @@ function fixture(url) {
         await C.call('interaction','lab');
         equal((await C.hits()).length,0,'disabled interaction sends nothing');
       }
-      const C=await setup({storedOptout:true,url:base+'aws/index.html?notrack=0'});
-      check(await C.page.evaluate(()=>LAB.analytics.active),'explicit opt-in clears stored opt-out');
+      const K=await setup({storedOptout:true,url:base+'aws/index.html?notrack=0'});
+      equal(await K.page.evaluate(()=>LAB.analytics.active),false,'a link cannot clear the stored opt-out');
+      equal(K.vendorRequests(),0,'no third-party script after ?notrack=0 over a stored opt-out');
+      const C=await setup({url:base+'aws/index.html?notrack=0'});
+      check(await C.page.evaluate(()=>LAB.analytics.active),'without a stored opt-out, ?notrack=0 changes nothing');
       await C.page.goto(base+'aws/index.html?notrack=1');
       await C.page.goto(base+'aws/index.html');
       equal(await C.page.evaluate(()=>LAB.analytics.active),false,'opt-out persists into next document');

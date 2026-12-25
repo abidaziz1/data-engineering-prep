@@ -146,7 +146,7 @@ const STUB = 'window.goatcounter = { get_data: function(o) { return { p:o.path, 
     await t.ctx.close();
   }
 
-  // 8. ?notrack=1 sticks, ?notrack=0 undoes it
+  // 8. ?notrack=1 sticks, no link undoes it, and the button on the privacy page does
   {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -157,7 +157,9 @@ const STUB = 'window.goatcounter = { get_data: function(o) { return { p:o.path, 
     ok((await count('/aws/index.html')) > 0, 'notrack: counted at first');
     same(await count('/aws/index.html?notrack=1'), 0, 'notrack=1: nothing counted');
     same(await count('/aws/index.html'), 0, 'notrack: still nothing on the next visit');
-    ok((await count('/aws/index.html?notrack=0')) > 0, 'notrack=0: counting is back');
+    same(await count('/aws/index.html?notrack=0'), 0, 'notrack=0: a link cannot switch counting back on');
+    await page.goto(base + '/shared/analytics.html'); await page.click('#enable');
+    ok((await count('/aws/index.html')) > 0, 'the button on the privacy page: counting is back');
     await ctx.close();
   }
 
