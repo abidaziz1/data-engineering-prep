@@ -9,7 +9,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const name = process.argv[2] || 'snowflake', LANES = Math.max(1, +(process.argv[process.argv.indexOf('--lanes') + 1] || 0) || 4);
 const root = path.join(__dirname, '..');
 const storageKey = (fs.readFileSync(path.join(root, name, 'js', 'config.js'), 'utf8').match(/storageKey:\s*'([^']+)'/) || [])[1];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } };

@@ -26,10 +26,17 @@ One line stands out. The library asks for code 116 times and could judge it once
 | 2. Run Python in the Python rounds | 27 of 42 rounds run your code, in seven courses. Python loads on the first Run, about 6 MB. 15 rounds need Spark, DuckDB, a server or threads, stay on paper and say why | 877 checks. 135 runs in the browser gave the same result as on CPython | Done |
 | 3. SQL desk | One free page with 14 Brewline tables and 12 questions with checked rows. You can also run a whole script, on fresh tables every time. Your queries stay on your device and go into the progress file | 81 checks. Every answer gives the recorded rows on DuckDB and SQLite, and again in the browser | Done |
 | 4. Practice terminal | Eight jobs on CSV files and a load log, with `grep`, `sort`, `cut`, `uniq`, `find`, `chmod` and pipes. A typed-in answer is refused, because the same commands must work on a second day's files | About 280 lines compared with real bash (991 checks), and 196 checks of the jobs and the page | Done |
-| 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | A browser test cuts the connection and opens the course | Next |
-| 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | A test reads the head of every page | Planned |
+| 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | `node dev/offline-test.js`: the server is switched off, 72 checks, SQL and Python run, and `--walk` opens all 8,984 screens | Done |
+| 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | A test reads the head of every page | Next |
 | 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | The first run itself | Planned |
 | 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | Recorded on three engines, like the first case | Planned |
+
+What step 5 added:
+
+- The five fonts went from 419 KB to 137 KB. On a 400 kbit/s connection the sales report case can be used after 11.9 s instead of 14.4 s.
+- Pages that you open are saved on your device, and `offline/index.html` keeps whole courses. Everything together is about 30 MB.
+- The network comes first, so a new version shows at once. A copy is used when the network fails or says nothing for 5 seconds.
+- Not tried on a real phone, in Safari or in Firefox. To remove the worker later, follow `docs/OFFLINE.md`.
 
 Also done between steps 3 and 4: the mission map fits a 320 pixel screen, the terminal buttons wrap with large text, and a mission that has only reading screens gives a "Reading badge" instead of a "Practice badge".
 

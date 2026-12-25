@@ -24,7 +24,7 @@ const levelOf = (c, tid) => c.tracks.find(t => t.id === tid).level;
 {
   const lintSrc = fs.readFileSync(path.join(__dirname, 'lint-content.js'), 'utf8');
   const BANNED = eval(lintSrc.match(/const BANNED = (\/.*\/[a-z]*);/)[1]), EMOJI = eval(lintSrc.match(/const EMOJI = (\/.*\/[a-z]*);/)[1]);
-  ['index.html', 'paths/index.html', 'paths/paths.js', 'drill/index.html', 'drill/drill.js', 'desk/index.html', 'desk/desk.js', 'terminal/index.html', 'terminal/jobs.js', 'terminal/terminal.js', 'shared/js/hub.js', 'shared/js/lib.js'].forEach(f => {
+  ['index.html', 'paths/index.html', 'paths/paths.js', 'drill/index.html', 'drill/drill.js', 'desk/index.html', 'desk/desk.js', 'terminal/index.html', 'terminal/jobs.js', 'terminal/terminal.js', 'offline/index.html', 'offline/page.js', 'docs/OFFLINE.md', 'shared/js/hub.js', 'shared/js/lib.js'].forEach(f => {
     const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>/g, f.endsWith('.html') ? '' : '$&');
     let m;
     if ((m = text.match(BANNED))) ok(false, f + ': banned word "' + m[0] + '"');
@@ -35,7 +35,7 @@ const levelOf = (c, tid) => c.tracks.find(t => t.id === tid).level;
   });
 }
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 (async () => {
   const srv = http.createServer((req, res) => {

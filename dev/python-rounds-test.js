@@ -55,7 +55,7 @@ async function browsing(body) {
   const srv = await serve({}), browser = await chromium.launch(), errs = [];
   const open = async (course, o = {}) => {
     const ctx = await browser.newContext({ viewport: { width: o.w || 1280, height: o.h || 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); p.reqs = []; p.course = course;
-    ctx.on('request', r => p.reqs.push(r.url())); p.on('pageerror', e => errs.push(course + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !o.quiet) errs.push(course + ': ' + m.text()); });
+    ctx.on('request', r => { if (!r.serviceWorker()) p.reqs.push(r.url()); });   /* the worker that saves pages asks for the same file on the page's behalf */ p.on('pageerror', e => errs.push(course + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !o.quiet) errs.push(course + ': ' + m.text()); });
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) { /* no storage */ } }, 'dep.' + course + '.v1');
     p.at = async id => { await p.goto(srv.base + course + '/index.html#' + id + ':0'); await p.evaluate(h => { if (location.hash !== h) location.hash = h; }, '#' + id + ':0'); await p.waitForFunction(x => { const f = document.getElementById('stage-foot'); return f && f.innerText.endsWith('Lesson ' + x); }, course + '/' + id, { timeout: 15000 }); };
     p.lab = async id => { await p.at(id); await p.waitForSelector('.chal-lab[data-for="' + id + '"] .sl-edit', { state: 'attached', timeout: 15000 }); };

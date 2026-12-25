@@ -19,6 +19,7 @@ Five things sit above the tutorials. None of them needs a server, and what they 
   - **See where you stand** in each tutorial (solid, learning, missed) and how many days in a row you practiced.
 - **[Learning paths](paths/index.html).** Nine routes through the tutorials by role (Snowflake and dbt, lakehouse, streaming, AWS, Azure and Fabric, Google Cloud, the JVM, AI, foundations), with the junior or senior path to take in each tutorial, the hours, and the first step you have not finished. Each route opens with one small goal for the first session. Foundations comes first, and starts with the sales report.
 - **[SQL desk](desk/index.html).** The Brewline tables and a box for your SQL, on fresh tables every Run. Ask your own questions, or pick one of twelve and have your rows checked. SQLite runs in your browser, and nothing you type is sent. After a change to the tables or the questions, run `python3 dev/build_desk.py` (it needs `duckdb`, and it stops when DuckDB and SQLite give different rows).
+- **[Offline](offline/index.html).** Pages that you open are saved on your device, and you can keep whole courses before a trip. SQL and Python run offline too ([how it works](docs/OFFLINE.md)).
 - **[Brewline terminal](terminal/index.html).** Eight small jobs on CSV files and a load log, typed at a prompt: count rows, find a repeated order, catch a broken line, make a script runnable. The shell runs in your browser and knows about 20 commands. A test compares its output with real bash on the same files.
 - **[Projects](projects/index.html).** Three projects, each with two ways in: walk through it on the page, or run it on your computer (folder, setup time, sample input, expected output, a failure to repair, cleanup). Each one ends with a pack that you write and download: a README, the data model, test evidence and an incident note.
 
@@ -126,6 +127,7 @@ drill/                   the interview drill (index.html, drill.js) and data/<tu
 paths/                   the learning paths (index.html, paths.js: the routes are plain data)
 desk/                    the SQL desk (index.html, desk.js) and data.js, its tables and questions (written by dev/build_desk.py)
 terminal/                the Brewline terminal (index.html, terminal.js) and jobs.js, its pretend server; the shell is shared/js/shell.js
+offline/                 the page that keeps courses on the device; sw.js at the root does the saving
 projects/                index.html: how to run the three projects. Each folder beside it is one project
 shared/                  the teaching engine, used by every tutorial
   css/app.css              all styling for tutorials
@@ -397,6 +399,7 @@ node dev/build-library.js --check         # the generated library data is curren
 node dev/library-test.js                  # the front page, progress on the cards, the drill (a whole set and the repetition rules) and the paths, in a browser
 node dev/routes-test.js                   # every link of the pages above the tutorials, followed inside a project folder as on GitHub Pages, and the Play button
 node dev/search-test.js                   # what the search answers, in Node and in a browser, and every address that it can offer
+node dev/offline-test.js                  # saved pages, SQL and Python with the server switched off; --walk opens every screen against the file list
 node dev/access-test.js                   # axe, 320 pixels, 400% zoom, text at 200%, the keyboard, reduced motion and a slow connection
 node dev/practice-test.js                 # the coding rounds that run your code: every recorded answer again in the code of the page, then a browser that types
 node dev/evidence-test.js                 # the states of a task, the scale, the way back, the progress file, what ran, the projects page and the packs

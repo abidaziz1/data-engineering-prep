@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="Keep courses on your device and study them without a connection: on a train, on a flight or where the signal is poor.">
+  <title>Use the site without a connection</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
+  <link rel="stylesheet" href="../shared/css/hub.css">
+  <link rel="stylesheet" href="../shared/css/pages.css">
+  <link rel="stylesheet" href="offline.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="../index.html" title="Back to all tutorials" aria-label="DE, back to all tutorials">DE</a><b>Offline</b>
+    <nav class="toplinks" aria-label="Library"><a href="../index.html">All tutorials</a><a href="../desk/index.html">SQL desk</a></nav>
+  </header>
+  <main>
+    <div class="pagehead">
+      <h1>Study without a connection</h1>
+      <p>Pages that you open are saved on this device as you go. Before a trip, you can also keep whole courses here, including ones that you have not opened.</p>
+    </div>
+    <p class="offstate" id="state" role="status"></p>
+    <div id="list" hidden>
+      <div class="offrow"><button type="button" class="btn primary small" id="all">Keep everything</button><button type="button" class="btn small" id="wipe">Remove all saved pages</button></div>
+      <h2>Practice pages</h2>
+      <ul class="offlist" id="tools"></ul>
+      <h2>Courses</h2>
+      <ul class="offlist" id="courses"></ul>
+    </div>
+    <h2>Good to know</h2>
+    <ul>
+      <li>While you are online you get the newest version. A saved copy is used when the network does not answer.</li>
+      <li>SQL and Python run on your device, so they work offline once their course is saved. Python is the large one, about 7 MB, and every Python course shares it.</li>
+      <li>Your progress is kept apart from these copies. Removing them does not touch it.</li>
+      <li>A browser may delete saved pages when the device runs short of space.</li>
+    </ul>
+  </main>
+  <noscript><p class="msg err">This page needs JavaScript. Please enable it and reload.</p></noscript>
+  <script src="../shared/data/offline.js"></script>
+  <script src="../shared/js/offline.js"></script>
+  <script src="page.js"></script>
+  <script src="../shared/js/analytics.js"></script>
+</body>
+</html>

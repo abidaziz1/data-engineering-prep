@@ -6,7 +6,7 @@ const name = process.argv[2] || 'snowflake';
 const root = path.join(__dirname, '..');
 const cfgText = fs.readFileSync(path.join(root, name, 'js', 'config.js'), 'utf8');
 const storageKey = (cfgText.match(/storageKey:\s*'([^']+)'/) || [])[1];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 (async () => {
   const srv = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); } res.setHeader('Content-Type', types[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(res); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
