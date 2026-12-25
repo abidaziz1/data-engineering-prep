@@ -15,6 +15,13 @@
     form.hidden = false;
     window.FIND.mount({ input: $('#find'), out: $('#results'), status: $('#found'), clear: $('#find-clear'), src: 'shared/data/search.js', first: 'sales-report/index.html?path=junior#m1-see:0' });
     all('[data-try]').forEach(function (b) { b.addEventListener('click', function () { window.FIND.search(b.getAttribute('data-try')); $('#find').focus(); }); });
+    /* words handed over by the "page not found" page. They arrive after #, which is never sent to a server, and leave the address at once. */
+    var asked = /^#find=(.+)$/.exec(location.hash), words = '';
+    if (asked) {
+      try { words = decodeURIComponent(asked[1]).slice(0, 100).trim(); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      if (words) { window.FIND.search(words); $('#find').focus(); }
+    }
   }
 
   function has(c, scene) { return (';' + c.frames).indexOf(';' + scene + ',') >= 0; }

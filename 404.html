@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="That address does not exist on Data Engineering Prep. Find the page you meant.">
+  <title>Page not found | Data Engineering Prep</title>
+  <!-- This page is shown for a missing address at any depth, so every path here starts with the site's folder. -->
+  <link rel="icon" type="image/svg+xml" href="/data-engineering-prep/shared/assets/favicon.svg">
+  <link rel="stylesheet" href="/data-engineering-prep/shared/css/hub.css">
+  <style>#asked{overflow-wrap:anywhere}#guess a{font-weight:800}.ways{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:0;list-style:none}</style>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/data-engineering-prep/" title="Back to all tutorials" aria-label="DE, back to all tutorials">DE</a><b>Data Engineering Prep</b>
+  </header>
+  <main id="main">
+    <h1>That page is not here</h1>
+    <p id="asked"></p>
+    <div id="guess" hidden><h2>Did you mean one of these?</h2><ul></ul></div>
+    <form class="finder" id="seek" role="search" hidden><label for="q">Search the tutorials</label><div class="fbox"><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="submit" class="btn small">Search</button></div></form>
+    <ul class="ways">
+      <li><a href="/data-engineering-prep/">All tutorials</a></li>
+      <li><a href="/data-engineering-prep/desk/">SQL desk</a></li>
+      <li><a href="/data-engineering-prep/drill/">Interview drill</a></li>
+      <li><a href="/data-engineering-prep/paths/">Learning paths</a></li>
+    </ul>
+  </main>
+  <script src="/data-engineering-prep/shared/data/library.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var BASE = '/data-engineering-prep/', path = location.pathname;
+      document.getElementById('asked').textContent = 'There is no page at ' + path;
+
+      /* the search words go after #, which the browser never sends to a server */
+      var form = document.getElementById('seek');
+      form.hidden = false;
+      form.addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('q').value.trim(); if (q) location.href = BASE + '#find=' + encodeURIComponent(q); });
+
+      var places = [['desk', 'SQL desk'], ['terminal', 'Practice terminal'], ['drill', 'Interview drill'], ['paths', 'Learning paths'], ['projects', 'Projects'], ['offline', 'Study without a connection']];
+      if (window.LIB) places = window.LIB.courses.map(function (c) { return [c.href.split('/')[0], c.title]; }).concat(places);
+
+      function bare(s) { return s.toLowerCase().replace(/\.html?$/, '').replace(/[-_ ]/g, ''); }
+      function distance(a, b) {                       /* how many letters you would have to change */
+        var row = [], i, j, last, keep;
+        for (j = 0; j <= b.length; j++) row[j] = j;
+        for (i = 1; i <= a.length; i++) {
+          for (last = row[0], row[0] = i, j = 1; j <= b.length; j++) { keep = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, last + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); last = keep; }
+        }
+        return row[b.length];
+      }
+      var parts = (path.indexOf(BASE) === 0 ? path.slice(BASE.length) : path).split('/').map(function (p) { try { p = decodeURIComponent(p); } catch (e) {} return bare(p); }).filter(function (p) { return p && p !== 'index'; });
+      var found = [];
+      function add(place) { if (found.indexOf(place) < 0 && found.length < 3) found.push(place); }
+      /* the last part of an address says the most, so /paths/sql/ means SQL */
+      parts.slice().reverse().forEach(function (part) { places.forEach(function (p) { if (bare(p[0]) === part) add(p); }); });
+      if (!found.length) parts.slice().reverse().forEach(function (part) {
+        places.forEach(function (p) {
+          var name = bare(p[0]);
+          if (part.length >= 3 && (name.indexOf(part) === 0 || part.indexOf(name) === 0) || part.length >= 3 && distance(part, name) <= (name.length > 4 ? 2 : 1)) add(p);
+        });
+      });
+      if (!found.length) return;
+      var list = document.querySelector('#guess ul');
+      found.forEach(function (p) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = BASE + p[0] + '/' + location.search + location.hash;   /* your track and your bookmark come with you */
+        a.textContent = p[1];
+        li.appendChild(a); list.appendChild(li);
+      });
+      document.getElementById('guess').hidden = false;
+    })();
+  </script>
+</body>
+</html>

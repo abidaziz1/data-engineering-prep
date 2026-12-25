@@ -24,7 +24,8 @@ const item = id => L.items.find(i => i.id === id);
       else if (e.name.endsWith('.html')) pages.push(path.join(d, e.name));
     }
   })('.');
-  for (const p of pages) ok(/<script src="(\.\.\/)*shared\/js\/offline\.js"><\/script>/.test(fs.readFileSync(path.join(root, p), 'utf8')), p + ' loads shared/js/offline.js');
+  /* 404.html is left out: it is shown at any depth, and a saved copy of it would help nobody */
+  for (const p of pages.filter(p => p !== '404.html')) ok(/<script src="(\.\.\/)*shared\/js\/offline\.js"><\/script>/.test(fs.readFileSync(path.join(root, p), 'utf8')), p + ' loads shared/js/offline.js');
   const lib = {}; new Function('window', fs.readFileSync(path.join(root, 'shared/data/library.js'), 'utf8'))(lib);
   ok(L.items.filter(i => i.group === 'courses').length === lib.LIB.courses.length, 'every course is on the list');
 }

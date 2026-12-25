@@ -400,6 +400,7 @@ node dev/library-test.js                  # the front page, progress on the card
 node dev/routes-test.js                   # every link of the pages above the tutorials, followed inside a project folder as on GitHub Pages, and the Play button
 node dev/search-test.js                   # what the search answers, in Node and in a browser, and every address that it can offer
 node dev/offline-test.js                  # saved pages, SQL and Python with the server switched off; --walk opens every screen against the file list
+node dev/meta-test.js                     # titles, share pictures, sitemap and the "page not found" page; after a title changes: node dev/build-meta.js --pictures
 node dev/access-test.js                   # axe, 320 pixels, 400% zoom, text at 200%, the keyboard, reduced motion and a slow connection
 node dev/practice-test.js                 # the coding rounds that run your code: every recorded answer again in the code of the page, then a browser that types
 node dev/evidence-test.js                 # the states of a task, the scale, the way back, the progress file, what ran, the projects page and the packs

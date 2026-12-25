@@ -9,7 +9,12 @@ exports.serve = async function (o) {
   o = o || {};
   const log = [];
   const srv = http.createServer((req, res) => {
-    const p = decodeURIComponent(req.url.split('?')[0]), miss = why => { log.push({ path: p, status: 404 }); res.writeHead(404, { 'content-type': 'text/html' }); res.end('<h1>404</h1>' + why); };
+    const p = decodeURIComponent(req.url.split('?')[0]), miss = why => {
+      log.push({ path: p, status: 404 });
+      /* inside the project folder GitHub Pages answers with the project's 404.html */
+      const page = path.join(o.root || root, '404.html'), ours = p.startsWith(PREFIX) && fs.existsSync(page);
+      res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); res.end(ours ? fs.readFileSync(page) : '<h1>404</h1>' + why);
+    };
     if (p + '/' === PREFIX) { res.writeHead(301, { location: PREFIX }); return res.end(); }
     if (!p.startsWith(PREFIX)) return miss('outside the project folder');
     let f = path.join(o.root || root, p.slice(PREFIX.length));
