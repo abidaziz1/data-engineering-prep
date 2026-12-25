@@ -6,7 +6,7 @@
    The address and the name of the site are in dev/meta-config.js. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), cfg = require('./meta-config.js');
+const root = path.join(__dirname, '..'), cfg = require('./meta-config.js'), { secure } = require('./policy.js');
 const DIR = 'shared/assets/preview/', START = '  <!-- preview: written by dev/build-meta.js -->\n', END = '  <!-- /preview -->\n';
 const esc = s => String(s).replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plain = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
@@ -46,7 +46,8 @@ function facts(rel, m, url) {
   ];
 }
 /* the page with its title and its tags as they should be. Running it twice changes nothing more. */
-function apply(html, rel) {
+function apply(page, rel) {
+  const html = secure(page);
   if (cfg.skip.includes(rel)) return html;
   const from = html.indexOf(START), to = html.indexOf(END);
   let s = from >= 0 && to > from ? html.slice(0, from) + html.slice(to + END.length) : html;
@@ -88,6 +89,9 @@ async function draw(list) {
   }
   await b.close();
 }
+/* the pages that search engines skip still need the security policy */
+const hidden = () => cfg.skip.filter(rel => fs.existsSync(path.join(root, rel)));
+
 /* what is wrong or out of date; an empty list means all is well */
 function problems() {
   const list = pages(), bad = [], seen = {};
@@ -102,6 +106,7 @@ function problems() {
     if (!fs.existsSync(png)) bad.push('no picture: ' + DIR + slug(rel) + '.png');
     else { const h = fs.readFileSync(png).subarray(0, 24); if (h.readUInt32BE(16) !== 1200 || h.readUInt32BE(20) !== 630) bad.push('wrong size: ' + DIR + slug(rel) + '.png'); }
   }
+  for (const rel of hidden()) { const html = fs.readFileSync(path.join(root, rel), 'utf8'); if (apply(html, rel) !== html) bad.push('policy out of date: ' + rel); }
   file('sitemap.xml', sitemap(list));
   if (cfg.robots) file('robots.txt', robots());
   file(DIR + 'titles.json', texts(list));      /* a title that changed means a picture that is old */
@@ -117,7 +122,7 @@ if (require.main === module) (async () => {
     process.exit(bad.length ? 1 : 0);
   }
   const list = pages(); let n = 0;
-  for (const rel of list) { const f = path.join(root, rel), old = fs.readFileSync(f, 'utf8'), now = apply(old, rel); if (now !== old) { fs.writeFileSync(f, now); n++; } }
+  for (const rel of list.concat(hidden())) { const f = path.join(root, rel), old = fs.readFileSync(f, 'utf8'), now = apply(old, rel); if (now !== old) { fs.writeFileSync(f, now); n++; } }
   fs.writeFileSync(path.join(root, 'sitemap.xml'), sitemap(list));
   if (cfg.robots) fs.writeFileSync(path.join(root, 'robots.txt'), robots());
   if (process.argv.includes('--pictures')) { await draw(list); fs.writeFileSync(path.join(root, DIR, 'titles.json'), texts(list)); console.log('drew ' + list.length + ' pictures'); }
