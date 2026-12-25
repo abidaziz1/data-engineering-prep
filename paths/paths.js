@@ -1,11 +1,30 @@
 /* The learning paths. Each step names a tutorial (its folder name), the path to take in it, and why it is at this place.
+   first is the small goal of a path: one screen, about min minutes, and what you can do after it.
    dev/library-test.js checks that every tutorial exists and that no tutorial appears twice in one path. */
 (function () {
   'use strict';
   var PATHS = window.PATHS = [
     {
+      id: 'foundations', title: 'Foundations in a few weeks',
+      who: 'For a first data engineering role, or a switch from analytics or software. You start with one table and one wrong number.',
+      first: { c: 'sales-report', s: 'm1-see', min: 20, text: 'Make a sales total 127.00, and say in one sentence why it was wrong.' },
+      steps: [
+        { c: 'sales-report', t: 'junior', why: 'A sales table, an order that repeats, a fix and a proof. No experience needed.' },
+        { c: 'sql', t: 'junior', why: 'You fixed one query. Now learn the language: it is the one skill that every posting asks for.' },
+        { c: 'git', t: 'junior', why: 'You have a fix worth saving. Git keeps it, and shows your team what changed.' },
+        { c: 'python', t: 'junior', why: 'Scripts, files, tests and the standard library.' },
+        { c: 'postgresql', t: 'junior', why: 'A real database, with plans, indexes and locks.' },
+        { c: 'modeling', t: 'junior', why: 'What one row means, and how to design tables so that a join cannot double a total.' },
+        { c: 'quality', t: 'junior', why: 'Six ways data can be wrong, a few checks in SQL, and the habit of counting before and after.' },
+        { c: 'docker', t: 'junior', why: 'Run the same thing on every machine.' },
+        { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' },
+        { c: 'system-design', t: 'junior', why: 'Turn events a day into events a second, and pick batch or stream for a reason.' }
+      ]
+    },
+    {
       id: 'snowflake', title: 'Analytics engineer on Snowflake and dbt',
       who: 'For roles that build and test the tables that analysts and dashboards read, on a cloud warehouse.',
+      first: { c: 'dbt', s: 'm4-fanout', min: 5, text: 'Stop a join in dbt from doubling the revenue, and name the test that catches it.' },
       steps: [
         { c: 'sql', t: 'senior', why: 'Every posting asks for SQL. Windows, plans and the loading patterns come first.' },
         { c: 'modeling', t: 'senior', why: 'Grain, a star, joins that double a total and a dimension that keeps history: the models that dbt builds.' },
@@ -23,6 +42,7 @@
     {
       id: 'lakehouse', title: 'Lakehouse engineer on Spark and Databricks',
       who: 'For roles on a Databricks or Spark platform: files, Delta tables and large batch and streaming jobs.',
+      first: { c: 'databricks', s: 'm3-lab', min: 5, text: 'Replay the log of one Delta table, and say which files a reader opens.' },
       steps: [
         { c: 'sql', t: 'junior', why: 'You read and write SQL in every notebook.' },
         { c: 'python', t: 'senior', why: 'PySpark is Python first, so the language comes before the engine.' },
@@ -38,6 +58,7 @@
     {
       id: 'streaming', title: 'Streaming and change data capture',
       who: 'For roles where data arrives as events and the lake has to follow the source database.',
+      first: { c: 'kafka', s: 'm7-lab', min: 5, text: 'Stop a Kafka consumer at the worst moment, and count what is lost or repeated.' },
       steps: [
         { c: 'kafka', t: 'senior', why: 'Topics, partitions, offsets, delivery guarantees and lag.' },
         { c: 'flink', t: 'senior', why: 'State, windows and event time.' },
@@ -50,6 +71,7 @@
     {
       id: 'aws', title: 'Data engineer on AWS',
       who: 'For roles in an AWS shop: S3, Glue, Athena, Redshift and Kinesis.',
+      first: { c: 'aws', s: 'm5-lab', min: 5, text: 'Make one Athena query read less, and see what that saves.' },
       steps: [
         { c: 'sql', t: 'junior', why: 'Athena and Redshift are SQL engines.' },
         { c: 'python', t: 'junior', why: 'Glue jobs and Lambda functions are Python.' },
@@ -65,6 +87,7 @@
     {
       id: 'azure', title: 'Data engineer on Azure and Fabric',
       who: 'For roles in a Microsoft shop: ADLS, Data Factory, Synapse, Fabric and Azure Databricks.',
+      first: { c: 'azure', s: 'm5-wm-lab', min: 5, text: 'Choose a way to load new orders that loses none of them.' },
       steps: [
         { c: 'sql', t: 'junior', why: 'T-SQL and Spark SQL both start from the same ideas.' },
         { c: 'python', t: 'junior', why: 'Notebooks and Functions are Python.' },
@@ -79,6 +102,7 @@
     {
       id: 'gcp', title: 'Data engineer on Google Cloud',
       who: 'For roles on BigQuery, Pub/Sub and Dataflow.',
+      first: { c: 'gcp', s: 'm5-bytes', min: 5, text: 'Predict how many bytes a BigQuery query reads, then make it read less.' },
       steps: [
         { c: 'sql', t: 'junior', why: 'BigQuery is SQL first.' },
         { c: 'python', t: 'junior', why: 'Beam and Composer are Python.' },
@@ -91,6 +115,7 @@
     {
       id: 'jvm', title: 'Data engineer on the JVM',
       who: 'For roles where the pipelines are written in Java or Scala.',
+      first: { c: 'java', s: 'm3-lab', min: 5, text: 'Add prices in Java without losing a cent.' },
       steps: [
         { c: 'java', t: 'senior', why: 'Collections, concurrency, memory and the habits that production Java needs.' },
         { c: 'scala', t: 'junior', why: 'The language of Spark and many Kafka stream jobs.' },
@@ -104,27 +129,13 @@
     {
       id: 'ai', title: 'AI data engineering',
       who: 'For roles that prepare data for models, build retrieval and run agents in production.',
+      first: { c: 'ai', s: 'm6-rank-lab', min: 5, text: 'Score a search on fixed examples. It needs no model and costs nothing.' },
       steps: [
         { c: 'python', t: 'senior', why: 'The language of every AI pipeline.' },
         { c: 'sql', t: 'junior', why: 'The data you retrieve still lives in tables.' },
         { c: 'ai', t: 'senior', why: 'Embeddings, retrieval, evaluation, cost and agents.' },
         { c: 'docker', t: 'junior', why: 'Package and ship the service.' },
         { c: 'airflow', t: 'junior', why: 'Refresh the index on a schedule.' }
-      ]
-    },
-    {
-      id: 'foundations', title: 'Foundations in a few weeks',
-      who: 'For a first data engineering role, or a switch from analytics or software.',
-      steps: [
-        { c: 'git', t: 'junior', why: 'Every team works through branches and pull requests.' },
-        { c: 'sql', t: 'junior', why: 'The one skill that every posting asks for.' },
-        { c: 'python', t: 'junior', why: 'Scripts, files, tests and the standard library.' },
-        { c: 'docker', t: 'junior', why: 'Run the same thing on every machine.' },
-        { c: 'postgresql', t: 'junior', why: 'A real database, with plans, indexes and locks.' },
-        { c: 'modeling', t: 'junior', why: 'What one row means, and why a join can double a total without an error.' },
-        { c: 'quality', t: 'junior', why: 'Six ways data can be wrong, a few checks in SQL, and the habit of counting before and after.' },
-        { c: 'airflow', t: 'junior', why: 'Your first scheduled pipeline.' },
-        { c: 'system-design', t: 'junior', why: 'Turn events a day into events a second, and pick batch or stream for a reason.' }
       ]
     }
   ];
@@ -154,6 +165,7 @@
       var pct = total ? Math.round(seen / total * 100) : 0;
       return '<section class="pathcard" id="' + LAB_ESC(p.id) + '"><h2>' + LAB_ESC(p.title) + '</h2><p class="for">' + LAB_ESC(p.who) + '</p>' +
         '<div class="meta"><span>' + p.steps.length + ' tutorials</span><span>about ' + X.hours(secs) + '</span><span>about ' + weeks + (weeks === 1 ? ' week' : ' weeks') + ' at an hour a day</span>' + (seen ? '<span>' + pct + '% done</span>' : '') + '</div>' +
+        '<p class="first"><b>First goal, about ' + p.first.min + ' minutes:</b> <a href="' + LAB_ESC('../' + X.byId[p.first.c].href + '?path=junior#' + p.first.s + ':0') + '">' + LAB_ESC(p.first.text) + '</a></p>' +
         '<ol>' + items + '</ol></section>';
     }).join('');
   }

@@ -52,7 +52,7 @@
         note: 'Because the lines were added up **before** the join, each order stays one row. Join first and sum later, and the order total repeats once per line.'
       }),
 
-      B.widget({ id: 'm4-fanout', t: 1, kind: 'fanout', title: 'Lab: the join that doubles your revenue' }),
+      B.widget({ id: 'm4-fanout', t: 1, kind: 'fanout', title: 'Lab: the join that doubles your revenue', go: ['Type the fix yourself: why is the sales report 18.50 too high?', '../sales-report/index.html?path=junior#m2-fix:0'] }),
 
       B.bug({
         id: 'm4-bug', t: 1, q: 'A teammate wrote the daily revenue model like this. The finance team says March 14 looks too high. Click a line that causes it.',

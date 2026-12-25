@@ -131,7 +131,7 @@
       var T = LAB.real.tasks[s.key], S = LAB.real.sets, M = LAB.real.meta, a = A.state.ans[s.id] || (A.state.ans[s.id] = { tries: 0, ok: false });
       var loc = A.local['sl:' + s.id] || (A.local['sl:' + s.id] = { mode: a.ready ? 'ready' : 'own', hints: 0 }), sql = a.sql != null ? a.sql : T.start;
       var ID = 'sl-' + s.id;
-      function mark(how) { if (window.EVID) window.EVID.mark(A.state, s.id, how); A.save(); }
+      function mark(how) { if (window.EVID) { var e = window.EVID.mark(A.state, s.id, how); if (how === 'tried') e.t = s.title; } A.save(); }
       var h = '<div class="sqllab"><h2 class="qtext">' + md(s.q) + '</h2>' + (s.lead ? '<p class="sl-lead">' + md(s.lead) + '</p>' : '') +
         '<details class="sl-see"' + (loc.see ? ' open' : '') + '><summary>Show me the rows of ' + T.tables.map(function (t) { return '<code>' + t + '</code>'; }).join(' and ') + '</summary><div class="sl-tabs">' + tablesOf(S[T.sets[0]], T.tables) + '</div></details>' +
         '<div class="sl-mode" role="group" aria-label="How do you want to work?"><button type="button" class="tg" data-sl="own">Write SQL</button><button type="button" class="tg" data-sl="ready">Choose a query, no typing</button></div>' +

@@ -20,7 +20,7 @@
   function optText(o) { return typeof o === 'string' ? o : o.t; }
   function optFb(o) { return typeof o === 'string' ? '' : (o.fb || ''); }
   /* write down what the learner showed: 'tried', 'help' (another attempt, a hint or the solution) or 'solo' (first attempt, no hint). See shared/js/evidence.js */
-  function shown(A, id, how) { if (window.EVID) window.EVID.mark(A.state, id, how); }
+  function shown(A, id, how) { if (!window.EVID) return; var e = window.EVID.mark(A.state, id, how), sc = A.sceneById && A.sceneById(id); if (e && sc && sc.title && how === 'tried') e.t = String(sc.title).slice(0, 90); }     /* the title, for the retry list of the front page */
   /* a solved task can be solved again. The state that you reached stays, and a clean answer on a later day counts as a review. */
   function againRow(a) { return a.ok ? '<div class="againrow"><button type="button" class="btn-sm" data-again="1">Clear my answer and try again</button></div>' : ''; }
   function bindAgain(box, s, A) {

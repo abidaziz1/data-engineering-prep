@@ -133,7 +133,7 @@
     var c = counts();
     return '<div class="st due"><b>' + fmt(c.due) + '</b><span>due now in your tutorials</span></div>' +
       '<div class="st"><b>' + fmt(c.answered) + '</b><span>questions answered so far</span></div>' +
-      '<div class="st"><b>' + (c.answered ? Math.round(c.nailed / c.answered * 100) + '%' : 'none yet') + '</b><span>nailed on the last try</span></div>' +
+      '<div class="st"><b>' + (c.answered ? Math.round(c.nailed / c.answered * 100) + '%' : 'none yet') + '</b><span>clear on the last try, by your own rating</span></div>' +
       '<div class="st"><b>' + fmt(c.inScope) + '</b><span>questions in your choice</span></div>' +
       '<div class="st streak"><b>' + fmt(streak()) + '</b><span>days in a row with practice</span></div>';
   }
@@ -166,7 +166,7 @@
         '<span>' + r.solid + ' solid, ' + r.learn + ' learning, ' + r.miss + ' missed, of ' + r.total + '</span></div>';
     }
     var rest = rows.slice(6);
-    return '<div class="panel"><h2>Where you stand</h2><p class="hint">Weakest first. Solid means nailed twice or more in a row, and the empty part of a bar is what you have not tried.</p>' +
+    return '<div class="panel"><h2>Where you stand</h2><p class="hint">Weakest first. Solid means clear twice or more in a row, and the empty part of a bar is what you have not tried.</p>' +
       '<div class="bycourse progress">' + rows.slice(0, 6).map(row).join('') + '</div>' +
       (rest.length ? '<details class="more"><summary>' + rest.length + ' more tutorial' + (rest.length === 1 ? '' : 's') + '</summary><div class="bycourse progress">' + rest.map(row).join('') + '</div></details>' : '') + '</div>';
   }
@@ -192,7 +192,7 @@
       matchedHtml = (posting.trim() ? 'No tool in that text matches a tutorial, so your choice is unchanged.' : 'Paste the text of a posting first.') + other;
     } else {
       store.prefs.sel = m.found.map(function (f) { return f.id; }); save();
-      matchedHtml = 'Chosen from your posting: ' + m.found.map(function (f) { return '<b>' + esc(shortName(BY[f.id])) + '</b> (' + f.n + ')'; }).join(', ') + '. The number counts the mentions.' + other;
+      matchedHtml = 'Chosen from your posting: ' + m.found.map(function (f) { return '<b>' + esc(shortName(BY[f.id])) + '</b> (' + f.n + ')'; }).join(', ') + '. The number counts the mentions. Press a button below to add or remove one.' + other;
     }
     refreshSetup(); $('#matched').innerHTML = matchedHtml;
   }
@@ -216,8 +216,8 @@
     endRun();
     var p = store.prefs, total = LIB.courses.reduce(function (s, c) { return s + c.questions; }, 0);
     root.innerHTML =
-      '<div class="pagehead"><h1>Interview drill</h1><p>' + fmt(total) + ' questions from ' + LIB.courses.length + ' tutorials. Say each answer out loud, check the model answer, then grade yourself. ' +
-      'A question you miss comes back today. One you nail comes back after 2, 4, 8, 16 and then 32 days. Your progress stays in this browser.</p></div>' +
+      '<div class="pagehead"><h1>Interview drill</h1><p>' + fmt(total) + ' questions from ' + LIB.courses.length + ' tutorials. Say each answer out loud, check the model answer, then rate yourself. The rating is practice feedback for you. ' +
+      'A question you miss comes back today. A clear one comes back after 2, 4, 8, 16 and then 32 days. Your progress stays in this browser.</p></div>' +
       '<div class="stats" id="dstats" aria-label="Your drill so far">' + statsHtml() + '</div>' +
       '<p class="mocks" id="mocks">' + mocksHtml() + '</p>' +
       '<div class="panel"><h2>1. Choose the tutorials</h2><p class="hint">The number on each button is how many questions it has at the level you choose below.</p>' +
@@ -232,6 +232,7 @@
       '<div class="panel"><h2>3. Choose how to pick the questions</h2>' + radios(MODES, p.mode, 'm', 'How to pick the questions') + '</div>' +
       '<div class="panel"><h2>4. How many questions</h2><div class="row"><label for="size">Questions in this set:</label><select class="sel" id="size">' +
       SIZES.map(function (n) { return '<option value="' + n + '"' + (n === p.size ? ' selected' : '') + '>' + n + ' (about ' + Math.round(n * 1.5) + ' minutes)</option>'; }).join('') + '</select></div></div>' +
+      '<div id="taskbox">' + taskHtml(p.sel[0], 'Beside the questions: one practical task') + '</div>' +
       '<div class="row"><button type="button" class="btn primary" id="start">Start the drill</button><span id="startinfo" role="status"></span></div>' +
       '<div id="setupmsg" class="msg' + (note && note.err ? ' err' : '') + '" role="status"' + (note ? '' : ' hidden') + '>' + (note ? esc(note.text) : '') + '</div>' +
       '<div id="progress">' + progressHtml() + '</div>' +
@@ -241,6 +242,7 @@
   function refreshSetup() {
     $('#dstats').innerHTML = statsHtml();
     $('#groups').innerHTML = groupsHtml();
+    $('#taskbox').innerHTML = taskHtml(store.prefs.sel[0], 'Beside the questions: one practical task');
     $('#progress').innerHTML = progressHtml();
   }
   function forgetMatch() { matchedHtml = ''; var m = $('#matched'); if (m) m.innerHTML = ''; }
@@ -481,11 +483,11 @@
     if (q.trap) h += '<div class="callout warn"><b>Common mistake.</b> ' + md(q.trap) + '</div>';
     if (q.real) h += '<div class="callout tip"><b>Make it yours.</b> ' + md(q.real) + '</div>';
     h += '<p class="suggest" id="suggest" role="status"></p>' +
-      '<div class="pts-h">How did it go? Be harsh. Nobody is watching.</div>' +
+      '<div class="pts-h">How did it go? Be strict. Nobody is watching.</div>' +
       '<div class="grade"><button type="button" class="g1" data-g="1">Missed<small>comes back today</small></button>' +
       '<button type="button" class="g2" data-g="2">Partly<small>comes back tomorrow</small></button>' +
-      '<button type="button" class="g3" data-g="3">Nailed it<small>comes back in ' + (w.again ? 1 : nextDays) + (nextDays === 1 || w.again ? ' day' : ' days') + '</small></button></div>' +
-      (run.review ? '<div class="row"><button type="button" class="btn small" data-a="skip">Do not grade this one</button></div>' : '') +
+      '<button type="button" class="g3" data-g="3">Clear<small>comes back in ' + (w.again ? 1 : nextDays) + (nextDays === 1 || w.again ? ' day' : ' days') + '</small></button></div>' +
+      (run.review ? '<div class="row"><button type="button" class="btn small" data-a="skip">Do not rate this one</button></div>' : '') +
       '<p class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade it. <a href="' + esc(linkTo(w)) + '" target="_blank" rel="noopener">Open this question in the tutorial</a></p></div>';
     root.innerHTML = h;
     measureAll();
@@ -497,7 +499,7 @@
     var out = $('#suggest'), w = run && run.queue[run.i]; if (!out || !w) return;
     var ticks = run.ticks[w.k] || {}, n = w.q.pts.length, c = Object.keys(ticks).filter(function (k) { return ticks[k]; }).length;
     var g = c === 0 ? 0 : c / n >= 0.75 ? 3 : 2;
-    out.textContent = g ? 'You ticked ' + c + ' of ' + n + ' points. That reads like ' + (g === 3 ? 'Nailed it.' : 'Partly.') : '';
+    out.textContent = g ? 'You ticked ' + c + ' of ' + n + ' points. That reads like ' + (g === 3 ? 'Clear.' : 'Partly.') : '';
     Array.prototype.forEach.call(root.querySelectorAll('.grade button'), function (b) { b.classList.toggle('suggested', +b.getAttribute('data-g') === g); });
   }
   function refocus(sel) { var e = $(sel); if (e && e.focus) e.focus(); }
@@ -525,25 +527,26 @@
 
   /* ---------- the report of a mock round ---------- */
   function mockReport() {
-    var res = run.results, got = 0, used = 0, target = 0, over = 0;
-    res.forEach(function (r) { got += r.g === 3 ? 1 : r.g === 2 ? 0.5 : 0; });
+    var res = run.results, used = 0, target = 0, over = 0;
+    var sc = EVID.mock(res.map(function (r) { return r.g; }));          /* the same scale as the practice interviews of the tutorials */
     run.times.forEach(function (t, i) { var s = run.queue[i].q.secs || 60; used += t; target += s; if (t > s) over++; });
-    var pct = res.length ? Math.round(got / res.length * 100) : 0;
     var gaps = res.filter(function (r) { return r.g < 3; }).map(function (r) {
       var ticks = run.ticks[r.w.k] || {};
       return { q: r.w.q.q, course: shortName(BY[r.w.c]), g: r.g, href: linkTo(r.w), pts: r.w.q.pts.filter(function (_, k) { return !ticks[k]; }) };
     });
-    return { pct: pct, graded: res.length, asked: run.times.length, used: used, target: target, over: over, gaps: gaps };
+    return { pct: sc.pct || 0, words: EVID.words(res.map(function (r) { return { tag: tagOf(r.w), g: r.g }; })), open: Math.max(0, run.times.length - res.length), graded: res.length, asked: run.times.length, used: used, target: target, over: over, gaps: gaps };
   }
+  function tagOf(w) { return w.q.tag ? w.q.tag.charAt(0).toLowerCase() + w.q.tag.slice(1) + ' (' + shortName(BY[w.c]) + ')' : shortName(BY[w.c]); }
+  function openText(m) { return m.open ? m.open + (m.open === 1 ? ' answer has' : ' answers have') + ' no rating and ' + (m.open === 1 ? 'does' : 'do') + ' not count' : ''; }
   function reportText(m) {
     var plain = function (s) { return String(s).replace(/\*\*|`|==/g, ''); };
-    return ['Mock interview: ' + m.pct + '% on ' + m.graded + ' graded answers',
+    return ['Mock interview, my own rating: ' + m.pct + '% on ' + m.graded + ' rated answers' + (m.open ? ' (' + openText(m) + ')' : ''), m.words,
       'Time: ' + clock(m.used) + ' used, ' + clock(m.target) + ' planned, ' + m.over + ' over time', '']
       .concat(m.gaps.map(function (g) { return g.course + ': ' + plain(g.q) + (g.pts.length ? '\n' + g.pts.map(function (p) { return '  - ' + plain(p); }).join('\n') : ''); })).join('\n');
   }
   function mockHtml(m) {
-    return '<div class="panel report"><h2>Your mock interview</h2>' +
-      '<div class="stats"><div class="st"><b id="score">' + m.pct + '%</b><span>score: Nailed counts 1, Partly a half</span></div>' +
+    return '<div class="panel report"><h2>Your mock interview</h2><p class="words"><b>' + esc(m.words) + '</b></p>' +
+      '<div class="stats"><div class="st"><b id="score">' + m.pct + '%</b><span>your own rating: Clear counts 1, Partly a half, Missed 0' + (m.open ? '. ' + openText(m) : '') + '</span></div>' +
       '<div class="st"><b>' + clock(m.used) + '</b><span>on the questions, ' + clock(m.target) + ' planned</span></div>' +
       '<div class="st"><b>' + m.over + '</b><span>of ' + m.asked + ' answers ran over time</span></div></div>' +
       (m.gaps.length ? '<h3>Say these next time</h3><ul class="review gaps">' + m.gaps.map(function (g) {
@@ -551,6 +554,14 @@
           (g.pts.length ? '<ul>' + g.pts.map(function (p) { return '<li>' + md(p) + '</li>'; }).join('') + '</ul>' : '') + '</li>';
       }).join('') + '</ul>' : '') +
       '<div class="row"><button type="button" class="btn small" data-a="copy">Copy this report</button><span id="copied" role="status"></span></div></div>';
+  }
+
+  function share(c) { return (c[3] + c[2] / 2) / (c[1] + c[2] + c[3]); }
+  /* talking is half of an interview: one practical task from the same tutorial */
+  function taskHtml(id, title) {
+    var c = BY[id]; if (!c || !c.task) return '';
+    var st = LAB.store.get(c.key, null), e = st && EVID.of(st, c.task[0]), t = c.tracks[0];
+    return '<div class="panel task" id="task"><h2>' + esc(title) + '</h2><p><a href="../' + esc(c.href) + '?path=' + esc(t.id) + '#' + esc(c.task[0]) + ':0">' + md(c.task[1]) + '</a>. ' + esc(shortName(c)) + ', about ' + c.task[2] + ' minutes, in your browser.' + (e ? ' <b>' + EVID.NAMES[e.s] + '.</b>' : '') + '</p></div>';
   }
 
   /* ---------- the end of a set ---------- */
@@ -580,9 +591,9 @@
       if (it.d <= td) dueNow++; else if (it.d === td + 1) dueTomorrow++;
     });
     var h = '<div class="pagehead"><h1>' + (res.length ? 'Set finished' : 'Set stopped') + '</h1><p>' +
-      (res.length ? 'You graded ' + res.length + ' answers. ' : 'You did not grade any question. ') +
+      (res.length ? 'You rated ' + res.length + (res.length === 1 ? ' answer. ' : ' answers. ') : 'You did not rate any question. ') +
       fmt(dueNow) + ' question' + (dueNow === 1 ? ' is' : 's are') + ' due now and ' + fmt(dueTomorrow) + ' tomorrow in your tutorials.</p></div>' +
-      '<div class="sumgrid stats"><div class="st g1"><b>' + tally[1] + '</b><span>Missed</span></div><div class="st g2"><b>' + tally[2] + '</b><span>Partly</span></div><div class="st g3"><b>' + tally[3] + '</b><span>Nailed it</span></div></div>';
+      '<div class="sumgrid stats"><div class="st g1"><b>' + tally[1] + '</b><span>Missed</span></div><div class="st g2"><b>' + tally[2] + '</b><span>Partly</span></div><div class="st g3"><b>' + tally[3] + '</b><span>Clear</span></div></div>';
     if (mock && mock.graded) h += mockHtml(mock);
     var cids = Object.keys(perCourse);
     if (cids.length) {
@@ -596,6 +607,10 @@
         weakList.map(function (r) {
           return '<li><b>' + md(r.w.q.q) + '</b><span>' + esc(shortName(BY[r.w.c])) + ', ' + esc(r.w.q.tag || '') + ', ' + (r.g === 1 ? 'missed' : 'answered in part') + '. </span><a href="' + esc(linkTo(r.w)) + '" target="_blank" rel="noopener">Open in the tutorial</a></li>';
         }).join('') + '</ul></div>';
+    }
+    if (cids.length) {                                   /* the tutorial with the weakest answers, or the first one of the set */
+      var worst = cids.slice().sort(function (a, b) { return share(perCourse[a]) - share(perCourse[b]); })[0];
+      h += taskHtml(worst, 'Now do one task');
     }
     h += '<div class="row"><button type="button" class="btn primary" data-a="again">Another set</button><button type="button" class="btn" data-a="setup">Change my choices</button></div>';
     root.innerHTML = h;

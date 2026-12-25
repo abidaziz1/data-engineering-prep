@@ -155,7 +155,21 @@ select.sel{font:700 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border
   .bycourse div{grid-template-columns:1fr 3rem}
   .bycourse .meter{grid-column:1 / span 2;order:3}
   .pathcard li{grid-template-columns:2.2rem minmax(0,1fr)}
-  .pathcard li .tm{grid-column:2;text-align:left}
+  .pathcard li .tm{grid-column:2;text-align:left;white-space:normal}
   .pathcard li .pr{grid-column:2}
   .toplinks{margin-left:0}
 }
+.projects h3{font:800 1.2rem Manrope,sans-serif;margin:1.1rem 0 .4rem}
+.projects h4{font:800 1.02rem Manrope,sans-serif;margin:1rem 0 .3rem}
+.projects .panel>h2{font-size:1.45rem}
+.projects pre{background:#0B1220;color:#E2E8F0;border-radius:12px;padding:.7rem .9rem;overflow-x:auto;margin:.4rem 0 .8rem;font-size:.92rem;line-height:1.5}
+.projects pre:focus-visible{outline:4px solid #F59E0B;outline-offset:2px}
+.projects code{font-family:'IBM Plex Mono',ui-monospace,monospace;overflow-wrap:anywhere}
+.projects pre code{overflow-wrap:normal}
+.projects :not(pre)>code{font-size:.92em;background:#EEF2F7;border-radius:5px;padding:0 .25em}
+.projects .local.go{background:#1D4ED8;color:#fff}
+.projects .local.go:hover{background:#1E40AF}
+.facts{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.35rem 1rem;margin:.4rem 0}
+.facts dt{font-weight:800}.facts dd{margin:0}
+@media (max-width:560px){.facts{grid-template-columns:1fr;gap:0}.facts dd{margin:0 0 .5rem}}
+.task a{color:var(--blue);font-weight:800}.task p{margin:.2rem 0}.words{margin:.2rem 0 .6rem;font-size:1.08rem}

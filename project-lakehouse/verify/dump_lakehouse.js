@@ -10,7 +10,7 @@ const load = f => { (0, eval)(fs.readFileSync(f, 'utf8')); };
 load(tut + 'config.js'); load(tut + 'real.js'); load(shared + 'util.js'); load(tut + 'helpers.js');
 load(shared + 'graph.js'); load(tut + 'graphs.js'); load(shared + 'term.js'); load(shared + 'render1.js'); load(shared + 'render2.js');
 fs.readdirSync(tut).filter(f => /^widgets\d*\.js$/.test(f)).sort().forEach(f => load(tut + f));
-load(shared + 'build.js');
+load(shared + 'build.js'); load(shared + 'note.js'); load(shared + 'pack.js');
 fs.readdirSync(tut + 'content').filter(f => f.endsWith('.js')).sort().forEach(f => load(tut + 'content/' + f));
 
 const out = { code: [], commands: [], strings: [], scenes: [], bugs: [] };

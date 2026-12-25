@@ -29,6 +29,15 @@
   if (!LEVEL[state.track]) state.track = DEFAULT_TRACK;
   function lvl() { return LEVEL[state.track] || 2; }
 
+  /* the last place in each tutorial, so that the front page can offer it again. It stays in this browser. */
+  function remember(f) {
+    var sc = byId[f.scene] || f.sc || {}, ch = LAB.chapters[f.ch]; if (sc.type === 'welcome' || !ch) return;
+    var list = LAB.store.get('dep.last.v1', []); if (!Array.isArray(list)) list = [];
+    list = list.filter(function (x) { return x && x.c !== CFG.id; });
+    list.unshift({ c: CFG.id, f: f.key, n: ch.n || 0, m: ch.title, at: Date.now() });
+    LAB.store.set('dep.last.v1', list.slice(0, 6));
+  }
+
   var A = (LAB.app = {
     state: state,
     local: {},
@@ -166,12 +175,28 @@
         '<h3 class="qh">' + esc(W.question || 'How much time do you have?') + '</h3><div class="tracks">' +
         TRACKS.map(function (t) {
           return '<button type="button" class="track' + (state.track === t.id ? ' on' : '') + '" data-t="' + esc(t.id) + '"><b>About ' + c[t.id].text + '</b><span class="tname">' + esc(t.name) + (t.rec ? ' <i>recommended</i>' : '') + '</span><span>' + esc(t.text) + '</span></button>';
-        }).join('') + '</div><p class="w-note">' + esc(W.note || 'Switch any time from the Map button. Progress saves in this browser.') + '</p></div>';
+        }).join('') + '</div><p class="w-note">' + esc(W.note || 'Switch any time from the Map button. Progress saves in this browser.') + '</p>' + whatRan() + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('.track'), function (b) {
         b.onclick = function () { A.setTrack(b.getAttribute('data-t')); };
       });
     }
   };
+  /* What was run for this course, what stood in, and what comes from documentation (shared/data/checked.js). */
+  function day(d) { var p = d.split('-'); return +p[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
+  function whatRan() {
+    var k = (window.CHECKED || {})[CFG.id]; if (!k) return '';
+    var n = { rec: 0, docs: 0 };
+    LAB.chapters.forEach(function (ch) { ch.scenes.forEach(function (sc) { if (n[sc.src] != null) n[sc.src]++; }); });
+    var row = function (t, v) { return v ? '<dt>' + t + '</dt><dd>' + esc(v) + '</dd>' : ''; };
+    var d = k.docs;
+    return '<details class="ran"><summary>What was run for this course, and what was not</summary><dl>' +
+      row('Ran', k.ran + (k.on ? ' Recorded by ' + day(k.on) + '.' : '')) +
+      row('Stood in', k.stand) +
+      row('Did not run', k.not) +
+      row('Screens', n.rec + n.docs ? n.rec + ' show recorded results' + (n.docs ? ' and ' + n.docs + ' come from documentation. Each one says which.' : '. Each one says so.') : '') +
+      row('Checked with the vendor', d ? day(d.on) + ': ' + d.what + '. Not checked: ' + d.left + '.' : 'No review of the vendor pages is recorded. Before you rely on a price, a limit or a default, read the current page.') +
+      '</dl></details>';
+  }
   function trackCounts() {
     var tot = {};
     TRACKS.forEach(function (t) { tot[t.id] = 0; });
@@ -277,6 +302,9 @@
     $('#crumb').textContent = ch.n ? 'Mission ' + ch.n + ' of ' + LAB.chapters.filter(function (c) { return c.n; }).length + '  ·  ' + ch.short : ch.short;
 
     r.render(body, sc, f.i, A, { same: keepDom || (refresh && r.keep) });
+    /* scene field go: [text, address] leads to the same problem in another course */
+    if (sc.go && !body.querySelector('.scene-go')) { var go = document.createElement('p'); go.className = 'scene-go'; go.innerHTML = '<a href="' + esc(sc.go[1]) + '">' + esc(sc.go[0]) + '</a>'; body.appendChild(go); }
+    drawWords(sc, body);
     if (held) giveFocus(held);
     drawFoot(sc, ch);
 
@@ -286,6 +314,7 @@
       var hint = typeof r.hint === 'function' ? r.hint(sc, f.i) : r.hint;
       $('#hint').textContent = hint || 'Press Next.';
       state.frame = f.key;
+      remember(f);
       if (!state.seen[f.key]) { state.seen[f.key] = 1; A.award('seen:' + f.key, 1); }
       A.save();
       lastScene = sc.id;
@@ -412,6 +441,38 @@
     var el = null; try { el = h.sel && body.querySelector(h.sel); } catch (e) { el = null; }
     if (!el || el.disabled) { el = body.querySelector('.fb .callout, .verdict .callout'); if (el) el.setAttribute('tabindex', '-1'); }
     if (el) el.focus({ preventScroll: true });
+  }
+
+  /* ---------- the words of this screen, explained where you are (LAB.words, see sales-report/js/words.js) ---------- */
+  var openWords = {};
+  function drawWords(sc, body) {
+    var W = LAB.words, ids = W && W.on[sc.id]; if (!ids || body.querySelector('.words')) return;
+    var d = document.createElement('details'); d.className = 'words'; d.open = !!openWords[sc.id];
+    d.innerHTML = '<summary>Words on this screen: ' + ids.map(function (id) { return esc(W.list[id].w); }).join(', ') + '</summary><dl>' + ids.map(function (id) {
+      var w = W.list[id], key = sc.id + '/' + id, on = !!openWords[key], n = 'word-' + id;
+      return '<div><dt>' + esc(w.w) + '</dt><dd>' + LAB.md(w.s) + (w.rows ? ' <button type="button" class="btn-sm" data-word="' + id + '" aria-expanded="' + on + '" aria-controls="' + n + '">Show me with rows</button><div id="' + n + '"' + (on ? '' : ' hidden') + '><div class="tbl-wrap"><table class="tbl mono"><thead><tr>' +
+        w.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + w.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + LAB.md(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div><p>' + LAB.md(w.end) + '</p></div>' : '') + '</dd></div>';
+    }).join('') + '</dl>';
+    d.addEventListener('toggle', function () { openWords[sc.id] = d.open; });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-word]'), function (b) { b.onclick = function () {
+      var box = d.querySelector('#word-' + b.getAttribute('data-word')), on = box.hidden; box.hidden = !on; b.setAttribute('aria-expanded', String(on)); openWords[sc.id + '/' + b.getAttribute('data-word')] = on;
+    }; });
+    body.appendChild(d);
+  }
+
+  /* ---------- a box that scrolls can be reached with Tab, and only while it scrolls ---------- */
+  function scrollers() {
+    Array.prototype.forEach.call(document.querySelectorAll('.coachcol, #stage-body .tbl-wrap, #stage-body .graph-wrap'), function (e) {
+      var o = getComputedStyle(e), on = (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(o.overflowY)) || (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(o.overflowX));
+      if (on && !e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('data-scrolls', ''); if (!e.classList.contains('coachcol')) { e.setAttribute('role', 'group'); e.setAttribute('aria-label', (e.classList.contains('graph-wrap') ? 'Diagram' : 'Table') + ', scrolls sideways'); } }
+      else if (!on && e.hasAttribute('data-scrolls') && e !== document.activeElement) ['tabindex', 'data-scrolls', 'role'].concat(e.classList.contains('coachcol') ? [] : 'aria-label').forEach(function (a) { e.removeAttribute(a); });
+    });
+  }
+  function watchScrollers() {
+    var due = 0, later = function () { if (!due) due = setTimeout(function () { due = 0; scrollers(); }, 120); };
+    addEventListener('resize', later);
+    if (window.MutationObserver) new MutationObserver(later).observe($('.coachcol').parentNode, { childList: true, subtree: true });
+    later();
   }
 
   /* ---------- menu ---------- */
@@ -543,6 +604,7 @@
     applyScale();
     LAB.calm = !!state.still;
     addSkip();
+    watchScrollers();
     $('#next').onclick = next;
     $('#back').onclick = back;
     $('#menu-btn').onclick = openMenu;

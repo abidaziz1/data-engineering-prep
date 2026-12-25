@@ -54,7 +54,7 @@
       }),
 
       B.sql({
-        id: 'm2-wrong', t: 1, src: 'rec', title: 'A join that doubles the shipping total', file: 'fanout_wrong.sql', code: WRONG,
+        id: 'm2-wrong', t: 1, src: 'rec', title: 'A join that doubles the shipping total', go: ['Fix a shipping total yourself, in SQL', '../sales-report/index.html?path=junior#m3-ship:0'], file: 'fanout_wrong.sql', code: WRONG,
         result: { cols: FT.cols.slice(0, 3), rows: [FT.rows[0].slice(0, 3), FT.rows[1].slice(0, 3)], msg: 'two queries, side by side' },
         steps: [
           { say: 'A tile wants the total shipping. Somebody builds it on the model that already joins orders to lines, because that is where revenue comes from.' },

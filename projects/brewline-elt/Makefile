@@ -1,9 +1,9 @@
 # Three small environments, because dlt, dbt and Airflow pin versions that do not agree on one interpreter.
-# Override the paths on the command line:   make day-1 INGEST_PY=/path/to/python
+# The paths are absolute, because Airflow and dbt run from other folders. Override them on the command line:   make day-1 INGEST_PY=/path/to/python
 AIRFLOW_VERSION := 3.4.0
-INGEST_PY ?= .venv-ingest/bin/python
-DBT       ?= .venv-dbt/bin/dbt
-AIRFLOW   ?= .venv-airflow/bin/airflow
+INGEST_PY ?= $(CURDIR)/.venv-ingest/bin/python
+DBT       ?= $(CURDIR)/.venv-dbt/bin/dbt
+AIRFLOW   ?= $(CURDIR)/.venv-airflow/bin/airflow
 HOME_DIR  := $(CURDIR)
 export BREWLINE_HOME := $(HOME_DIR)
 export BREWLINE_PYTHON := $(INGEST_PY)

@@ -251,6 +251,14 @@
       }),
 
     ].concat(B.mockRound(QA.map(function (x) { return x[0]; }), QA.map(function (x) { return x[1]; }))).concat([
+      LAB.pack({
+        id: 'brewline-elt', dir: 'brewline-elt', title: 'Brewline orders: a daily ELT pipeline (practice project)',
+        decision: 'a merge on the order id with a lookback of one hour, or a gate that compares the warehouse with the shop.',
+        incident: 'Day 3 failed. Which step stopped, what did the readers still see, and how old was it?',
+        versions: 'dlt ' + LAB.real.meta.dlt + ', dbt ' + LAB.real.meta.dbt + ', Airflow ' + LAB.real.meta.airflow + ' and DuckDB ' + LAB.real.meta.duckdb,
+        model: [['raw.orders', 'an order of the shop', 'id', 'the order as it was loaded, merged on the id'], ['stg_orders', 'an order', 'order_id', 'clean names and types, and the day in UTC'], ['stg_order_lines', 'a line of an order', 'order_id, line_no', 'product and quantity'], ['fct_orders', 'an order', 'order_id', 'store, region, status, total, and the total of its lines'], ['dim_store', 'a store', 'store_id', 'name and region'], ['orders_daily', 'a day in a region', 'updated_date, region', 'orders and revenue, without refunds']],
+        run: LAB.real.text['run.day3_fail'] + '\n\n' + LAB.real.text['run.day3_fix']
+      }),
       B.cheat({
         id: 'm4-cheat', t: 1, src: 'rec', title: 'One page to review',
         say: 'This is your last-minute review. The numbers come from the real runs with dlt ' + M('dlt') + ', dbt ' + M('dbt') + ' and Airflow ' + M('airflow') + '. Take a screenshot or print the page.',

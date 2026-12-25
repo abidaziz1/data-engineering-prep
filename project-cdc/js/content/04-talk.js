@@ -162,6 +162,14 @@
         cx: 'The window shuffles by `id` and sorts each group. For a stream, do it per micro-batch and merge it by position, as silver does, instead of recomputing the whole log. On a very large log, `groupBy(\'id\').agg(F.max(F.struct(\'lsn\', ...)))` avoids the sort, with the struct starting on `lsn`.'
       })
     ].concat(B.mockRound(QA.map(function (x) { return x[0]; }), QA.map(function (x) { return x[1]; }))).concat([
+      LAB.pack({
+        id: 'brewline-cdc', dir: 'brewline-cdc', title: 'Brewline CDC: a table that follows a database (practice project)',
+        decision: 'the order of the events comes from the log position, or a delete is a mark and not a removed row.',
+        incident: 'The last batch ran twice after a crash. How many rows changed the second time, and how do you know?',
+        versions: 'PostgreSQL ' + LAB.real.meta.postgres + ', Kafka ' + LAB.real.meta.kafka + ', Debezium ' + LAB.real.meta.debezium + ', PySpark ' + LAB.real.meta.pyspark + ' and Delta Lake ' + LAB.real.meta.delta,
+        model: [['orders (PostgreSQL)', 'an order', 'id', 'the source: store, status, amount and time'], ['bronze', 'a message of the topic', 'partition, offset', 'the change event as text'], ['silver', 'an order', 'id', 'the state of the order, the log position, and a mark for a delete']],
+        run: LAB.real.text['run.changes'] + '\n\n' + LAB.real.text['run.replay']
+      }),
       B.cheat({
         id: 'm4-cheat', t: 1, src: 'rec', title: 'One page to review',
         say: 'This is your last-minute review. The numbers come from the real runs with PostgreSQL ' + M('postgres') + ', Kafka ' + M('kafka') + ', Debezium ' + M('debezium') + ', Spark ' + M('pyspark') + ' and Delta Lake ' + M('delta') + ', and from the bug hunts. Take a screenshot or print the page.',

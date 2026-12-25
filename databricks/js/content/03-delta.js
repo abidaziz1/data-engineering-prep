@@ -462,7 +462,7 @@
         short: 'Delta uses optimistic concurrency. A writer reads the current version, does its work without locks, and then tries to commit the next version number. Storage allows only one file with that name, so one writer wins. For the others, Delta checks whether the commits that landed in the meantime touch what this writer read. If not, the writer commits on top. If so, it fails with an exception such as `DELTA_CONCURRENT_APPEND` and must retry.\n\nIn my test two appends both committed, because neither read the table. An update that scanned the whole table failed when a concurrent append added rows. An update restricted to one partition committed next to an append in another partition.\n\nSo I narrow the conditions with partition filters, keep big backfills away from the nightly merge, and retry once. I read `DESCRIBE HISTORY` to find the commit that won.',
         fu: [
           ['Is there a lock I can take?', 'No. Delta is designed to commit without locks. Use scheduling or narrower conditions.'],
-          ['What about the isolation level?', 'Delta offers `Serializable` and `WriteSerializable`, set with the table property `delta.isolationLevel`. The commit records the level it used.']
+          ['What about the isolation level?', 'The table property is `delta.isolationLevel`. Open-source Delta Lake accepts only `Serializable`. Databricks also offers `WriteSerializable`, which lets more writers through. The commit records the level it used, and the ones recorded here say `Serializable`.']
         ],
         trap: 'Answering "Delta locks the table". It checks for conflicts at commit time.',
         real: 'Describe a conflict you saw in production and how you removed it.'

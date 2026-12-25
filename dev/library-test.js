@@ -80,24 +80,20 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const sp = await cardPct('sql');
     ok(sp && sp.pct === want && /junior path/.test(sp.text), 'the SQL card shows ' + want + '% of the junior path (got ' + JSON.stringify(sp) + ')');
     const gp = await cardPct('git');
-    ok(gp && gp.pct === 100 && /^Finished the junior path/.test(gp.text), 'the Git card says Finished (got ' + JSON.stringify(gp) + ')');
+    ok(gp && gp.pct === 100 && /^Viewed all of the junior path/.test(gp.text), 'the Git card says that the whole path was viewed, which is not the same as solved (got ' + JSON.stringify(gp) + ')');
     eq(await cardPct('aws'), null, 'a tutorial that was not started has no progress bar');
     ok(/2 questions are due today/.test(await page.locator('#drill-go').innerText()), 'the drill card says two questions are due: ' + await page.locator('#drill-go').innerText());
 
-    await page.fill('#find', 'kafka');
-    const shown = await page.locator('a.card.ready:not([hidden])').count();
-    const wantShown = await page.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('a.card.ready'), c => /kafka/i.test(c.textContent + c.getAttribute('href'))).length);
-    ok(shown === wantShown && shown >= 3, 'searching kafka keeps the cards that mention it (' + shown + ' of ' + wantShown + ')');
-    ok(await page.locator('a.card.ready[href="kafka/index.html"]').isVisible() && !(await page.locator('a.card.ready[href="aws/index.html"]').isVisible()), 'the Kafka card stays and the AWS card goes');
-    ok(await page.locator('h3.cat#cloud').isHidden(), 'a group with no match hides its heading');
-    ok(/of \d+ tutorials/.test(await page.locator('#found').innerText()), 'the finder says how many matched');
-    await page.fill('#find', 'cdc postgres');
-    ok(await page.locator('a.card.ready[href="project-cdc/index.html"]').isVisible(), 'two words must both match: the CDC project');
-    await page.fill('#find', 'zzzqq');
-    ok(/No tutorial matches/.test(await page.locator('#found').innerText()) && (await page.locator('a.card.ready:not([hidden])').count()) === 0, 'a word that matches nothing says so');
+    /* dev/search-test.js checks the answers of the search. Here: it opens beside the cards and closes again. */
+    await page.fill('#find', 'kafka'); await page.waitForSelector('#results a');
+    ok(/kafka\/index\.html/.test(await page.locator('#results a').first().getAttribute('href')), 'searching kafka puts the Kafka tutorial first');
+    eq(await page.locator('a.card.ready:not([hidden])').count(), total, 'the search never hides a tutorial card');
+    ok((await page.locator('#found').innerText()).trim().length > 3, 'the search says how much it found');
+    await page.fill('#find', 'zzzqq'); await page.waitForFunction(() => !document.querySelector('#results a[href^="kafka/"]'));
+    ok(await page.locator('#results a').count() > 0, 'a word that matches nothing still leaves a next step');
     await page.press('#find', 'Escape');
-    eq(await page.locator('a.card.ready:not([hidden])').count(), total, 'Escape clears the finder and shows every card');
-    ok(await page.locator('.jump').isVisible(), 'the topic links come back');
+    eq([await page.inputValue('#find'), await page.locator('#results a').count()], ['', 0], 'Escape clears the search');
+    ok(await page.locator('.jump').first().isVisible(), 'the topic links are there');
     eq(errs, [], 'front page has no errors');
     await page.screenshot({ path: process.env.LIB_SHOTS ? path.join(process.env.LIB_SHOTS, 'hub.png') : '/dev/null' }).catch(() => {});
     await ctx.close();
@@ -134,17 +130,17 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     eq(asked[5], asked[1], 'the missed question returns at the end');
     await page.waitForSelector('.sumgrid');
     const tally = await page.locator('.sumgrid .st b').allInnerTexts();
-    eq(tally, ['1', '1', '4'], 'the summary counts one Missed, one Partly and four Nailed');
+    eq(tally, ['1', '1', '4'], 'the summary counts one Missed, one Partly and four Clear');
     eq(await page.locator('.review li').count(), 1, 'one question is left to go back to (the one answered in part)');
     const st = await store(page, 'dep.drill.v1'), td = today(), keys = Object.keys(st.items);
     eq(keys.length, 5, 'five questions were saved');
     const items = keys.map(k => [k, st.items[k]]);
     const byGrade = items.map(([key, it]) => ({ key, ...it }));
     const nailedOnce = byGrade.filter(it => it.n === 1 && it.l === 3), partly = byGrade.filter(it => it.l === 2), retry = byGrade.filter(it => it.n === 2);
-    eq(nailedOnce.length, 3, 'three questions were nailed once');
-    ok(nailedOnce.every(it => it.s === 1 && it.d === td + 2), 'nailing a new question brings it back in 2 days');
+    eq(nailedOnce.length, 3, 'three questions were clear at once');
+    ok(nailedOnce.every(it => it.s === 1 && it.d === td + 2), 'a clear answer to a new question brings it back in 2 days');
     ok(partly.length === 1 && partly[0].d === td + 1 && partly[0].s === 0, 'answering in part brings it back tomorrow and keeps the run at 0');
-    ok(retry.length === 1 && retry[0].l === 3 && retry[0].d === td + 1 && retry[0].s === 0, 'a missed question that is nailed on the second try returns tomorrow and its run stays at 0: ' + JSON.stringify(retry));
+    ok(retry.length === 1 && retry[0].l === 3 && retry[0].d === td + 1 && retry[0].s === 0, 'a missed question that is clear on the second try returns tomorrow and its run stays at 0: ' + JSON.stringify(retry));
     eq(await page.locator('.bycourse > div').count() >= 1, true, 'the summary lists the tutorials of the set');
 
     // Another set in the spaced mode: due questions first, never the ones that were just answered
@@ -221,12 +217,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       });
     });
     eq(await page.locator('.pathcard').count(), defs.length, 'every path is drawn');
-    // SQL is the first step of the snowflake path on the junior path? it is the senior one there; the foundations path has SQL junior as step 2, git first
+    // the foundations path starts with the sales report, and SQL junior is step 2
     const found = await page.evaluate(() => { const r = []; document.querySelectorAll('.pathcard').forEach(c => c.querySelectorAll('li').forEach(li => r.push([c.id, li.querySelector('a.name').textContent, li.className]))); return r; });
     const nexts = found.filter(r => r[2] === 'next');
     eq(nexts.length, defs.length, 'every path marks exactly one Next step');
     const foundations = found.filter(r => r[0] === 'foundations');
-    eq(foundations[0][2], 'next', 'foundations starts at Git (nothing done yet)');
+    eq(foundations[0][2], 'next', 'foundations starts at the sales report (nothing done yet)');
     eq(foundations[1][2], 'done', 'SQL junior counts as done for the saved state');
     const lakehouse = found.filter(r => r[0] === 'lakehouse');
     eq(lakehouse[0][2], 'done', 'the lakehouse path starts with SQL junior, which is done');
@@ -303,21 +299,21 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         await page.locator('.chk input').nth(0).check();
         eq(await page.locator('.grade button.suggested').getAttribute('data-g'), '2', 'one point of ' + n + ' suggests Partly');
         for (let k = 1; k < n; k++) await page.locator('.chk input').nth(k).check();
-        eq(await page.locator('.grade button.suggested').getAttribute('data-g'), '3', 'every point suggests Nailed it');
+        eq(await page.locator('.grade button.suggested').getAttribute('data-g'), '3', 'every point suggests Clear');
         ok(new RegExp('^You ticked ' + n + ' of ' + n + ' points').test(await page.locator('#suggest').innerText()), 'and says why');
       }
       await page.keyboard.press(String(grades[i]));
     }
     await page.waitForSelector('.report');
-    eq(await page.locator('#score').innerText(), '70%', 'three Nailed, one Partly and one Missed make 70 percent');
-    eq(await page.locator('.review.gaps > li').count(), 2, 'the report lists the two answers that were not nailed');
+    eq(await page.locator('#score').innerText(), '70%', 'three Clear, one Partly and one Missed make 70 percent');
+    eq(await page.locator('.review.gaps > li').count(), 2, 'the report lists the two answers that were not clear');
     ok((await page.locator('.review.gaps > li ul li').count()) >= 4, 'with the points that were not ticked');
     eq(await page.locator('.review.gaps > li > a[href^="../"]').count(), 2, 'each gap links into its tutorial');
     eq(await page.locator('.panel h2', { hasText: 'Go back to these' }).count(), 0, 'and the list is not repeated below');
     await page.click('[data-a="copy"]');
     await page.waitForFunction(() => /Copied/.test(document.getElementById('copied').textContent));
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    ok(/^Mock interview: 70% on 5 graded answers\nTime: 0:\d\d used, \d+:\d\d planned, 0 over time\n/.test(clip) && clip.split('\n').some(l => l.startsWith('  - ')), 'the copied report holds the score, the time and the points: ' + clip.slice(0, 80));
+    ok(/^Mock interview, my own rating: 70% on 5 rated answers\n/.test(clip) && /\nTime: 0:\d\d used, \d+:\d\d planned, 0 over time\n/.test(clip) && clip.split('\n').some(l => l.startsWith('  - ')), 'the copied report holds the score, the time and the points: ' + clip.slice(0, 80));
     await page.keyboard.press('1'); await page.keyboard.press('3');
     const st = await store(page, 'dep.drill.v1');
     eq([st.mocks.length, st.mocks[0].pct, st.mocks[0].n], [1, 70, 5], 'the score of the round is kept');

@@ -164,6 +164,14 @@
         cx: 'The window shuffles by `order_id` and sorts inside each group. For a very large batch, `groupBy(\'order_id\').agg(F.max(F.struct(...)))` picks the latest without a full sort, and it only works when the struct starts with the sort fields in the same order.'
       })
     ].concat(B.mockRound(QA.map(function (x) { return x[0]; }), QA.map(function (x) { return x[1]; }))).concat([
+      LAB.pack({
+        id: 'brewline-lakehouse', dir: 'brewline-lakehouse', title: 'Brewline lakehouse: bronze, silver and gold (practice project)',
+        decision: 'bronze keeps the raw text, or a merge applies an event only when it is newer.',
+        incident: 'A file of day 2 came twice, or ten bad lines went to quarantine. What could a careless pipeline have reported?',
+        versions: 'PySpark ' + LAB.real.meta.pyspark + ' and Delta Lake ' + LAB.real.meta.delta,
+        model: [['bronze', 'a line of a file', 'file, line_no', 'the raw text, and where it came from'], ['ledger', 'a file', 'file', 'the files that were already read'], ['quarantine', 'a bad line in a run', 'run_id, file, line_no', 'the raw text and the reason'], ['silver', 'an order', 'order_id', 'the newest valid event of each order'], ['gold', 'a day in a store', 'order_date, store_id', 'orders and revenue, without refunds']],
+        run: LAB.real.text['run.day2'] + '\n\n' + LAB.real.text['run.day3']
+      }),
       B.cheat({
         id: 'm4-cheat', t: 1, src: 'rec', title: 'One page to review',
         say: 'This is your last-minute review. The numbers come from the real runs with Spark ' + M('pyspark') + ' and Delta Lake ' + M('delta') + ', and from the bug hunts. Take a screenshot or print the page.',

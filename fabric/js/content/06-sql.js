@@ -15,7 +15,7 @@
       'Explain **Direct Lake**, **framing** and the **fallback**.',
       'Choose between **Direct Lake** and **Import**.'
     ],
-    say: 'Most of the people who read your tables will never open a notebook. They use T-SQL or Power BI, and Fabric gives each group an engine over the same Delta files. This mission is about the choices at that edge. Almost all of it is from documentation, which I read through search summaries, and I mark the two screens that are recorded: the gold logic that ran on Spark, and a reader that stays on an old version of a table.',
+    say: 'Most of the people who read your tables will never open a notebook. They use T-SQL or Power BI, and Fabric gives each group an engine over the same Delta files. This mission is about the choices at that edge. Almost all of it is from Microsoft\'s documentation, and I mark the two screens that are recorded: the gold logic that ran on Spark, and a reader that stays on an old version of a table.',
     scenes: [
       B.flow({
         id: 'm6-flow', t: 1, src: 'docs', title: 'One copy of the data, several engines', g: 'engines', legend: true,
@@ -42,7 +42,7 @@
         ],
         steps: [
           { upto: 2, say: 'The endpoint is a **read** path onto the lakehouse. The Warehouse is a place where tables are **made** with T-SQL.' },
-          { upto: 4, say: 'Neither is a full SQL Server. The documentation has a page on the supported T-SQL, and I read it only through search summaries, so check it for the statement that you need.' },
+          { upto: 4, say: 'Neither is a full SQL Server. Microsoft keeps a page on the supported T-SQL, called the surface area. Check it for the statement that you need.' },
           { upto: 5, say: 'Pick the endpoint when SQL users only read what Spark makes. Pick a warehouse when they need to build tables.' }
         ]
       }),
@@ -130,7 +130,7 @@
         code: 'CREATE TABLE dbo.orders_audit (order_id varchar(20), changed_at datetime2(6));\n\nCREATE TRIGGER dbo.trg_orders_audit ON dbo.orders\nAFTER UPDATE\nAS\n    INSERT INTO dbo.orders_audit SELECT order_id, SYSDATETIME() FROM inserted;\n',
         bad: [3],
         hint: 'Which object type runs code when a row changes?',
-        why: 'The documentation lists **triggers** among the T-SQL features that a Fabric Warehouse does not support. This is from documentation: I did not run a Warehouse, and I read the page through search summaries. Do the audit in the load instead: a notebook or pipeline that writes the audit row, or the Delta history of the table, which already records every commit.',
+        why: 'The documentation lists **triggers** among the T-SQL features that a Fabric Warehouse does not support. This is from the T-SQL surface area page (September 2026). I did not run a Warehouse. Do the audit in the load instead: a notebook or pipeline that writes the audit row, or the Delta history of the table, which already records every commit.',
         fix: '-- the audit is written by the load itself, in the same pipeline step\nINSERT INTO dbo.orders_audit\nSELECT order_id, SYSDATETIME()\nFROM dbo.orders_changed_today;\n',
         cheer: 'Do it in the load.'
       }),
@@ -236,7 +236,7 @@
         id: 'qa-t-sql', t: 2, tag: 'Fabric', secs: 60,
         q: 'What limits does a Fabric Warehouse have compared with SQL Server?',
         pts: ['A subset of T-SQL', 'No triggers', 'ALTER TABLE is limited', 'Read the surface area page'],
-        short: 'The Fabric Warehouse supports a subset of the T-SQL of SQL Server, and the documentation has a page that lists the surface area. In what I read through search summaries, triggers are not supported, some other features such as hints, materialized views and recursive queries were listed as unsupported on the version of the page that I saw, ALTER TABLE is limited, and support for MERGE depended on the version of the page, so I would check the live page before I rely on any of these. In practice that means I do the audit and the row-level logic in the load, not in triggers, and I test a migrated script before I trust it. I did not run a Warehouse for this course.',
+        short: 'The Fabric Warehouse supports a subset of the T-SQL of SQL Server, and the documentation has a page that lists the surface area. On the page of September 2026, triggers, materialized views, recursive queries and synonyms are not supported, only some ALTER TABLE forms work, and a subset of hints is allowed. MERGE is generally available. The list changes, so I would check the live page before a migration. In practice that means I do the audit and the row-level logic in the load, not in triggers, and I test a migrated script before I trust it. I did not run a Warehouse for this course.',
         fu: [['Where is the list?', 'The T-SQL surface area page of the documentation.'], ['Does CTAS work?', 'Yes, it is the usual way to build a table.']],
         trap: 'Assuming that SQL Server code runs unchanged.',
         real: 'Describe a script that you had to change for another SQL engine.'

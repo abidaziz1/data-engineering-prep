@@ -29,17 +29,17 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 :focus-visible{outline:4px solid #F59E0B;outline-offset:3px}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;padding:.55rem 1.25rem;background:#fff;border-bottom:3px solid var(--ink)}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:.55rem 1.25rem;background:#fff;border-bottom:3px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:.7rem;flex:none}
 .logo{display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--ink);color:#fff;border-radius:12px;font:800 1.05rem Manrope,sans-serif;letter-spacing:.02em}
 .brand-t{display:flex;flex-direction:column;line-height:1.15}
 .brand-t b{font:800 1.05rem Manrope,sans-serif}
 .brand-t small{font-size:.78rem;font-weight:700;color:var(--ink3)}
 .segs{flex:1;display:flex;gap:4px;min-width:120px;height:.9rem}
-.seg{flex:1;border:2px solid var(--ink);border-radius:6px;background:#E2E8F0;padding:0;position:relative;overflow:hidden}
-.seg i{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.seg{flex:1;border:2px solid var(--ink);border-radius:6px;background:#E2E8F0;padding:0;position:relative}
+.seg i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
 .seg.cur{outline:3px solid #F59E0B;outline-offset:1px}
-.stats{display:flex;align-items:center;gap:.7rem;flex:none}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;flex:0 1 auto}
 .stat{font-weight:800;font-size:.9rem;white-space:nowrap;position:relative}
 .stat b{font-size:1.15rem}
 .lvl{background:var(--amber-bg);border:2px solid var(--ink);border-radius:999px;padding:.1rem .7rem}
@@ -82,7 +82,7 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 @supports (animation-timeline:scroll()){
   @media (min-width:981px){
     .coachcol{scroll-timeline:--coachcol block}
-    .coachcol::after{animation:coachfade linear both;animation-timeline:--coachcol}
+    @media (prefers-reduced-motion:no-preference){.coachcol::after{animation:coachfade linear both;animation-timeline:--coachcol}}
     @keyframes coachfade{0%,92%{opacity:1}100%{opacity:0}}
   }
 }
@@ -166,6 +166,19 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .track:hover{background:var(--blue-bg)}
 .track.on{background:var(--green-bg);border-color:var(--green);box-shadow:0 4px 0 var(--green)}
 .w-note{margin:.9rem 0 0;font-weight:700;color:var(--ink3);font-size:.95rem}
+.ran{margin:.8rem 0 0;border:2px solid var(--soft);border-radius:12px;background:#fff;padding:.2rem .9rem}
+.ran summary{cursor:pointer;font-weight:800;padding:.6rem 0;min-height:44px;box-sizing:border-box}
+.ran dl{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.45rem 1rem;margin:.2rem 0 .8rem;font-size:.97rem;line-height:1.45}
+.ran dt{font-weight:800}
+.ran dd{margin:0;overflow-wrap:anywhere}
+.words{margin:1.1rem 0 0;border:2px solid var(--soft);border-radius:12px;background:#fff;padding:.2rem .9rem}
+.words summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+.words dl{margin:0}.words dl>div{border-top:1px solid var(--soft);padding:.6rem 0}
+.words dt{font-weight:800}.words dd{margin:.1rem 0 0}.words dd p{margin:.3rem 0 0}.words .btn-sm{display:block;margin:.4rem 0}.words .tbl.mono th,.words .tbl.mono td{white-space:normal;overflow-wrap:normal;padding:.35rem .55rem;font-size:.85rem}
+.scene-go{margin:1rem 0 0;font-weight:700}
+.scene-go a{display:inline-block;padding:.5rem 0}
+@media (max-width:640px){.ran dl{grid-template-columns:minmax(0,1fr);gap:.1rem}.ran dd{margin-bottom:.55rem}}
+
 
 /* ---------- diagram wrapper ---------- */
 .graph-wrap{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:.5rem;box-shadow:0 5px 0 var(--ink)}
@@ -533,9 +546,12 @@ a.logo:hover{background:#1E293B}
 /* ---------- repairs of the first-release pilot ---------- */
 /* a control that takes the focus must not sit under the header or the Next bar */
 html{scroll-padding-top:5.5rem;scroll-padding-bottom:7rem}
-.skip{position:absolute;left:.6rem;top:-6rem;z-index:50;background:var(--ink);color:#fff;border-radius:0 0 12px 12px;padding:.6rem 1rem;font:800 1rem Manrope,sans-serif}
+.skip{position:fixed;left:.6rem;top:-6rem;z-index:50;background:var(--ink);color:#fff;border-radius:0 0 12px 12px;padding:.6rem 1rem;font:800 1rem Manrope,sans-serif}
 .skip:focus{top:0}
 #stage-body:focus{outline:none}
+/* a mission in the bar can be pressed a little above and below it. The Map button does the same with large rows */
+.seg::after{content:"";position:absolute;inset:-8px 0}
+.coachcol:focus-visible,.tbl-wrap:focus-visible,.graph-wrap:focus-visible{outline:3px solid #B45309;outline-offset:2px}
 button.ln{width:100%;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;min-height:1.6rem;user-select:text}
 button.ln:focus-visible{outline:3px solid #B45309;outline-offset:-3px;background:#FEF3C7}
 button.ln[aria-disabled=true]{cursor:default}

@@ -19,7 +19,7 @@ load(shared + 'term.js');
 load(tut + 'graphs.js');
 load(shared + 'render1.js');
 load(shared + 'render2.js');
-['sql-lab.js', 'note.js'].forEach(f => { if (fs.readFileSync(path.join(__dirname, '..', name, 'index.html'), 'utf8').includes('shared/js/' + f)) load(shared + f); });      // shared labs that a tutorial chooses to load
+['sql-lab.js', 'note.js', 'pack.js'].forEach(f => { if (fs.readFileSync(path.join(__dirname, '..', name, 'index.html'), 'utf8').includes('shared/js/' + f)) load(shared + f); });      // shared labs that a tutorial chooses to load
 fs.readdirSync(tut).filter(f => /^widgets\d*\.js$/.test(f)).sort().forEach(f => load(tut + f));      // widgets.js, and widgets2.js when a tutorial has more labs than one file should hold
 load(shared + 'build.js');
 fs.readdirSync(tut + 'content').filter(f => f.endsWith('.js')).sort().forEach(f => load(tut + 'content/' + f));

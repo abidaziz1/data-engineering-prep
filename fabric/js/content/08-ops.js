@@ -1,4 +1,4 @@
-/* Mission 8: capacity, security and delivery. All of it is from documentation, read through search summaries. */
+/* Mission 8: capacity, security and delivery. All of it is from documentation, read in the source of the Microsoft pages on 2026-12-25. */
 (function () {
   var B = LAB.b, G = LAB.get;
   var PLAT = G.file('platform_example.json');
@@ -12,7 +12,7 @@
       'Say what **Git integration** stores and what the `.platform` file is for.',
       'Plan **development, test and production** so that one cannot starve the other.'
     ],
-    say: 'This is the mission that separates people who built a notebook from people who run Fabric for a team. Everything here is from documentation, which I read through search summaries because the documentation site could not be opened from where I built this. The numbers are the ones that I found, and the README lists them for a second look.',
+    say: 'This is the mission that separates people who built a notebook from people who run Fabric for a team. Everything here is from Microsoft\'s documentation, checked on 25 December 2026. Nothing on this page ran, and the README lists each source.',
     scenes: [
       B.flow({
         id: 'm8-flow', t: 1, src: 'docs', title: 'How a capacity decides what to run', g: 'capacity', legend: true,
@@ -52,7 +52,7 @@
         ],
         steps: [
           { upto: 2, say: 'Admin and Member run the workspace. Give them to few people.' },
-          { upto: 4, say: 'Data engineers who build items need **Contributor**. Report readers need **Viewer**, or access to the report only. This is my summary of the documented roles, and the exact rights have details that the documentation lists.' }
+          { upto: 4, say: 'Data engineers who build items need **Contributor**. Report readers need **Viewer**, or access to the report only. This is my summary. The documentation has a longer table of rights.' }
         ]
       }),
 

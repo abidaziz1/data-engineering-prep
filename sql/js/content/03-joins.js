@@ -153,7 +153,7 @@
         ]
       }),
 
-      B.widget({ id: 'm3-fan-lab', kind: 'fanout', t: 1, src: 'rec', title: 'Lab: twelve ways to total the same nine orders' }),
+      B.widget({ id: 'm3-fan-lab', kind: 'fanout', t: 1, src: 'rec', title: 'Lab: twelve ways to total the same nine orders', go: ['Type the fix yourself: why is the sales report 18.50 too high?', '../sales-report/index.html?path=junior#m2-fix:0'] }),
 
       B.sql({
         id: 'm3-fanout-rows', t: 1, src: 'rec', title: 'Look at the joined rows', file: 'fanout_rows.sql', code: FANP, ctx: G.ctx('duckdb'),

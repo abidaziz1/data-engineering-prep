@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="Guided tutorials for data engineers covering Snowflake, dbt, Databricks, AWS, Azure, Google Cloud, Apache Spark, Apache Kafka, Apache Flink, Apache Airflow, Dagster, Prefect, Python, SQL, Docker, Kubernetes, Terraform, Git, PostgreSQL, Microsoft Fabric, Java, Scala, MongoDB, data ingestion, data modeling, data quality, data migration, system design, Apache Iceberg and Delta Lake, full projects, Power BI, Tableau, Looker, and AI data engineering.">
+  <meta name="description" content="Free, visual lessons for data engineers, with practice in the browser. Start by fixing a sales report, or find a topic: Snowflake, dbt, Databricks, AWS, Azure, Google Cloud, Apache Spark, Apache Kafka, Apache Flink, Apache Airflow, Dagster, Prefect, Python, SQL, Docker, Kubernetes, Terraform, Git, PostgreSQL, Microsoft Fabric, Java, Scala, MongoDB, data ingestion, data modeling, data quality, data migration, system design, Apache Iceberg and Delta Lake, full projects, Power BI, Tableau, Looker, and AI data engineering.">
   <title>Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="shared/assets/favicon.svg">
   <link rel="stylesheet" href="shared/css/hub.css">
@@ -12,32 +12,83 @@
 <body>
   <header class="top"><span class="logo">DE</span><b>Data Engineering Prep</b></header>
   <main>
+    <section id="again" class="again" aria-label="Continue" hidden></section>
     <section class="hero">
-      <h1>Learn the tools by pressing <span>Next</span></h1>
-      <p>Guided, visual tutorials for junior and senior data engineering roles. Each one follows a small company through a real pipeline, with diagrams where the data moves, hands-on labs, coding problems and interview questions to say out loud. Nothing to install and no account.</p>
-      <div class="rhythm">
-        <div class="rh see"><b>SEE</b>Watch the data move, one step at a time</div>
-        <div class="rh try"><b>TRY</b>Quizzes, bug hunts, labs and coding problems</div>
-        <div class="rh say"><b>SAY</b>Answer the interview questions out loud</div>
+      <h1>Learn data engineering by fixing a coffee shop's <span>sales report</span></h1>
+      <p>The report says 145.50. The shop sold 127.00. Find out why, fix it, and explain it in your own words. Everything here is free. You need no account, and there is nothing to install.</p>
+      <div class="acts">
+        <a class="act main" href="sales-report/index.html?path=junior#m1-see:0"><b>Try a five-minute lesson</b><span>No code. Works on a phone.</span></a>
+        <a class="act" href="#find"><b>Find a topic</b><span>Or describe a problem</span></a>
+        <a class="act" id="act-drill" href="drill/index.html"><b>Practice for an interview</b><span id="drill-go">More than 1,000 questions</span></a>
+        <a class="act" href="#projects"><b>Build a project</b><span>Three complete pipelines</span></a>
       </div>
     </section>
 
-    <section class="tools" aria-label="Practice across all tutorials">
-      <a class="tool" href="drill/index.html">
-        <h3>Interview drill</h3>
-        <p>More than 1,000 interview questions from every tutorial in one place. Say the answer, grade yourself, and the ones you miss come back sooner.</p>
-        <span class="go" id="drill-go">Start drilling &rarr;</span>
-      </a>
-      <a class="tool" href="paths/index.html">
-        <h3>Learning paths</h3>
-        <p>Where to start for the role you want: warehouse, lakehouse, streaming, AWS, Azure or Google Cloud. Each path lists the tutorials in order, with the hours.</p>
-        <span class="go">Pick a path &rarr;</span>
-      </a>
+    <section class="search" aria-labelledby="search-h">
+      <h2 id="search-h">What do you see, or what do you want to learn?</h2>
+      <form class="finder" role="search" hidden><label for="find">Find a topic or describe a problem</label><div class="fbox"><input id="find" type="search" placeholder="duplicate rows" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="find-note"><button type="button" class="btn small" id="find-clear" hidden>Clear</button></div></form>
+      <p class="fnote" id="find-note">Try <button type="button" class="sign" data-try="duplicate rows">duplicate rows</button> <button type="button" class="sign" data-try="my dashboard is wrong">my dashboard is wrong</button> <button type="button" class="sign" data-try="sql">sql</button> Your words stay in this browser.</p>
+      <p id="found" role="status"></p>
+      <div id="results" class="results" hidden></div>
     </section>
 
-    <h2>Ready now</h2>
-    <div class="finder" hidden><label for="find">Find a tutorial</label><input id="find" type="search" placeholder="Try kafka, dbt, lakehouse, cdc, indexes" autocomplete="off" spellcheck="false"><span id="found" role="status"></span></div>
-    <nav class="jump" aria-label="Jump to a topic"><a href="#cloud">Cloud</a><a href="#warehouse">Lakehouse and warehouse</a><a href="#engines">Big data engines</a><a href="#pipelines">Pipelines</a><a href="#design">Design and quality</a><a href="#ai">AI</a><a href="#languages">Languages</a><a href="#infrastructure">Infrastructure</a><a href="#databases">Databases</a><a href="#bi">Business intelligence</a><a href="#projects">Projects</a><a href="#plan">The plan</a></nav>
+    <section aria-labelledby="where-h">
+      <h2 id="where-h">Where are you now?</h2>
+      <div class="entries">
+        <details class="entry"><summary><b>I am new</b><span>What is a row? What does one order look like?</span></summary>
+          <ol>
+            <li><a href="sales-report/index.html?path=junior#m1-see:0">See one order in a table</a>, and find out why it counts twice. No code, five minutes.</li>
+            <li><a href="sales-report/index.html?path=junior#m2.0:0">Fix the number with SQL</a>. You can choose a ready query if you do not want to type.</li>
+            <li><a href="paths/index.html#foundations">Follow the Foundations path</a>. It starts with this case. Git comes later, when you have a fix to save.</li>
+          </ol></details>
+        <details class="entry"><summary><b>I use spreadsheets or SQL</b><span>Skip what you know with three short tasks</span></summary>
+          <p>The tasks are optional. Solve one without help, and you can skip the mission next to it.</p>
+          <ol class="skips">
+            <li data-task="sales-report m2-fix" data-skip="SQL mission 3" data-learn="sql m3.0" data-why="joins that repeat a row"><a href="sales-report/index.html?path=junior#m2-fix:0">Fix a total after a join</a></li>
+            <li data-task="sales-report m4-unique" data-skip="SQL mission 4" data-learn="sql m4.0" data-why="groups, and a condition on a group"><a href="sales-report/index.html?path=senior#m4-unique:0">Find the orders that repeat</a></li>
+            <li data-task="sales-report m4-stores" data-skip="SQL mission 5" data-learn="sql m5.0" data-why="queries inside queries"><a href="sales-report/index.html?path=senior#m4-stores:0">Sales and payments for each store</a></li>
+          </ol></details>
+        <details class="entry"><summary><b>I build pipelines</b><span>Go straight to a failure, with logs, tables and tests</span></summary>
+          <ul>
+            <li><a href="project-elt/index.html?path=senior#m3-inc:0">A failed run.</a> The daily run is red and the tables are a day old. Read the log and recover.</li>
+            <li><a href="aws/index.html?path=senior#m5-inc:0">A cost surprise.</a> The Athena bill went from $60 to $7,200.</li>
+            <li><a href="kafka/index.html?path=senior#m11-inc:0">A schema change.</a> The dashboard shows a drop in revenue, and nothing failed.</li>
+            <li><a href="sales-report/index.html?path=senior#m4.0:0">A late payment.</a> Choose the join, write the check and build the gate.</li>
+          </ul></details>
+        <details class="entry"><summary><b>I have an interview</b><span>Use the job description, then practice</span></summary>
+          <ol>
+            <li><a href="drill/index.html">Paste the job description</a> into the interview drill. It suggests topics, and you confirm them. The text stays in your browser and is not saved.</li>
+            <li><a href="sales-report/index.html?path=junior#m3-ship:0">Do one practical task</a>: fix a query on data that you have not seen.</li>
+            <li><a href="sales-report/index.html?path=junior#m3-say:0">Explain a mistake in one sentence</a>, out loud or in writing.</li>
+          </ol></details>
+      </div>
+    </section>
+
+    <section class="found" aria-labelledby="foundations-h">
+      <h2 id="foundations-h">Foundations: start with one table</h2>
+      <p><b>First goal, about 20 minutes:</b> make the sales total 127.00, and say in one sentence why it was wrong. Then go on in this order.</p>
+      <ol class="fsteps">
+        <li><a href="sales-report/index.html?path=junior">The sales report case</a><span>One wrong number, from the first look to the proof</span></li>
+        <li><a href="sql/index.html?path=junior">SQL</a><span>Ask a table a question</span></li>
+        <li><a href="git/index.html?path=junior">Git</a><span>Save your fix, and show what changed</span></li>
+        <li><a href="python/index.html?path=junior">Python</a><span>Read files and load them again safely</span></li>
+      </ol>
+      <p><a href="paths/index.html#foundations">See all steps of Foundations</a>, or <a href="paths/index.html">choose a path for a role</a>: warehouse, lakehouse, streaming, AWS, Azure, Google Cloud, Java and Scala, or AI. Each path begins with one small goal.</p>
+    </section>
+
+    <h2 id="all">All tutorials</h2>
+    <p class="lead">Each one follows Brewline, the same coffee company, through a real problem. You <b>see</b> the data move, <b>try</b> it yourself, and <b>say</b> what happened.</p>
+    <nav class="jump" aria-label="Jump to a topic"><a href="#start">Start here</a><a href="#cloud">Cloud</a><a href="#warehouse">Lakehouse and warehouse</a><a href="#engines">Big data engines</a><a href="#pipelines">Pipelines</a><a href="#design">Design and quality</a><a href="#ai">AI</a><a href="#languages">Languages</a><a href="#infrastructure">Infrastructure</a><a href="#databases">Databases</a><a href="#bi">Business intelligence</a><a href="#projects">Projects</a><a href="#progress">Your progress</a></nav>
+    <h3 class="cat" id="start">Start here</h3>
+    <div class="grid">
+      <a class="card ready" href="sales-report/index.html">
+        <span class="chip ready">New</span>
+        <h3>Why is the sales report 18.50 too high?</h3>
+        <p>One order, two payments, one wrong total. Find the order that counts twice without code, fix the query with real SQL in your browser, break the tempting fix, and explain the mistake in one sentence. The senior path adds a late payment, sales for each store, and a gate that stops a bad refresh. The expected rows were recorded on DuckDB, PostgreSQL and SQLite.</p>
+        <div class="paths"><span>Quick path about 25 minutes</span><span>Senior path about 30 minutes</span></div>
+        <span class="go">Open the case &rarr;</span>
+      </a>
+    </div>
     <h3 class="cat" id="cloud">Cloud</h3>
     <div class="grid">
       <a class="card ready" href="aws/index.html">
@@ -289,28 +340,39 @@
     <h2 id="projects">Projects</h2>
     <p class="note">A project is a whole pipeline, small enough to read in an afternoon and honest enough to defend in a review. Each one is a real repository in the <code>projects</code> folder, with a walkthrough that shows every file and every run, a drill for every way that it broke, and the interview talk track. They combine the tools that senior postings name most often.</p>
     <div class="grid">
+      <div class="pj">
       <a class="card ready" href="project-elt/index.html">
         <span class="chip ready">Ready</span>
         <h3>Project: the Brewline orders platform</h3>
         <p>One complete ELT pipeline with dlt, DuckDB, dbt and Airflow: an incremental and repeatable load, 14 tests, a quality gate against the source, a DAG that fails closed, a failed day and its fix, a backfill, a failure that shows only on a laptop in another time zone, the questions of a review, and a coding round where you write the gate. Every step ran for real, through Airflow 3.4. A cloud warehouse, a deployed Airflow and a CI run did not run, and the screens say so.</p>
         <div class="paths"><span>Walkthrough about 70 minutes</span><span>Senior path about 110 minutes</span></div>
-        <span class="go">Open the project &rarr;</span>
+        <span class="go">Walk through it here &rarr;</span>
       </a>
+      <a class="local" href="projects/index.html#elt">Run the project locally</a>
+      </div>
+      <div class="pj">
       <a class="card ready" href="project-lakehouse/index.html">
         <span class="chip ready">Ready</span>
         <h3>Project: the Brewline lakehouse</h3>
         <p>A medallion lakehouse on Spark and Delta Lake: raw files that are never lost, a silver layer that validates, quarantines with a reason and merges only newer events, gold days that are replaced whole, and a gate that compares the layers. Three real days with a file delivered twice, a late event, a field that nobody announced and a rerun that does nothing, and the history of a Delta table. A local folder stands in for cloud storage. A cluster, streaming and a CI run did not run, and the screens say so.</p>
-        <div class="paths"><span>Walkthrough about 70 minutes</span><span>Senior path about 100 minutes</span></div>
-        <span class="go">Open the project &rarr;</span>
+        <div class="paths"><span>Walkthrough about 70 minutes</span><span>Senior path about 105 minutes</span></div>
+        <span class="go">Walk through it here &rarr;</span>
       </a>
+      <a class="local" href="projects/index.html#lakehouse">Run the project locally</a>
+      </div>
+      <div class="pj">
       <a class="card ready" href="project-cdc/index.html">
         <span class="chip ready">Ready</span>
         <h3>Project: the Brewline CDC pipeline</h3>
         <p>Change data capture from PostgreSQL to Delta Lake: Debezium reads the log into Kafka, a Spark stream keeps every message and merges it into a table by log position, a delete is a mark that an old message cannot undo, and a gate compares every row with the database. Real services on one machine, with a batch that ran twice and a connector that was stopped. A cluster, a schema registry and a CI run did not run, and the screens say so.</p>
         <div class="paths"><span>Walkthrough about 75 minutes</span><span>Senior path about 105 minutes</span></div>
-        <span class="go">Open the project &rarr;</span>
+        <span class="go">Walk through it here &rarr;</span>
       </a>
+      <a class="local" href="projects/index.html#cdc">Run the project locally</a>
+      </div>
     </div>
+
+    <section id="progress-box" class="panel" aria-label="Your progress"></section>
 
     <h2 id="plan">The plan, one tool at a time</h2>
     <div class="plan">
@@ -331,6 +393,9 @@
   <footer>Independent study material. Not affiliated with or endorsed by Snowflake Inc., Databricks, dbt Labs, Microsoft, Amazon, any model provider or the open-source projects named here, or the Apache Software Foundation. Fonts: DM Sans, Manrope and IBM Plex Mono under the SIL Open Font License. <a href="analytics/index.html">Analytics owner guide</a>.</footer>
   <script src="shared/data/library.js"></script>
   <script src="shared/js/lib.js"></script>
+  <script src="shared/js/evidence.js"></script>
+  <script src="shared/js/find.js"></script>
+  <script src="shared/js/progress.js"></script>
   <script src="shared/js/hub.js"></script>
   <script src="shared/js/analytics.js"></script>
 </body>

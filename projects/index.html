@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="Three free data engineering projects. Walk through each one in the browser, or run it on your own computer: folder, prerequisites, measured setup time, expected output, a failure to repair, and cleanup.">
+  <title>Projects: walk through them here, or run them locally</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
+  <link rel="stylesheet" href="../shared/css/hub.css">
+  <link rel="stylesheet" href="../shared/css/pages.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="../index.html" title="Back to all tutorials" aria-label="DE, back to all tutorials">DE</a><b>Projects</b>
+    <nav class="toplinks" aria-label="Library"><a href="../index.html">All tutorials</a><a href="../drill/index.html">Interview drill</a></nav>
+  </header>
+  <main class="projects">
+    <div class="pagehead">
+      <h1>Three projects, two ways to use each</h1>
+      <p><b>Walk through it here</b> shows every file, a recorded run, a failure and a repair. It works on a phone. <b>Run the project locally</b> gives you the same project on your own computer. Both are free. You need no cloud account and no API key.</p>
+      <p>Each project ends with a pack that you write: a README, the data model, test evidence and a short incident note, in one file that you download.</p>
+      <nav class="jump" aria-label="Projects"><a href="#elt">Daily ELT pipeline</a><a href="#lakehouse">Lakehouse</a><a href="#cdc">Change data capture</a></nav>
+    </div>
+
+    <section class="panel" id="elt" aria-labelledby="elt-h">
+      <h2 id="elt-h">Daily ELT pipeline: dlt, dbt, Airflow and DuckDB</h2>
+      <p>Start with this one. It loads the orders of a shop, builds tables, checks them against the shop, and publishes only when the checks pass.</p>
+      <p class="row"><a class="local go" href="../project-elt/index.html">Walk through it here</a><a class="local" href="../project-elt/index.html?path=junior#m4-pack:0">Write the project pack</a></p>
+      <h3>Run the project locally</h3>
+      <dl class="facts">
+        <dt>Folder</dt><dd><a href="https://github.com/abidaziz1/data-engineering-prep/tree/HEAD/projects/brewline-elt"><code>projects/brewline-elt</code></a></dd>
+        <dt>You need</dt><dd>Git, <code>make</code>, and Python 3.13. macOS or Linux. On Windows, use WSL.</dd>
+        <dt>Setup time</dt><dd>54 seconds on our test machine (4 processor cores, a fast connection). Allow 5 to 15 minutes at home. It takes about 750 MB of disk.</dd>
+        <dt>Sample input</dt><dd><code>ingestion/shop_api.py</code>, a pretend shop with 3 days and 255 orders. The numbers are the same on each run.</dd>
+      </dl>
+      <h4>1. Get the folder</h4>
+<pre tabindex="0"><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/abidaziz1/data-engineering-prep.git
+cd data-engineering-prep
+git sparse-checkout set projects/brewline-elt
+cd projects/brewline-elt</code></pre>
+      <h4>2. Set it up and run two days</h4>
+<pre tabindex="0"><code>make setup
+make test
+make day-1
+make day-2</code></pre>
+      <h4>What you should see</h4>
+      <p><code>make test</code> ends with <code>5 passed</code>. Each day prints a long log. Look for these lines:</p>
+<pre tabindex="0"><code>day 1:  Done. PASS=22 WARN=0 ERROR=0 SKIP=0
+        PASS fct_orders: one row for each order: 200
+day 2:  PASS fct_orders: one row for each order: 230</code></pre>
+      <h4>3. Break it, then repair it</h4>
+      <p>Run <code>make day-3</code>. It fails on purpose. One order has the product <code>CAPSULE-10</code>, and nobody gave that product a price. The test <code>relationships_stg_order_lines_sku__sku__ref_product_prices_</code> finds it, 7 later steps are skipped, and the published tables still show day 2.</p>
+      <p>Add the price, then run the day again. It ends with 255 orders.</p>
+<pre tabindex="0"><code>echo "CAPSULE-10,1200" &gt;&gt; dbt/seeds/product_prices.csv
+make day-3</code></pre>
+      <p>Then run <code>make day-2</code> once more. It loads 0 new rows, and the total does not change. That is what a safe repeat looks like.</p>
+      <h4>4. Clean up</h4>
+      <p><code>make clean</code> removes the data. To remove everything, delete the <code>data-engineering-prep</code> folder. The project writes nothing outside it.</p>
+    </section>
+
+    <section class="panel" id="lakehouse" aria-labelledby="lake-h">
+      <h2 id="lake-h">Lakehouse: Spark and Delta Lake</h2>
+      <p>Raw files go in. A bronze, a silver and a gold table come out. Bad lines go to quarantine with a reason.</p>
+      <p class="row"><a class="local go" href="../project-lakehouse/index.html">Walk through it here</a><a class="local" href="../project-lakehouse/index.html?path=junior#m4-pack:0">Write the project pack</a></p>
+      <h3>Run the project locally</h3>
+      <dl class="facts">
+        <dt>Folder</dt><dd><a href="https://github.com/abidaziz1/data-engineering-prep/tree/HEAD/projects/brewline-lakehouse"><code>projects/brewline-lakehouse</code></a></dd>
+        <dt>You need</dt><dd>Git, <code>make</code>, Python 3.13 and Java 17 or later. macOS or Linux. On Windows, use WSL.</dd>
+        <dt>Setup time</dt><dd>49 seconds on our test machine (4 processor cores) for the Python part. The first run also downloads Delta Lake from Maven Central. The tests then took 1 minute 44 seconds, and each day about 45 seconds. Allow 10 to 20 minutes at home. It takes about 500 MB of disk.</dd>
+        <dt>Sample input</dt><dd><code>lakehouse/landing.py</code> writes the files of 3 days, with bad lines on purpose.</dd>
+      </dl>
+      <h4>1. Get the folder</h4>
+<pre tabindex="0"><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/abidaziz1/data-engineering-prep.git
+cd data-engineering-prep
+git sparse-checkout set projects/brewline-lakehouse
+cd projects/brewline-lakehouse</code></pre>
+      <h4>2. Set it up and run it</h4>
+<pre tabindex="0"><code>make setup
+make test
+make day-1
+make day-2</code></pre>
+      <h4>What you should see</h4>
+      <p><code>make test</code> ends with <code>7 passed</code>. Then:</p>
+<pre tabindex="0"><code>day 1: 1 new files, 305 bronze rows
+silver: 301 valid, 4 quarantined; merge inserted 300, updated 0, left 0 alone
+day 2: 2 new files, 462 bronze rows
+silver: 458 valid, 4 quarantined; merge inserted 116, updated 41, left 259 alone</code></pre>
+      <h4>3. The failure to study</h4>
+      <p>On day 2 a file arrives twice. A plain append would count its orders again. Here 259 events are left alone, because silver already holds an event that is as new. On day 3 a new field appears and an old event arrives late:</p>
+<pre tabindex="0"><code>make day-3
+make day-3
+.venv/bin/python -m lakehouse.tour</code></pre>
+      <p>The second <code>make day-3</code> prints <code>nothing to do: every file is in the ledger</code>. The tour shows the silver table at each version, and the 10 bad lines with their reasons.</p>
+      <h4>4. Recover and clean up</h4>
+      <p>Did a run stop in the middle? Run the same day again. <code>make clean</code> removes the tables. Spark also keeps the Delta Lake files in <code>~/.ivy2.5.2</code>. You can delete that folder if no other Spark project uses it.</p>
+    </section>
+
+    <section class="panel" id="cdc" aria-labelledby="cdc-h">
+      <h2 id="cdc-h">Change data capture: PostgreSQL, Debezium, Kafka and Spark</h2>
+      <p>Each change in a database becomes a message, and a table follows the database. This is the hardest project to install. Do the other two first.</p>
+      <p class="row"><a class="local go" href="../project-cdc/index.html">Walk through it here</a><a class="local" href="../project-cdc/index.html?path=junior#m4-pack:0">Write the project pack</a></p>
+      <h3>Run the project locally</h3>
+      <dl class="facts">
+        <dt>Folder</dt><dd><a href="https://github.com/abidaziz1/data-engineering-prep/tree/HEAD/projects/brewline-cdc"><code>projects/brewline-cdc</code></a></dd>
+        <dt>You need</dt><dd>Git, <code>make</code>, Python 3.13, Java 17 or later, the PostgreSQL 16 server programs, Apache Kafka 4.4.0 (unpacked), and the Debezium PostgreSQL connector 3.7.1.Final (unpacked).</dd>
+        <dt>Setup time</dt><dd>We did not measure it. Plan one evening. You download four programs and set two paths.</dd>
+        <dt>Sample input</dt><dd><code>db/seed.sql</code> has 200 orders. <code>db/changes.sql</code> has one day of inserts, updates and deletes.</dd>
+      </dl>
+      <h4>1. Get the folder and run the tests</h4>
+      <p>The tests need no database and no Kafka, so start with them.</p>
+<pre tabindex="0"><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/abidaziz1/data-engineering-prep.git
+cd data-engineering-prep
+git sparse-checkout set projects/brewline-cdc
+cd projects/brewline-cdc
+make setup
+make test</code></pre>
+      <h4>2. Start the services</h4>
+      <p>Set the two paths first. The command prints settings to copy into a second terminal.</p>
+<pre tabindex="0"><code>export KAFKA_HOME=/path/to/kafka DEBEZIUM_PLUGINS=/path/to/plugins
+make stack</code></pre>
+      <h4>3. Load the shop and follow it</h4>
+      <p>In the second terminal:</p>
+<pre tabindex="0"><code>psql -U postgres -d brewline -f db/schema.sql -f db/seed.sql
+.venv/bin/python connect/register.py
+make run
+psql -U postgres -d brewline -f db/changes.sql
+make run</code></pre>
+      <h4>What you should see</h4>
+      <p><code>make test</code> ends with <code>8 passed</code>. The first run and the second run print:</p>
+<pre tabindex="0"><code>bronze: 200 new messages
+PASS the live orders of silver equal the orders of the source: 200
+bronze: 87 new messages
+PASS the live orders of silver equal the orders of the source: 245</code></pre>
+      <h4>4. Repeat a batch, as after a crash</h4>
+<pre tabindex="0"><code>.venv/bin/python -m cdc.run --replay-last-batch</code></pre>
+      <p>The batch runs a second time and prints <code>updated 0, left 86 alone</code>. No row changes, because each event carries its position in the log.</p>
+      <h4>5. Clean up</h4>
+      <p>Press Ctrl+C in the first terminal to stop the services. Then run <code>make clean</code>.</p>
+    </section>
+  </main>
+  <footer>Independent study material. The shops, orders and prices are made up. The expected lines come from recorded runs, and each walkthrough names the versions and the date.</footer>
+  <script src="../shared/data/library.js"></script>
+  <script src="../shared/js/analytics.js"></script>
+</body>
+</html>
