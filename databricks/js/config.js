@@ -34,5 +34,12 @@ LAB.config = {
     row2: [['sf', 'Platform'], ['air', 'Spark'], ['mon', 'Delta + cost'], ['qual', 'Governance'], ['snap', 'Pipelines'], ['ci', 'CI/CD']]
   },
   sql: { role: 'data_engineers', wh: 'Serverless SQL warehouse', db: 'brewline.silver' },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm2-ch': 'This round stays on paper. It needs Spark, and the Python in your browser has the standard library only.',
+      'm13-ch': 'This round stays on paper. It needs Spark, and the Python in your browser has the standard library only.'
+    }
+  },
   langLabels: { sql: 'Spark SQL', python: 'PySpark', yaml: 'YAML', json: 'JSON', text: 'Output' }
 };

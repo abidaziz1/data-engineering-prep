@@ -34,5 +34,11 @@ LAB.config = {
     row1: [['src', 'Capture'], ['stg', 'Apply'], ['ing', 'Operate']],
     row2: [['mon', 'Defend']]
   },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm4-ch': 'This round stays on paper. It needs Spark, and the Python in your browser has the standard library only.'
+    }
+  },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

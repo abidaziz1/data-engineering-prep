@@ -231,7 +231,7 @@
       }),
 
       B.challenge({
-        id: 'm1-ch-size', t: 2, title: 'Coding round: size it', file: 'size_it.py', lang: 'python',
+        id: 'm1-ch-size', sec: 420, t: 2, title: 'Coding round: size it', file: 'size_it.py', lang: 'python',
         q: 'Brewline will have **' + X3 + '** times today\'s events in three years. **Write** `size_it(events_per_day, peak_times, bytes_per_event, keep_days)`. It returns a dict with `average_per_s`, `peak_per_s`, `bytes_per_day` and `bytes_kept`. Round the two rates to one decimal and the bytes to whole bytes. Then call it for today (**' + n(T1.events_per_day) + '** events a day) and for year 3 (**' + n(T3.events_per_day) + '**), with a peak factor of **' + one(PEAKX) + '**, **' + one(PQ.per_event) + '** bytes an event and **395** days.',
         starter: 'def size_it(events_per_day, peak_times, bytes_per_event, keep_days):\n    # 1. the average rate: events a day over the seconds in a day\n    # 2. the rate to survive: the average times the peak factor\n    # 3. the bytes a day, and the bytes kept for keep_days\n    return {}\n',
         hints: [

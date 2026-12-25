@@ -34,5 +34,7 @@ LAB.config = {
     row1: [['src', 'Ask and size'], ['stg', 'Batch or stream'], ['ing', 'Store and serve']],
     row2: [['mart', 'Correct'], ['mon', 'Run and pay']]
   },
+  /* the coding rounds in Python run in the browser (shared/js/py-lab.js). verify/practice has their tests, and dev/capture_python.py records what they accept. */
+  practice: { python: 'js/practice-py.js' },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

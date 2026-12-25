@@ -103,7 +103,7 @@ for (const c of LIB.courses) {
       const { page, ctx, errs } = await open('/sales-report/index.html?path=all#m2-fix:0'); await page.click('[data-sl="ready"]');
       const k = await page.evaluate(() => LAB.real.tasks[LAB.chapters.flatMap(c => c.scenes).find(s => s.id === 'm2-fix').key].ready.findIndex(q => !q.bad.length)); await page.click('[data-sl="pick"][data-k="' + k + '"]');
       eq((await get(page, 'dep.sales-report.v1')).ev['m2-fix'].s, 'help', 'a right query that you chose is Solved with help'); eq(errs, [], 'no errors in the case'); await ctx.close();
-      const q = await open('/python/index.html?path=all#welcome:0'), ids = await q.page.evaluate(() => LAB.chapters.flatMap(c => c.scenes).filter(s => s.type === 'challenge').slice(0, 2).map(s => s.id));
+      const q = await open('/python/index.html?path=all#welcome:0'), ids = await q.page.evaluate(() => LAB.chapters.flatMap(c => c.scenes).filter(s => s.type === 'challenge' && LAB.config.practice.paper[s.id]).slice(0, 2).map(s => s.id));
       for (const [id, hint, want] of [[ids[0], true, 'help'], [ids[1], false, 'solo']]) {
         await q.page.evaluate(h => { location.hash = h; }, id + ':0'); await q.page.waitForFunction(x => document.querySelector('.chal [data-c="sol"]') && document.querySelector('.scene-foot, .foot-note, #stage-body').closest('main, body').innerText.includes('python/' + x), id);
         if (hint) await q.page.click('[data-c="hint"]'); await q.page.click('[data-c="sol"]'); await q.page.click('[data-c="got"]');

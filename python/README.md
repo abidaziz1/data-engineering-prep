@@ -56,7 +56,7 @@ Mission 15 has a coding round that builds a whole small pipeline, three incident
 - **62 terminal replays of real output.** Programs, `uv` commands, pytest passing and failing, mypy and ruff findings, and tracebacks, as they were printed.
 - **17 labs.** Read which real releases a version specifier allows. Count what a lookup costs in a list, a set and a dict. See how much memory 200,000 records take in ten structures. Step through a list pipeline and a generator pipeline. Compare the memory of a whole file with a stream. Compare the size and the query time of seven file formats. Save text in one encoding and read it in another. Probe the clock-change cases of a time zone. Add up money with floats and with Decimal. Watch fifty clients retry under four policies. Run a load twice, or kill it half way, in five writing styles. Page through an API while its data changes. Join with and without duplicate keys. Run waiting and computing jobs with threads, processes and the free-threaded build. Validate rows with a lax model, a strict model and a model that forbids extra columns. Count the changes that a weak and a strong test suite catch. Switch the layers of a configuration on and off.
 - **66 code walkthroughs.** Line-by-line explanations of Python, SQL, `pyproject.toml`, a workflow file and shell commands, with the real output beside the code where there is one.
-- **22 coding rounds.** Keep the newest record for each order, find the biggest orders for each store, flatten nested JSON, group events into sessions, parse log lines, write partitioned files, convert timestamps to one UTC format, count orders per local day, load a day safely, write a retry that tests can run, read every page of an API, write in batches, join without multiplying rows, keep the latest row of a history table, run many slow calls at once, split good rows from bad ones, detect schema drift, read a money amount, layer settings, pull logic out of a script, write a step runner, and run one day end to end. Each has a starter, hints, a model answer and the recorded run of the tests.
+- **22 coding rounds.** Keep the newest record for each order, find the biggest orders for each store, flatten nested JSON, group events into sessions, parse log lines, write partitioned files, convert timestamps to one UTC format, count orders per local day, load a day safely, write a retry that tests can run, read every page of an API, write in batches, join without multiplying rows, keep the latest row of a history table, run many slow calls at once, split good rows from bad ones, detect schema drift, read a money amount, layer settings, pull logic out of a script, write a step runner, and run one day end to end. Each has a starter, hints, a model answer and the recorded run of the tests. In 19 of them you type Python in the page and run it in your browser. Your code is judged on the data of the screen and on changed data. Three stay on paper and say why: two need pandas or DuckDB, and one needs threads.
 - **73 quizzes, 27 bug hunts, 8 ordering games, 15 architecture decisions with a recommended answer, and 17 incident drills** with a first-move choice, a triage checklist, a way to tell the story and the prevention steps.
 - **79 interview questions**, each with a timer, a 60-second model answer, a key-point checklist, likely follow-ups and the mistake people make most often.
 
@@ -142,6 +142,8 @@ uv run --python 3.14 --with-requirements python/verify/requirements-py.txt pytho
 
 The browser tests need Playwright, as for the other tutorials: `node dev/e2e.js python` and `node python/verify/e2e_labs.js`. `node dev/smoke.js python --path all` walks every frame, and `--width 390 --height 844` repeats the walk at phone width.
 
+The editor in the page has its own test. `python3 dev/capture_python.py python` (Python 3.14) records the tests of `python/verify/practice/` and proves them: the solution on the screen passes, each wrong answer fails, and each test catches at least one mistake. `node dev/python-rounds-test.js` then runs every ready answer again inside the browser and compares the results.
+
 `python/verify/lessons/` holds the programs and projects of every mission, `python/verify/bench/` holds the benchmarks, and `python/verify/support/` holds the Brewline data and the fake partner API.
 
 ## Make it yours
@@ -164,6 +166,8 @@ js/coach-lena.js            the coach
 js/graphs.js                nine diagrams, plain data
 js/widgets.js, widgets2.js  the seventeen labs
 js/content/                 00-start.js to 15-boss.js, one file per mission
+js/practice-py.js           the tests and ready answers of the rounds that run in the browser (generated)
+verify/practice/            one file of tests for each of those rounds
 verify/capture_py.py        runs the lessons, the fake API and the benchmarks, and writes js/real.js
 verify/verify_py.py         checks programs, the workflow, the coding rounds, controls and, with --recapture, the recording
 verify/check_widgets.js     checks the labs against the recording and against arithmetic

@@ -34,5 +34,11 @@ LAB.config = {
     row1: [['src', 'Documents'], ['stg', 'Pipeline'], ['ing', 'Indexes']],
     row2: [['mart', 'Validation'], ['mon', 'Streams']]
   },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm5-ch': 'This round stays on paper. It needs a MongoDB server, and your browser has none.'
+    }
+  },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

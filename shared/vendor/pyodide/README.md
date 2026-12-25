@@ -17,6 +17,6 @@ Python compiled to WebAssembly, so that a lesson can run your code inside your b
 | pyodide.asm.wasm, unpacked | `e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329` |
 | python_stdlib.zip | `2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28` |
 
-To update: `npm pack pyodide@<version>`, compare the fingerprint with `npm view pyodide@<version> dist.integrity`, copy the three files, pack the wasm, update this table and `BYTES` in `shared/js/py-lab.js`, then run `node dev/practice-test.js`.
+To update: `npm pack pyodide@<version>`, compare the fingerprint with `npm view pyodide@<version> dist.integrity`, copy the three files, pack the wasm, update this table and `BYTES` in `shared/js/py-lab.js`, then run `node dev/python-rounds-test.js`.
 
 The worker (`shared/js/py-worker.js`) gives Pyodide a short lock file of its own, so no `pyodide-lock.json` and no extra packages are here.

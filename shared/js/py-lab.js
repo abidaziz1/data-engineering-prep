@@ -149,13 +149,13 @@
     }
     function list(cases, first) { return '<ul class="sl-sets pl-tests">' + cases.map(function (c) { return test(c, c === first); }).join('') + '</ul>'; }
     function paint(j, where) {
-      var h, first = j.all.filter(function (c) { return !c.ok; })[0];
+      var h, first = j.all.filter(function (c) { return !c.ok; })[0], H = T.headings || ['On the data of this page', 'On changed data'];
       if (j.error) h = problem(L.help(j.error));
       else {
         h = '<div class="callout ' + (j.ok ? 'good"><b>Solved. Your code passes all ' + j.all.length + ' tests.</b> ' + md(s.why || 'Open the solution below and compare the two.') :
-          j.here ? 'warn"><b>Right on the data of this page, wrong on ' + (j.wrong === 1 ? 'one changed input' : j.wrong + ' changed inputs') + '.</b> Tomorrow the data is different. Read the first wrong test and change the code.' :
+          j.here ? 'warn"><b>' + (T.headings ? esc(H[2]) + '</b> Read the first wrong test and change the code.' : 'Right on the data of this page, wrong on ' + (j.wrong === 1 ? 'one changed input' : j.wrong + ' changed inputs') + '.</b> Tomorrow the data is different. Read the first wrong test and change the code.') :
           'bad"><b>Not yet. ' + (j.all.length - j.all.filter(function (c) { return !c.ok; }).length) + ' of ' + j.all.length + ' tests are right.</b> Read the first wrong test and change one thing.') + '</div>' +
-          '<div class="sl-h">On the data of this page</div>' + list(j.page, first) + '<div class="sl-h">On changed data</div>' + list(j.more, first);
+          '<div class="sl-h">' + esc(H[0]) + '</div>' + list(j.page, first) + '<div class="sl-h">' + esc(H[1]) + '</div>' + list(j.more, first);
       }
       if (j.printed) h += '<div class="sl-h">Your code printed</div>' + pre(j.printed);
       out.innerHTML = h + '<p class="sl-d">' + where + '</p>' + (j.ok ? againRow() : '');

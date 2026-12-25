@@ -436,7 +436,7 @@
       }),
 
       B.challenge({
-        id: 'm13-ch', t: 2, title: 'Coding round: a gate for the scan', file: 'gate.py', lang: 'python',
+        id: 'm13-ch', sec: 300, t: 2, title: 'Coding round: a gate for the scan', file: 'gate.py', lang: 'python',
         q: 'Checkov wrote its result to `checkov.json`. **Write a short script that prints one line for each failed check (the id, the file and the name) and exits with 1 when there is any failed check**, so that a pipeline step fails.',
         data: [{ name: 'failed_checks in checkov.json (the recorded scan)', cols: ['check_id', 'file_path', 'check_name'], rows: FAILED.map(function (c) { return [c.id, '/' + c.file, c.name]; }) }],
         starter: 'import json\nimport sys\n\nresults = json.load(open("checkov.json"))["results"]\n# print the failed checks, and exit with 1 if there are any\n',

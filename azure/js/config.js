@@ -35,5 +35,7 @@ LAB.config = {
     row2: [['sf', 'Tenant + RBAC'], ['air', 'Compute'], ['mon', 'Cost + ops'], ['qual', 'Security'], ['snap', 'Events'], ['ci', 'IaC + CI']]
   },
   sql: { role: 'Entra ID: brewline-analyst', wh: 'Synapse serverless SQL', db: 'brewline_lake' },
+  /* the coding rounds in Python run in the browser (shared/js/py-lab.js). verify/practice has their tests, and dev/capture_python.py records what they accept. */
+  practice: { python: 'js/practice-py.js' },
   langLabels: { sql: 'T-SQL', tsql: 'T-SQL', kql: 'KQL', bicep: 'Bicep', python: 'Python (Azure SDK)', yaml: 'YAML', json: 'JSON', bash: 'Azure CLI', text: 'Text' }
 };

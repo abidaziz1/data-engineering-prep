@@ -15,6 +15,8 @@ What it proves before it writes anything:
 The parts of a round file start with a line such as "# ---- tests":
   says            a sentence above the box (optional)
   script          the answer is a whole script, not a function (optional)
+  data            Python that reads files of the course (the folder is COURSE) and sets DATA. The tests get DATA, so no file is copied by hand (optional)
+  headings        three lines: the two headings over the tests, and what to say when the first group passes and the second does not (optional)
   tests           the tests, see shared/js/py-check.py
   right: <name>   a right answer. Without code it is the solution of the screen
   wrong: <name>   an answer with a common mistake
@@ -29,6 +31,7 @@ import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATE = '2026-12-25'
 spec = importlib.util.spec_from_file_location('py_check', ROOT / 'shared' / 'js' / 'py-check.py')
@@ -38,7 +41,7 @@ spec.loader.exec_module(py_check)
 
 def parts(path):
     """{'says': text, 'script': bool, 'tests': text, 'right': [(name, code)], 'wrong': [...], 'mutant': [...]}"""
-    out = {'says': '', 'script': False, 'tests': '', 'right': [], 'wrong': [], 'mutant': []}
+    out = {'says': '', 'script': False, 'tests': '', 'data': '', 'headings': '', 'right': [], 'wrong': [], 'mutant': []}
     for block in re.split(r'^# ---- ', path.read_text(encoding='utf-8'), flags=re.M)[1:]:
         head, _, body = block.partition('\n')
         kind, _, name = head.partition(':')
@@ -82,6 +85,10 @@ def tell(name, result):
 
 def record(course, scene, path, show, problems):
     p, rid = parts(path), scene['id']
+    if p['data']:
+        scope = {'COURSE': ROOT / course, 'json': json, 'pathlib': pathlib, 'importlib': importlib}
+        exec(p['data'], scope)
+        p['tests'] = 'DATA = ' + repr(scope['DATA']) + '\n' + p['tests']
     fail = lambda text: problems.append(f'{course} {rid}: {text}')
     one = lambda code: py_check.run(code, p['tests'], p['script'])
     sol = scene['sol'].rstrip('\n')
@@ -141,6 +148,10 @@ def record(course, scene, path, show, problems):
         entry['says'] = ' '.join(p['says'].split('\n'))
     if p['script']:
         entry['script'] = True
+    if p['headings']:
+        entry['headings'] = p['headings'].split('\n')
+        if len(entry['headings']) != 3:
+            fail('headings needs three lines')
     return entry
 
 

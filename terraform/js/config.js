@@ -34,5 +34,7 @@ LAB.config = {
     row1: [['src', 'Code and plan'], ['stg', 'First apply'], ['ing', 'State']],
     row2: [['mart', 'Safe change'], ['mon', 'Reuse and ship']]
   },
+  /* the coding rounds in Python run in the browser (shared/js/py-lab.js). verify/practice has their tests, and dev/capture_python.py records what they accept. */
+  practice: { python: 'js/practice-py.js' },
   langLabels: { hcl: 'Terraform', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

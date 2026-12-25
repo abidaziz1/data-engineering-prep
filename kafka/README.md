@@ -60,7 +60,7 @@ Times are estimates from reading and speaking each step, and they include saying
 
 A short mission 0 sets up the course: the map, the levels and how the screens work.
 
-Mission 15 has two incident drills that mix missions (a deploy that doubles some orders through a rebalance, and a pipeline that stops quietly while Connect says RUNNING), a design decision, a coding round in Python (a consumer that is safe to run twice, with its real pytest run), a mock interview of up to 43 questions from the earlier missions, a scorecard, and a one-page cheat sheet of recorded numbers.
+Mission 15 has two incident drills that mix missions (a deploy that doubles some orders through a rebalance, and a pipeline that stops quietly while Connect says RUNNING), a design decision, a coding round in Python (a consumer that is safe to run twice, with its real pytest run, and you can write and run yours in the page, in Python that runs inside your browser), a mock interview of up to 43 questions from the earlier missions, a scorecard, and a one-page cheat sheet of recorded numbers.
 
 ## What job descriptions ask for, and where this course covers it
 

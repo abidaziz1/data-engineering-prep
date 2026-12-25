@@ -108,7 +108,7 @@
       }),
 
       B.challenge({
-        id: 'm5-ch', t: 2, title: 'Coding round: the plan gate', file: 'gate.py', lang: 'python',
+        id: 'm5-ch', sec: 420, t: 2, title: 'Coding round: the plan gate', file: 'gate.py', lang: 'python',
         say: 'Coding round. A plan can be read as JSON. Write the check that stops a pipeline before it destroys data.',
         q: 'Your pipeline runs `terraform show -json tfplan`. **Write** `check(plan, protected)` that returns the sorted addresses of resources of a protected type that the plan would **destroy**, including those that it would destroy and create again. An empty list lets the pipeline continue.\n' +
           '- `plan["resource_changes"]` is a list. Each item has `address`, `type` and `change.actions`.\n' +

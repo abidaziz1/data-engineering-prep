@@ -372,7 +372,7 @@
       }),
 
       B.challenge({
-        id: 'm6-ch', t: 2, title: 'Coding round: a sensor that survives a crash', file: 'my_sensor.py', lang: 'python',
+        id: 'm6-ch', sec: 600, t: 2, title: 'Coding round: a sensor that survives a crash', file: 'my_sensor.py', lang: 'python',
         say: 'Coding round. Decide what the cursor holds and what the run key is before you open a hint. The solution comes with what a checker said about it, and about eight other sensors.',
         q: 'A partner drops one order file for each day into an inbox. A Dagster sensor lists the inbox at every tick and starts **one run for each new file**. The process that runs the sensor can die at **any** moment, and a new process takes over. **Write** `tick(files, cursor)` so that, after any crash and restart, every file that lands gets **exactly one run**. One call of `tick` is one tick. Use only the standard library.\n\n' +
           '- `files` is the list of names that the inbox shows now, in order of the names. A name that ends in `.tmp` is a file that the partner still writes. It gets its `.json` name when it is finished.\n' +

@@ -34,5 +34,11 @@ LAB.config = {
     row1: [['src', 'Landscape'], ['stg', 'Incremental'], ['ing', 'Drift']],
     row2: [['mart', 'Connectors'], ['mon', 'Production']]
   },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm6-ch': 'This round stays on paper. It needs the dlt library, and the Python in your browser has the standard library only.'
+    }
+  },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

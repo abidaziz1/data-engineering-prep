@@ -37,7 +37,7 @@ verify/e2e_labs.js         drives the three labs in a browser
 
 ## The coding round
 
-Write `check(plan, protected)`: it returns the addresses of stored resources that a plan would destroy. Start from `verify/round/starter.py` and run it on 13 recorded plans:
+Write `check(plan, protected)`: it returns the addresses of stored resources that a plan would destroy. You can write and run it in the page, in Python that runs inside your browser. To use your own editor, start from `verify/round/starter.py` and run it on the same 13 recorded plans:
 
 ```bash
 python3 terraform/verify/check_round.py my_gate.py

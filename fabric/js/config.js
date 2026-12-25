@@ -34,5 +34,11 @@ LAB.config = {
     row1: [['src', 'Capacity'], ['stg', 'OneLake'], ['ing', 'Spark'], ['mart', 'Medallion'], ['air', 'Table care']],
     row2: [['mon', 'SQL'], ['qual', 'Pipelines'], ['ci', 'Governance']]
   },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm9-ch': 'This round stays on paper. It needs Spark and a Delta table, and the Python in your browser has the standard library only.'
+    }
+  },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config', tsql: 'T-SQL' }
 };

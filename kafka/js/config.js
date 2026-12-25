@@ -35,5 +35,7 @@ LAB.config = {
     row2: [['sf', 'Connect'], ['air', 'Schemas'], ['qual', 'Delivery'], ['mon', 'Operate'], ['ci', 'Secure'], ['snap', 'Retain']]
   },
   sql: { role: 'analyst', wh: 'Python 3 and the Kafka command line tools', db: 'brewline' },
+  /* the coding rounds in Python run in the browser (shared/js/py-lab.js). verify/practice has their tests, and dev/capture_python.py records what they accept. */
+  practice: { python: 'js/practice-py.js' },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', java: 'Java', js: 'JavaScript', properties: 'Properties' }
 };

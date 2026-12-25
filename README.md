@@ -136,9 +136,11 @@ shared/                  the teaching engine, used by every tutorial
   js/evidence.js           the states of a task, the retry list and the scale for practice interviews
   js/progress.js           the progress file: save, load, add or replace
   js/sql-lab.js, js/sql-worker.js   the SQL editor, which runs SQLite in a worker: in the sales report case and in the coding rounds of the SQL course
+  js/py-lab.js, js/py-worker.js, js/py-check.py   the Python editor: it runs Pyodide in a worker and tests your code in the coding rounds of seven tutorials
   js/note.js, js/pack.js   notes that you write and download
                            (a tutorial can add js/words.js: its words, explained at the foot of a screen, with rows. See sales-report)
   vendor/sql.js            SQLite for the browser (MIT license)
+  vendor/pyodide, vendor/tzdata   Python for the browser (Mozilla Public License 2.0 and PSF licence), and 14 time zones
   assets/                  fonts (SIL Open Font License) and favicon
 snowflake/               one tutorial
   index.html               the page
@@ -147,6 +149,7 @@ snowflake/               one tutorial
   js/widgets.js            the interactive labs
   js/content/              the lessons, one file per mission
   verify/                  DuckDB checks for the worksheet results
+dev/                     capture_python.py records the Python rounds; python-rounds-test.js runs them again in a browser
 dbt/                     one tutorial, same layout, plus
   js/real.js               everything recorded from a real dbt run
   verify/project/          the Brewline dbt project that produced it

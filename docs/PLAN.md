@@ -23,8 +23,8 @@ One line stands out. The library asks for code 116 times and could judge it once
 | Step | What you get | How it is checked | Status |
 |---|---|---|---|
 | 1. Type SQL in the SQL course | 39 of 41 coding rounds run your query in the browser, on the tables of the screen and on one or two changed versions. A wrong query shows the row that proves it. Two rounds stay on paper and say why | 1,628 checks. Every ready answer ran on DuckDB, PostgreSQL and SQLite | Done |
-| 2. Run Python in the Python rounds | The same for Python, with CPython in the browser. It loads after you press a button that names its size | Each test runs on CPython and in the browser, and both must agree | Next |
-| 3. SQL desk | One free page with every Brewline table. Ask your own questions, or start with one of ours. Your queries stay on your device | The page runs its own starter questions and compares the rows | Planned |
+| 2. Run Python in the Python rounds | 27 of 42 rounds run your code, in seven courses. Python loads on the first Run, about 6 MB. 15 rounds need Spark, DuckDB, a server or threads, stay on paper and say why | 877 checks. 135 runs in the browser gave the same result as on CPython | Done |
+| 3. SQL desk | One free page with every Brewline table. Ask your own questions, or start with one of ours. Your queries stay on your device | The page runs its own starter questions and compares the rows | Next |
 | 4. Practice terminal | Small jobs with files, `grep`, `sort`, `cut` and pipes | Each supported command is compared with a real shell | Planned |
 | 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | A browser test cuts the connection and opens the course | Planned |
 | 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | A test reads the head of every page | Planned |
@@ -43,6 +43,6 @@ The numbering follows the order of work. The security site has its own plan in i
 
 ## Cost and way back
 
-Every step runs in the browser of the reader. No step adds a server, an account, a key or a bill. The two engines add files to the repository: SQLite is about 0.7 MB, and Python will be about 13 MB. A reader downloads an engine only when they start a round that needs it.
+Every step runs in the browser of the reader. No step adds a server, an account, a key or a bill. The two engines add files to the repository: SQLite is about 0.7 MB and Python is 7.4 MB. A browser downloads about 6.3 MB for Python. A reader downloads an engine only when they start a round that needs it.
 
 Each step is its own commit or a small group of commits, so `git revert` takes back one step and leaves the others.

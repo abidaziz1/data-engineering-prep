@@ -39,7 +39,7 @@
   for (var o = ID.first_pass_offsets[0]; o <= ID.first_pass_offsets[1]; o++) MSGROWS.push(['first run', 0, o, ID.bad_offsets.indexOf(o) >= 0 ? 'not json' : '{"order_id": ' + o + ', "total_cents": ' + cents(o) + ', ...}']);
   for (o = ID.replay_offsets[0]; o <= ID.replay_offsets[1]; o++) MSGROWS.push(['after the restart', 0, o, '{"order_id": ' + o + ', "total_cents": ' + cents(o) + ', ...}']);
   var RESROWS = Object.keys(AP).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return [k, AP[k]]; });
-  var IPSOL = G.lines(IPY, G.at(IPY, /^def apply/), G.at(IPY, /^    return bad/));
+  var IPSOL = G.lines(IPY, G.at(IPY, /^import json/), G.at(IPY, /^    return bad/));      // with the import, so that it runs as shown
 
   LAB.addChapter({
     id: 'm15', n: 15, title: 'Boss round', short: 'Boss round', blurb: 'Drills that mix the missions, a design decision, a coding round, and a mock interview', minutes: 85,
@@ -111,7 +111,7 @@
       }),
 
       B.challenge({
-        id: 'm15-ch', t: 2, title: 'Coding round: a consumer that is safe to run twice', file: 'idempotent.py', lang: 'python',
+        id: 'm15-ch', sec: 420, t: 2, title: 'Coding round: a consumer that is safe to run twice', file: 'idempotent.py', lang: 'python',
         q: 'A consumer reads orders from partition 0 and keeps the total of each order in a dictionary `state`. After a **restart** it reads some messages **again**. **Write `apply(batch, state, applied)`** so that reading a message twice changes nothing. A message has `partition()`, `offset()` and `value()`, which is JSON bytes with `order_id` and `total_cents`. `applied` is a dictionary from partition to the highest offset that was applied. **Return the messages that are not valid orders**, and go on with the rest.',
         data: [{ name: 'The messages that the consumer reads (the same ones as in the recorded run)', cols: ['When', 'Partition', 'Offset', 'Value'], rows: MSGROWS }],
         starter: 'def apply(batch, state, applied):\n    """Apply each message once. Return the messages that are not valid orders."""\n    bad = []\n    for m in batch:\n        ...\n    return bad',

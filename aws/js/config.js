@@ -34,5 +34,11 @@ LAB.config = {
     row2: [['sf', 'Account + IAM'], ['air', 'Compute'], ['mon', 'Cost + ops'], ['qual', 'Security'], ['snap', 'Events'], ['ci', 'IaC + CI']]
   },
   sql: { role: 'brewline-analyst', wh: 'Athena workgroup: brewline', db: 'brewline_lake' },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm13-ch': 'This round stays on paper. It calls AWS through boto3, and your browser has neither boto3 nor an AWS account.'
+    }
+  },
   langLabels: { sql: 'Athena SQL', python: 'Python (boto3)', yaml: 'YAML', json: 'JSON', bash: 'AWS CLI', text: 'Text' }
 };

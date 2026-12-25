@@ -450,7 +450,7 @@
       }),
 
       B.challenge({
-        id: 'm8-ch', t: 1, title: 'Coding round: read a Delta table by hand', file: 'my_replay.py', lang: 'python',
+        id: 'm8-ch', sec: 900, t: 1, title: 'Coding round: read a Delta table by hand', file: 'my_replay.py', lang: 'python',
         say: 'Coding round. Write the replay on paper, or say it out loud, before you open a hint. The solution comes with what a checker said about it on nine real logs and two listings of the folder.',
         q: 'The log is the table, so a reader that can replay it can answer questions without an engine. **Write** a Python function `read_log(log_dir, version=None)` that reads the `_delta_log` folder of a Delta table and says what the table held at one version. `version=None` means the newest version. Use only the standard library.\n\n' +
           'Return a dict with **four keys**:\n\n' +

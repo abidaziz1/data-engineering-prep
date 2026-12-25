@@ -172,7 +172,7 @@
       }),
 
       B.challenge({
-        id: 'm4-ch', t: 2, title: 'Coding round: a consumer that survives every crash', file: 'my_consumer.py', lang: 'python',
+        id: 'm4-ch', sec: 600, t: 2, title: 'Coding round: a consumer that survives every crash', file: 'my_consumer.py', lang: 'python',
         say: 'Coding round. Decide where you commit before you open a hint. The solution comes with what a checker said about it, and about seven other consumers.',
         q: 'Brewline\'s order consumer reads orders from a log and writes them to a table. The process can die at **any** moment, and a supervisor starts it again with the same arguments. **Write** `consume(log, db, broker)` so that, after any crash and restart, the table holds every order of the log **exactly once**, and a consumer that has finished does not read the log again. Use only the standard library.\n\n' +
           '- `log[offset]` is the order at that offset, as `(order_id, amount)`. `len(log)` is the number of messages.\n' +

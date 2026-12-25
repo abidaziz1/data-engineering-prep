@@ -34,5 +34,11 @@ LAB.config = {
     row1: [['src', 'Build'], ['stg', 'Model'], ['ing', 'Orchestrate']],
     row2: [['mart', 'Operate'], ['mon', 'Defend']]
   },
+  /* why a coding round has no editor here (shared/js/render2.js shows it) */
+  practice: {
+    paper: {
+      'm4-ch': 'This round stays on paper here, because it needs DuckDB. To run your gate on your own computer, use verify/check_round.py in the project.'
+    }
+  },
   langLabels: { sql: 'SQL', python: 'Python', json: 'JSON', bash: 'Shell', yaml: 'YAML', text: 'Text', ini: 'Config' }
 };

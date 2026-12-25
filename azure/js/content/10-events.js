@@ -253,7 +253,7 @@
       }),
 
       B.challenge({
-        id: 'm10-ch', t: 2, title: 'Coding round: split an event subject', file: 'split_subject.py', lang: 'python',
+        id: 'm10-ch', sec: 240, t: 2, title: 'Coding round: split an event subject', file: 'split_subject.py', lang: 'python',
         q: 'The Function receives the subject of an Event Grid event. **Write `split_subject(subject)`, which returns the container and the blob name.** The blob name keeps its folders, and a subject can name a blob in a folder or at the top of the container.',
         data: [{ name: 'subjects that the function receives', cols: ['subject'], rows: SUBJECTS.map(function (s) { return [s]; }) }],
         starter: 'def split_subject(subject):\n    ...\n    return container, name',

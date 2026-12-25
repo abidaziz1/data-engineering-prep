@@ -77,7 +77,10 @@ def show(value):
     if isinstance(value, types.GeneratorType):
         return 'a generator'
     try:
-        text = pprint.pformat(value, width=44, sort_dicts=False)
+        if isinstance(value, str) and '\n' not in value:
+            text = repr(value)                 # one line, and the box wraps it. pprint would cut a sentence into quoted pieces
+        else:
+            text = pprint.pformat(value, width=44, sort_dicts=False)
     except Exception as err:
         return f'a value that cannot be shown ({type(err).__name__})'
     text = re.sub(r' at 0x[0-9a-fA-F]+', '', text)
