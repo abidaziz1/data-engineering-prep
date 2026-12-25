@@ -21,7 +21,7 @@
     var ev = plain(st.ev)[id]; if (ev && RANK[ev.s]) return ev;
     var c = plain(st.grades)['c:' + id]; if (c === 2) return { s: 'solo' }; if (c === 1) return { s: 'tried' };
     var a = plain(st.ans)[id]; if (!a) return null;
-    if (a.ok) return { s: a.tries > 0 ? 'help' : 'solo' };
+    if (a.ok) return { s: a.tries > 0 || a.help ? 'help' : 'solo' };
     return a.tries > 0 || a.done || (a.placed && a.placed.length) ? { s: 'tried' } : null;
   };
   E.solved = function (st, id) { var e = E.of(st, id); return !!e && e.s !== 'tried'; };

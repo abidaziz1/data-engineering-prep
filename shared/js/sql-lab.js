@@ -354,7 +354,8 @@
     }
     function settle(j, helped) {
       if (j.ok && !a.ok) {
-        a.ok = true; helped = helped || a.help; mark(helped ? 'help' : 'solo'); A.award((round ? 'c:' : '') + s.id, helped ? 10 : 25);
+        helped = helped || a.help; mark(helped ? 'help' : 'solo'); a.ok = true;          /* write the state first: mark() reads an answer without a state as an older save */
+        A.award((round ? 'c:' : '') + s.id, helped ? 10 : 25);
         if (opts.solved) opts.solved(helped);
         A.say(helped ? 'That one holds. Come back tomorrow and write it without help.' : 'Your own ' + (change ? 'statements, and they hold' : 'query, and it holds') + ' on every version. ' + (s.cheer || ''), 'cheer');
       } else if (!j.ok) { a.tries++; if (!a.ok) mark('tried'); A.say(j.onlyPlan ? 'The rows are right. Now look at the plan.' : j.base.ok ? 'Close. It is right on this page and wrong on a changed table.' : 'Compare your answer with the expected one, then change one thing.', 'think'); }

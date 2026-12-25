@@ -250,7 +250,7 @@
           if (file && (c === 'hint' || (c === 'sol' && !st.sol))) { var now = ansOf(A, s.id); if (!now.ok && !now.help) { now.help = true; A.save(); } }
           if (c === 'hint') st.hints++;
           if (c === 'sol') { st.sol = !st.sol; if (st.sol) A.say(s.solSay || 'Compare it with your approach. The point is the pattern, not matching my exact syntax.', 'happy'); }
-          if (c === 'got') { A.state.grades['c:' + s.id] = 2; shown(A, s.id, file || st.hints ? 'help' : 'solo'); A.award('c:' + s.id, 10); A.save(); A.say('Nice. Move on while it is fresh.', 'cheer'); }
+          if (c === 'got') { shown(A, s.id, file || st.hints ? 'help' : 'solo'); A.state.grades['c:' + s.id] = 2; A.award('c:' + s.id, 10); A.save(); A.say('Nice. Move on while it is fresh.', 'cheer'); }
           if (c === 'more') { A.state.grades['c:' + s.id] = 1; shown(A, s.id, 'tried'); A.save(); A.say('It is on your retry list. Open the Map to see the list.', 'happy'); }
           A.render(true);
         };
