@@ -48,6 +48,8 @@ select.sel{font:700 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border
 .runbar .bar{flex:1;min-width:8rem;height:.9rem;border:2.5px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
 .runbar .bar i{display:block;height:100%;width:0;background:#2563EB;transition:width .3s}
 .runbar .count{font:800 1rem Manrope,sans-serif}
+/* a long command or web address in a question or answer breaks instead of pushing the page sideways */
+.qcard,.qcard code{overflow-wrap:anywhere}
 .qcard{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:1.1rem 1.3rem;box-shadow:0 6px 0 var(--ink)}
 .chipline{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}
 .tag{font:800 .8rem Manrope,sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:.05rem .65rem;background:#E9D5FF}

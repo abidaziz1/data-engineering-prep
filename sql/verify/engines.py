@@ -208,7 +208,7 @@ class PgServer:
             os.chmod(self.dir, 0o755)
         s = socket.socket(); s.bind(('127.0.0.1', 0)); self.port = s.getsockname()[1]; s.close()
         data = self.dir + '/data'
-        subprocess.check_call(self._cmd([self.bindir + '/initdb', '-D', data, '-A', 'trust', '-E', 'UTF8', '--locale=C.UTF-8']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.check_call(self._cmd([self.bindir + '/initdb', '-D', data, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--locale=C.UTF-8']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         opts = '-p %d -k %s -c listen_addresses=127.0.0.1 -c fsync=off -c synchronous_commit=off -c max_connections=60' % (self.port, self.dir)
         subprocess.check_call(self._cmd([self.bindir + '/pg_ctl', '-D', data, '-o', opts, '-l', self.dir + '/log', '-w', 'start']), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 'host=127.0.0.1 port=%d user=postgres dbname=postgres' % self.port

@@ -79,7 +79,7 @@ class Srv:
         return s
 
     def initdb(self):
-        a = [BIN + '/initdb', '-D', self.data, '-A', 'trust', '-E', 'UTF8', '--locale=C.UTF-8']
+        a = [BIN + '/initdb', '-D', self.data, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--locale=C.UTF-8']
         if self.checksums:
             a.append('--data-checksums')
         run(a)

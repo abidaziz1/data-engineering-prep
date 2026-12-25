@@ -268,7 +268,7 @@
     h: 360, cw: 190, dx: 216,
     label: 'A reload that is safe to run twice. New and changed rows are loaded into a staging table. Each staging row is matched to the target on its key. A matched row updates the target row. A row with no match is inserted. The target keeps one row for each key, so a second run changes nothing.',
     nodes: [
-      ['u_src', 0, 0.65, 'Source file', 'new and changed rows', 'src'],
+      ['u_src', 0, 0.65, 'Source file', 'new or edited rows', 'src'],
       ['u_stage', 1, 0.65, 'Staging table', 'loaded as it arrives', 'raw'],
       ['u_match', 2, 0.65, 'Match on the key', 'key in both tables', 'stg'],
       ['u_upd', 3, 0, 'Matched: UPDATE', 'replace the values', 'int'],

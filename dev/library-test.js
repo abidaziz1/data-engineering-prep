@@ -409,6 +409,22 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await ctx.close();
   }
 
+  /* ---------- the drill: every question fits a small phone. The drill picks at random, so a test of a few would miss the long ones ---------- */
+  {
+    const bank = { LIBQ: {} }, folder = require('path').join(__dirname, '../drill/data');
+    for (const f of require('fs').readdirSync(folder)) new Function('window', require('fs').readFileSync(require('path').join(folder, f), 'utf8'))(bank);
+    const qs = Object.entries(bank.LIBQ).flatMap(([id, l]) => l.map(q => ({ k: id + '/' + q.id, texts: [q.q, q.short, q.long || '', ...(q.pts || []), ...(q.fu || []).flat(), q.trap || '', q.real || ''] })));
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, serviceWorkers: 'block' }), page = await ctx.newPage();
+    await page.goto(base + '/drill/index.html'); await page.locator('#start').click(); await page.waitForSelector('.qcard'); await page.click('[data-a="reveal"]'); await page.waitForSelector('#ans');
+    const wide = await page.evaluate(qs => qs.filter(q => {
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      document.getElementById('ans').innerHTML = q.texts.map(t => '<p>' + esc(t).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>').join('');
+      return document.documentElement.scrollWidth > innerWidth;
+    }).map(q => q.k), qs);
+    ok(qs.length > 50 && !wide.length, qs.length + ' drill questions, ' + wide.length + ' of them push the page sideways at 320 pixels: ' + wide.slice(0, 5).join(', '));
+    await ctx.close();
+  }
+
   await browser.close(); srv.close();
   console.log(fails ? fails + ' of ' + checks + ' checks FAILED' : 'library: all ' + checks + ' checks passed');
   process.exit(fails ? 1 : 0);
