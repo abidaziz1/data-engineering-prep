@@ -24,7 +24,7 @@ const levelOf = (c, tid) => c.tracks.find(t => t.id === tid).level;
 {
   const lintSrc = fs.readFileSync(path.join(__dirname, 'lint-content.js'), 'utf8');
   const BANNED = eval(lintSrc.match(/const BANNED = (\/.*\/[a-z]*);/)[1]), EMOJI = eval(lintSrc.match(/const EMOJI = (\/.*\/[a-z]*);/)[1]);
-  ['index.html', 'paths/index.html', 'paths/paths.js', 'drill/index.html', 'drill/drill.js', 'desk/index.html', 'desk/desk.js', 'shared/js/hub.js', 'shared/js/lib.js'].forEach(f => {
+  ['index.html', 'paths/index.html', 'paths/paths.js', 'drill/index.html', 'drill/drill.js', 'desk/index.html', 'desk/desk.js', 'terminal/index.html', 'terminal/jobs.js', 'terminal/terminal.js', 'shared/js/hub.js', 'shared/js/lib.js'].forEach(f => {
     const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>/g, f.endsWith('.html') ? '' : '$&');
     let m;
     if ((m = text.match(BANNED))) ok(false, f + ': banned word "' + m[0] + '"');

@@ -126,6 +126,8 @@ exports.TOPICS = [
     r: [['sales-report', 'm1-see', 'I have five minutes', 'Find out why a sales report is 18.50 too high. No code.'], ['@paths/index.html#foundations', 0, 'I want a plan', 'The Foundations path, with a small first goal.']] },
   { t: 'Practise SQL', w: ['sql practice', 'practice sql', 'practise sql', 'sql exercises', 'sql playground', 'sql editor', 'query editor', 'run sql online', 'sql sandbox', 'try a query', 'sql online'],
     r: [['@desk/index.html', 10, 'I want to try my own queries', 'Every Brewline table, SQLite in your browser, and twelve questions with checked answers.'], ['sales-report', 'm2-fix', 'I want one guided task', 'Fix a total that a join made too high.']] },
+  { t: 'Files and the command line', w: ['linux', 'linux commands', 'command line', 'terminal', 'shell', 'bash', 'grep', 'csv file', 'log file', 'check a csv file', 'broken csv', 'empty file', 'permission denied', 'chmod', 'count rows in a file', 'wc', 'uniq'],
+    r: [['@terminal/index.html', 15, 'I want to try the commands', 'Eight small jobs on the files of the coffee shop, typed at a prompt in your browser.'], ['@desk/index.html', 10, 'I want to use SQL instead', 'The same orders and payments as tables.']] },
   { t: 'Build a project', w: ['project', 'projects', 'portfolio', 'build something', 'end to end', 'end to end project', 'github project', 'whole pipeline'],
     r: [['project-elt', 'welcome', 'Load, test and publish', 'dlt, dbt, Airflow and DuckDB. The best first project.'], ['project-lakehouse', 'welcome', 'Files and Spark', 'Bronze, silver and gold with Delta Lake.'], ['project-cdc', 'welcome', 'Changes from a database', 'PostgreSQL, Kafka, Spark and Delta Lake.']] }
 ];

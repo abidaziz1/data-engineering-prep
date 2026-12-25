@@ -8,7 +8,7 @@
   var P = {}, APP = 'data-engineering-prep', V = 1, MAX = 6e6;
   function store() { try { return g.localStorage; } catch (e) { return null; } }
   function plain(x) { return x && typeof x === 'object' && !Array.isArray(x); }
-  function ids() { return (g.LIB ? g.LIB.courses : []).map(function (c) { return c.key; }).concat(['dep.drill.v1', 'dep.last.v1', 'dep.desk.v1']); }
+  function ids() { return (g.LIB ? g.LIB.courses : []).map(function (c) { return c.key; }).concat(['dep.drill.v1', 'dep.last.v1', 'dep.desk.v1', 'dep.shell.v1']); }
   function mine(k) { return ids().indexOf(k) >= 0; }
   P.works = function () { try { g.localStorage.setItem('dep.test', '1'); g.localStorage.removeItem('dep.test'); return true; } catch (e) { return false; } };
   P.here = function () { var s = store(), d = {}; if (s) ids().forEach(function (k) { try { var v = JSON.parse(s.getItem(k)); if (v && typeof v === 'object') d[k] = v; } catch (e) { /* not ours, or refused */ } }); return d; };
@@ -65,7 +65,7 @@
     var out = [], n = 0, solved = 0, alone = 0;
     function say(x, one, many) { if (x) out.push(x + ' ' + (x === 1 ? one : many)); }
     (g.LIB ? g.LIB.courses : []).forEach(function (c) { var st = d[c.key]; if (!plain(st)) return; if (plain(st.seen) && Object.keys(st.seen).length > 1) n++; if (g.EVID) { var e = g.EVID.count(st); solved += e.help + e.solo; alone += e.solo; } });
-    if (g.EVID && plain(d['dep.desk.v1'])) { var desk = g.EVID.count(d['dep.desk.v1']); solved += desk.help + desk.solo; alone += desk.solo; }
+    ['dep.desk.v1', 'dep.shell.v1'].forEach(function (k) { if (g.EVID && plain(d[k])) { var x = g.EVID.count(d[k]); solved += x.help + x.solo; alone += x.solo; } });
     say(n, 'tutorial started', 'tutorials started'); if (solved) out.push(solved + (solved === 1 ? ' task' : ' tasks') + ' solved, ' + alone + ' independently');
     say(Object.keys((d['dep.drill.v1'] || {}).items || {}).length, 'interview question answered', 'interview questions answered');
     return out.length < 2 ? out.join('') : out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1];

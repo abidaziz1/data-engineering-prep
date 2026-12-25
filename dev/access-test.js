@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const { serve } = require('./server');
 let AXE = process.env.AXE; if (!AXE) { try { AXE = require.resolve('axe-core/axe.min.js'); } catch (e) { AXE = ''; } }
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL: ' + m); } };
-const PAGES = ['index.html', 'paths/index.html', 'projects/index.html', 'drill/index.html', 'desk/index.html', 'shared/analytics.html'];
+const PAGES = ['index.html', 'paths/index.html', 'projects/index.html', 'drill/index.html', 'desk/index.html', 'terminal/index.html', 'shared/analytics.html'];
 const CASE = ['welcome:0', 'm1-see:0', 'm1-see:3', 'm1-pick:0', 'm2-fix:0', 'm2-tempt:0', 'm3-say:0', 'm3-ship:0', 'm4-late:0', 'm4-stores:0', 'm4-unique:0', 'm4-gate:0', 'm5-note:0'];
 
 (async () => {

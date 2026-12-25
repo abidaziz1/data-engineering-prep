@@ -1,0 +1,43 @@
+/* The Brewline terminal. Colors and buttons come from hub.css and pages.css. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pagehead p{max-width:50rem}
+.fine{font-size:.9rem;color:var(--ink3);font-weight:600}
+.joblist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0 1.2rem}
+@media (min-width:62.5em){.joblist{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:22.4375em){.joblist{grid-template-columns:1fr}}
+.jobbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:.3rem;text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:.5rem .7rem;font:600 1rem 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.jobbtn b{font:800 .92rem/1.3 Manrope,sans-serif}
+.jobbtn:hover{background:#EFF6FF}
+.jobbtn.on{background:#BFDBFE}
+.cs{font:800 .75rem Manrope,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;background:#fff}
+.cs-solo{background:#BBF7D0}.cs-help{background:#FEF08A}.cs-tried{background:#FED7AA}
+.work{display:grid;gap:1rem;align-items:start}
+.work>*{min-width:0}
+@media (min-width:62.5em){.work{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+#job h2{margin:0 0 .6rem}
+.task{border:3px solid var(--ink);border-radius:14px;background:#FEF9C3;padding:.6rem .9rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.hintline{border-left:5px solid #F59E0B;padding:.2rem .7rem;margin:.6rem 0 0}
+.answerbox{margin-top:.6rem}
+.answerbox pre{margin:0 0 .6rem;white-space:pre-wrap;overflow-wrap:anywhere;background:#0B1220;color:#E2E8F0;border-radius:12px;padding:.6rem .8rem;font-size:.86rem;line-height:1.5}
+code,pre,.said,#line,#ps,.signs button{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.term{border:3px solid var(--ink);border-radius:16px;background:#0B1220;color:#E2E8F0;overflow:hidden}
+.screen{height:20rem;overflow:auto;padding:.7rem .8rem;font-size:.82rem;line-height:1.5}
+.screen:focus-visible{outline-offset:-4px}
+.said{font-weight:700;overflow-wrap:anywhere}
+.ps,#ps{color:#86EFAC}
+.screen pre{margin:0 0 .35rem;white-space:pre-wrap;overflow-wrap:anywhere}      /* a terminal wraps a long line */
+.screen pre.err{color:#FCA5A5}
+#form{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem .8rem;border-top:2px solid #334155}
+#form label{flex:1 1 100%;font-size:.82rem;font-weight:700;overflow-wrap:anywhere}
+#form .btn{background:#86EFAC;color:#0B1220;border-color:#86EFAC}
+#form .btn:hover{background:#BBF7D0}
+#line{flex:1 1 10rem;min-width:0;font-size:.95rem;font-weight:600;color:#fff;background:#1E293B;border:2px solid #94A3B8;border-radius:10px;padding:.45rem .6rem}
+.signs{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .8rem .7rem}
+.signs button{min-width:2.4rem;min-height:2.1rem;font-weight:800;font-size:1rem;color:#E2E8F0;background:#1E293B;border:2px solid #94A3B8;border-radius:9px;cursor:pointer}
+.signs button:hover{background:#334155}
+.signs .resetb{margin-inline-start:auto;font:800 .82rem Manrope,sans-serif;padding:0 .7rem}
+.note2{margin-top:.8rem;font-weight:600}
+.note2:not(:empty){border:3px solid var(--ink);border-radius:14px;padding:.6rem .9rem;background:#fff}
+.note2.good{background:#DCFCE7}.note2.almost{background:#FEF9C3}
+.note2 .btn{margin-inline-start:.4rem}

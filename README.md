@@ -19,6 +19,7 @@ Five things sit above the tutorials. None of them needs a server, and what they 
   - **See where you stand** in each tutorial (solid, learning, missed) and how many days in a row you practiced.
 - **[Learning paths](paths/index.html).** Nine routes through the tutorials by role (Snowflake and dbt, lakehouse, streaming, AWS, Azure and Fabric, Google Cloud, the JVM, AI, foundations), with the junior or senior path to take in each tutorial, the hours, and the first step you have not finished. Each route opens with one small goal for the first session. Foundations comes first, and starts with the sales report.
 - **[SQL desk](desk/index.html).** The Brewline tables and a box for your SQL, on fresh tables every Run. Ask your own questions, or pick one of twelve and have your rows checked. SQLite runs in your browser, and nothing you type is sent. After a change to the tables or the questions, run `python3 dev/build_desk.py` (it needs `duckdb`, and it stops when DuckDB and SQLite give different rows).
+- **[Brewline terminal](terminal/index.html).** Eight small jobs on CSV files and a load log, typed at a prompt: count rows, find a repeated order, catch a broken line, make a script runnable. The shell runs in your browser and knows about 20 commands. A test compares its output with real bash on the same files.
 - **[Projects](projects/index.html).** Three projects, each with two ways in: walk through it on the page, or run it on your computer (folder, setup time, sample input, expected output, a failure to repair, cleanup). Each one ends with a pack that you write and download: a README, the data model, test evidence and an incident note.
 
 `node dev/build-library.js` writes the data that these pages read (`shared/data/library.js`, `shared/data/search.js` and `drill/data/<tutorial>.js`) from the tutorials themselves, so a new tutorial and a changed answer appear without a second place to edit. `node dev/build-library.js --check` fails when those files are out of date, and it also fails when the time on a front page card is not the time that the tutorial shows on its own welcome screen.
@@ -124,6 +125,7 @@ index.html               the library front page
 drill/                   the interview drill (index.html, drill.js) and data/<tutorial>.js, the questions of each tutorial (generated)
 paths/                   the learning paths (index.html, paths.js: the routes are plain data)
 desk/                    the SQL desk (index.html, desk.js) and data.js, its tables and questions (written by dev/build_desk.py)
+terminal/                the Brewline terminal (index.html, terminal.js) and jobs.js, its pretend server; the shell is shared/js/shell.js
 projects/                index.html: how to run the three projects. Each folder beside it is one project
 shared/                  the teaching engine, used by every tutorial
   css/app.css              all styling for tutorials
@@ -153,6 +155,7 @@ snowflake/               one tutorial
   verify/                  DuckDB checks for the worksheet results
 dev/                     capture_python.py records the Python rounds; python-rounds-test.js runs them again in a browser
                          build_desk.py writes desk/data.js; desk-test.js runs every answer of the desk in a browser
+                         shell-test.js compares the practice shell with real bash; terminal-test.js checks the terminal jobs and page
 dbt/                     one tutorial, same layout, plus
   js/real.js               everything recorded from a real dbt run
   verify/project/          the Brewline dbt project that produced it

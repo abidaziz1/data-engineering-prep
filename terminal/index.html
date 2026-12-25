@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="A free practice terminal for data work: count rows, find repeated keys, sort by a column, catch a broken CSV line and read a load log, in your browser.">
+  <title>Brewline terminal: Linux commands for data work</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
+  <link rel="stylesheet" href="../shared/css/hub.css">
+  <link rel="stylesheet" href="../shared/css/pages.css">
+  <link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="../index.html" title="Back to all tutorials" aria-label="DE, back to all tutorials">DE</a><b>Terminal</b>
+    <nav class="toplinks" aria-label="Library"><a href="../index.html">All tutorials</a><a href="../sales-report/index.html">Sales report case</a></nav>
+  </header>
+  <main>
+    <div class="pagehead">
+      <h1>Check the files before you trust the total</h1>
+      <p>The dashboard looks wrong this morning, and last night's load did not finish cleanly. Work through eight small jobs on the files, with the commands you would use on a real Linux server.</p>
+      <p class="fine">This is a practice shell that runs in your browser, with about 20 commands and made-up files. You cannot break anything, and nothing you type is sent anywhere.</p>
+    </div>
+    <div class="joblist" id="jobs" role="group" aria-label="Jobs"></div>
+    <div class="work">
+      <section id="job" aria-labelledby="job-h"><p>Loading the jobs...</p></section>
+      <section class="term" aria-labelledby="term-h">
+        <h2 id="term-h" class="vh">Terminal</h2>
+        <div class="screen" id="screen" role="log" aria-live="polite" aria-label="What the commands printed" tabindex="0"></div>
+        <form id="form" autocomplete="off">
+          <label for="line"><span id="ps">$</span><span class="vh"> type a command and press Enter</span></label>
+          <input id="line" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="500">
+          <button type="submit" class="btn small primary">Run</button>
+        </form>
+        <div class="signs" role="group" aria-label="Signs that are hard to reach on a phone">
+          <button type="button" data-sign="|" aria-label="Add a pipe">|</button><button type="button" data-sign="-" aria-label="Add a minus">-</button><button type="button" data-sign="/" aria-label="Add a slash">/</button><button type="button" data-sign="'" aria-label="Add a quote">'</button><button type="button" data-sign="*" aria-label="Add a star">*</button><button type="button" data-sign="&gt;" aria-label="Add a greater than sign">&gt;</button>
+          <button type="button" id="reset" class="resetb">Reset the files</button>
+        </div>
+      </section>
+    </div>
+    <div id="result" class="note2" role="status"></div>
+  </main>
+  <noscript><p class="msg err">This page needs JavaScript. Please enable it and reload.</p></noscript>
+  <footer>Every name, order and price here is made up for teaching. A test compares what this shell prints with real bash on the same files.</footer>
+  <script src="../shared/js/util.js"></script>
+  <script src="../shared/js/evidence.js"></script>
+  <script src="../shared/js/shell.js"></script>
+  <script src="../desk/data.js"></script>
+  <script src="jobs.js"></script>
+  <script src="terminal.js"></script>
+  <script src="../shared/js/analytics.js"></script>
+</body>
+</html>
