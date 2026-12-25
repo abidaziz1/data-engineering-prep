@@ -2,18 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="js/widgets2.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-map.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-sql.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-time.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-state.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-connect.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-joins.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-datastream.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-running.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on the basics of Apache Flink for data engineers: the cluster and the job graph, Flink SQL and the changelog, event time, watermarks and windows, state, checkpoints and recovery, savepoints, connectors and change data capture, joins and state that grows, the DataStream API, backpressure and deployment. Run on a real Apache Flink 2.2.1.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Apache Flink basics: Flink SQL, event time, watermarks, windows, state, checkpoints and recovery, with interview questions. Free.">
   <title>Apache Flink for data engineers: the basics | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/flink.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/flink/">
   <meta property="og:title" content="Apache Flink for data engineers: the basics">
-  <meta property="og:description" content="A guided, press-Next course on the basics of Apache Flink for data engineers: the cluster and the job graph, Flink SQL and the changelog, event time, watermarks and windows, state, checkpoints and recovery, savepoints, connectors and change data capture, joins and state that grows, the DataStream API, backpressure and deployment. Run on a real Apache Flink 2.2.1.">
+  <meta property="og:description" content="Apache Flink basics: Flink SQL, event time, watermarks, windows, state, checkpoints and recovery, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/flink/">
@@ -22,7 +53,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Apache Flink for data engineers: the basics">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Apache Flink for data engineers: the basics","description":"A guided, press-Next course on the basics of Apache Flink for data engineers: the cluster and the job graph, Flink SQL and the changelog, event time, watermarks and windows, state, checkpoints and recovery, savepoints, connectors and change data capture, joins and state that grows, the DataStream API, backpressure and deployment. Run on a real Apache Flink 2.2.1.","url":"https://abidaziz1.github.io/data-engineering-prep/flink/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Apache Flink for data engineers: the basics","description":"Apache Flink basics: Flink SQL, event time, watermarks, windows, state, checkpoints and recovery, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/flink/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Apache Flink for data engineers: the basics"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +80,40 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Ines<small>your Flink coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Ines. This is the short course: the basics of Apache Flink, in the order that job descriptions and interviews ask for them. Brewline, the coffee retailer, wants its orders counted while they happen, not tomorrow. You will watch a query turn into a stream of changes, see a watermark decide which orders are late, kill a TaskManager in the middle of a job and check what the job wrote, stop a job with a savepoint and start it again with more parallel tasks, and see a slow step push back on a fast source. Every number comes from a real Apache Flink 2.2.1 that I ran on one machine, with the real SQL client, the real Kafka connector, a real Apache Kafka 4.4.0, a real PostgreSQL 16 and a Java job that I compiled. Nothing ran on a managed service, and I say what that changes. Pick a path and press Next.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Apache Flink for data engineers: the basics</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Why does your window never produce a result?</b> A window closes when the watermark passes its end. If no newer event arrives, the watermark stands still and the total never appears.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>The map: a cluster and a job.</b> JobManager, TaskManagers, slots, the job graph, parallelism and chaining</li>
+              <li><b>Flink SQL and the changelog.</b> A streaming query is a table that changes: insert, retract, update, delete</li>
+              <li><b>Time, watermarks and windows.</b> Event time, the watermark, late orders, four kinds of window, and a window that never fires</li>
+              <li><b>State, checkpoints and recovery.</b> Keyed state, a checkpoint, a killed TaskManager, exactly-once sinks, savepoints and RocksDB</li>
+              <li><b>Connectors and change data capture.</b> Kafka in and out, files that commit on a checkpoint, and PostgreSQL changes with Flink CDC</li>
+              <li><b>Joins, duplicates and state that grows.</b> Which joins keep every row for ever, how to bound them, and deduplication</li>
+              <li><b>The DataStream API.</b> A Java job with keyed state and a timer, operator ids, and which task holds a key</li>
+              <li><b>Running Flink: backpressure and deployment.</b> A slow step, busy and backpressured time, more parallel tasks, and the ways to deploy a job</li>
+              <li><b>Boss round.</b> Two drills that mix the missions, a design decision, a coding round and a mock interview</li>
+            </ol>
+            <p>A guided, press-Next course on the basics of Apache Flink for data engineers: the cluster and the job graph, Flink SQL and the changelog, event time, watermarks and windows, state, checkpoints and recovery, savepoints, connectors and change data capture, joins and state that grows, the DataStream API, backpressure and deployment. Run on a real Apache Flink 2.2.1.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/flink/index.html">Apache Flink interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=flink">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +124,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/flink/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

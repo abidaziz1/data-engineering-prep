@@ -175,7 +175,8 @@
         '<h3 class="qh">' + esc(W.question || 'How much time do you have?') + '</h3><div class="tracks">' +
         TRACKS.map(function (t) {
           return '<button type="button" class="track' + (state.track === t.id ? ' on' : '') + '" data-t="' + esc(t.id) + '"><b>About ' + c[t.id].text + '</b><span class="tname">' + esc(t.name) + (t.rec ? ' <i>recommended</i>' : '') + '</span><span>' + esc(t.text) + '</span></button>';
-        }).join('') + '</div><p class="w-note">' + esc(W.note || 'Switch any time from the Map button. Progress saves in this browser.') + '</p>' + whatRan() + '</div>';
+        }).join('') + '</div><p class="w-note">' + esc(W.note || 'Switch any time from the Map button. Progress saves in this browser.') + '</p>' +
+        (about ? '<details class="about-more"><summary>About this course</summary><div class="about">' + about + '</div></details>' : '') + whatRan() + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('.track'), function (b) {
         b.onclick = function () { A.setTrack(b.getAttribute('data-t')); };
       });
@@ -298,7 +299,13 @@
     }
     var title = sc.title || (sc.type === 'intro' ? 'Mission ' + sc.n + ': ' + sc.title : DEFAULT_TITLE[sc.type] || '');
     if (sc.type === 'intro') title = ch.n ? 'Mission ' + ch.n + ': ' + ch.title : ch.title;
-    $('#stage-title').textContent = title;
+    var head = $('#stage-title');
+    head.textContent = title;
+    if (sc.type === 'welcome' && courseName && courseName !== title) {       /* the heading of the first screen still names the course */
+      var named = document.createElement('span');
+      named.className = 'sr'; named.textContent = courseName + ': ';
+      head.insertBefore(named, head.firstChild);
+    }
     $('#crumb').textContent = ch.n ? 'Mission ' + ch.n + ' of ' + LAB.chapters.filter(function (c) { return c.n; }).length + '  ·  ' + ch.short : ch.short;
 
     r.render(body, sc, f.i, A, { same: keepDom || (refresh && r.keep) });
@@ -587,7 +594,17 @@
   }
 
   /* ---------- boot ---------- */
+  /* The page arrives with the course name in its heading and an "about" block in the lesson area (dev/build-pages.js writes both),
+     so that it says what it is before this script runs. The first screen of the lesson keeps both. */
+  var courseName = '', about = '';
+  function keepAbout() {
+    var h = $('#stage-title'), a = document.querySelector('#stage-body .about');
+    courseName = h ? h.textContent.trim() : '';
+    about = a ? a.innerHTML : '';
+  }
   function boot() {
+    keepAbout();
+    document.documentElement.classList.remove('deep');
     LAB.coach.mount($('#coach-photo'));
     /* index.html?path=senior#qa-order:1 opens the tutorial on the path it names when no path was chosen yet. After that a link only ever widens the path,
        and the page says which path is active and offers the other one. */

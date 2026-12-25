@@ -2,18 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="js/coach-finn.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-objects.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-branches.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-conflicts.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-undo.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-remotes.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-history.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-data.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-workflow.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-inside.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on Git for data engineers: commits and the three areas, branches, merge and rebase, conflicts, undoing mistakes, remotes and pushes that are refused, history as a tool (bisect, blame, stash, worktrees), data in a repository (size, secrets, notebooks, LFS), hooks, tags and CI, and how Git stores things. Every output was recorded from real Git 2.43 on throwaway repositories with fixed authors and dates. Hosted platforms and their pull requests did not run, and every screen says which is which.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Git for data engineers: branches, merges, conflicts, undo, bisect, large files and leaked keys, with interview questions. Free.">
   <title>Git for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/git.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/git/">
   <meta property="og:title" content="Git for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on Git for data engineers: commits and the three areas, branches, merge and rebase, conflicts, undoing mistakes, remotes and pushes that are refused, history as a tool (bisect, blame, stash, worktrees), data in a repository (size, secrets, notebooks, LFS), hooks, tags and CI, and how Git stores things. Every output was recorded from real Git 2.43 on throwaway repositories with fixed authors and dates. Hosted platforms and their pull requests did not run, and every screen says which is which.">
+  <meta property="og:description" content="Git for data engineers: branches, merges, conflicts, undo, bisect, large files and leaked keys, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/git/">
@@ -22,7 +54,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Git for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Git for data engineers","description":"A guided, press-Next course on Git for data engineers: commits and the three areas, branches, merge and rebase, conflicts, undoing mistakes, remotes and pushes that are refused, history as a tool (bisect, blame, stash, worktrees), data in a repository (size, secrets, notebooks, LFS), hooks, tags and CI, and how Git stores things. Every output was recorded from real Git 2.43 on throwaway repositories with fixed authors and dates. Hosted platforms and their pull requests did not run, and every screen says which is which.","url":"https://abidaziz1.github.io/data-engineering-prep/git/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Git for data engineers","description":"Git for data engineers: branches, merges, conflicts, undo, bisect, large files and leaked keys, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/git/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Git for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +81,41 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Finn<small>your Git coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Finn. Brewline keeps its loader, its models and its schedule in one repository, and four people push to it. You will make real commits and read what Git stores, merge and rebase the same branches and compare the ids, hit a conflict and resolve it, lose a commit with a hard reset and find it again, get a push refused, find the commit that broke a check with bisect, see why a 500 KB file that is rewritten every night makes a repository grow, remove a leaked key from history, and stop a bad commit with a hook. Every output ran in real Git. Pick a path first.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Git for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>You committed a key and pushed it. Is deleting the file enough?</b> The next commit no longer has the file, but the history still does. Change the key first, then clean up.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>Commits and the three areas.</b> What a commit is made of, and where a change is at each step</li>
+              <li><b>Branches, merge and rebase.</b> A branch is a name for a commit, and three ways to join two of them</li>
+              <li><b>Conflicts.</b> Two people change the same lines. What Git shows, and how to finish</li>
+              <li><b>Undoing mistakes.</b> restore, reset, revert and the reflog: what each one touches</li>
+              <li><b>Remotes and collaboration.</b> Clone, fetch, push, and why a push is refused</li>
+              <li><b>History as a tool.</b> log, blame, bisect, cherry-pick, stash and worktrees: find out what happened, and move work around</li>
+              <li><b>Data in a repository.</b> Why big files hurt, how a leaked key stays in history, and what a notebook does to a diff</li>
+              <li><b>Hooks, tags and CI.</b> Stopping a bad commit early, naming a release, and what the team agrees on</li>
+              <li><b>Inside Git and at scale.</b> Packs, what gc deletes, shallow and sparse clones, and the hash function</li>
+              <li><b>Boss round.</b> Two drills, a design decision, a coding round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on Git for data engineers: commits and the three areas, branches, merge and rebase, conflicts, undoing mistakes, remotes and pushes that are refused, history as a tool (bisect, blame, stash, worktrees), data in a repository (size, secrets, notebooks, LFS), hooks, tags and CI, and how Git stores things. Every output was recorded from real Git 2.43 on throwaway repositories with fixed authors and dates. Hosted platforms and their pull requests did not run, and every screen says which is which.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/git/index.html">Git interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=git">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +126,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/git/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

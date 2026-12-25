@@ -96,6 +96,16 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .src-chip.src-rec{background:#BBF7D0}.src-chip.src-docs{background:#BFDBFE}
 .s-see{background:#BFDBFE}.s-try{background:#FED7AA}.s-say{background:#BBF7D0}.s-meta{background:#E9D5FF}
 .stage-body{min-width:0}
+/* what the course is about: shown before the lesson starts, then closed on its first screen */
+.about{max-width:48rem;line-height:1.55}
+.about h2{font-size:1.15rem;margin:1.1rem 0 .4rem}
+.about li{margin:.25rem 0}
+.about-q{font-size:1.1rem}
+.about-more .about{margin-bottom:.8rem}
+/* a link to one screen: see dev/build-pages.js. The lesson removes the class when it starts. */
+.deep #bubble,.deep #hint,.deep .stage-body>.about{display:none}
+.deep #stage-title{visibility:hidden}
+.seg-chip:empty{visibility:hidden}
 
 /* ---------- bottom bar ---------- */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.5rem;background:#fff;border-top:3px solid var(--ink)}
@@ -166,8 +176,8 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .track:hover{background:var(--blue-bg)}
 .track.on{background:var(--green-bg);border-color:var(--green);box-shadow:0 4px 0 var(--green)}
 .w-note{margin:.9rem 0 0;font-weight:700;color:var(--ink3);font-size:.95rem}
-.ran{margin:.8rem 0 0;border:2px solid var(--soft);border-radius:12px;background:#fff;padding:.2rem .9rem}
-.ran summary{cursor:pointer;font-weight:800;padding:.6rem 0;min-height:44px;box-sizing:border-box}
+.ran,.about-more{margin:.8rem 0 0;border:2px solid var(--soft);border-radius:12px;background:#fff;padding:.2rem .9rem}
+.ran summary,.about-more summary{cursor:pointer;font-weight:800;padding:.6rem 0;min-height:44px;box-sizing:border-box}
 .ran dl{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.45rem 1rem;margin:.2rem 0 .8rem;font-size:.97rem;line-height:1.45}
 .ran dt{font-weight:800}
 .ran dd{margin:0;overflow-wrap:anywhere}

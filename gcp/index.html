@@ -2,18 +2,55 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="js/widgets2.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-map.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-iam.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-storage.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-bigquery.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-bq-performance.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-bq-sql.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-pubsub.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-dataflow.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-dataproc.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-orchestration.js" data-early>
+  <link rel="preload" as="script" href="js/content/11-integration.js" data-early>
+  <link rel="preload" as="script" href="js/content/12-governance.js" data-early>
+  <link rel="preload" as="script" href="js/content/13-ml-ai.js" data-early>
+  <link rel="preload" as="script" href="js/content/14-operations.js" data-early>
+  <link rel="preload" as="script" href="js/content/15-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on Google Cloud for data engineers: IAM and service accounts, Cloud Storage, BigQuery (tables, partitions, cost, SQL for pipelines), Pub/Sub, Dataflow and Apache Beam, Dataproc and Spark, Composer and Airflow, Dataform, Datastream and transfers, Dataplex and policy tags, BigQuery ML and Vertex AI, monitoring, Terraform and Cloud Build. Real tools ran on one machine: the Storage client on an emulator, signed URLs, BigQuery SQL in DuckDB, Beam, Airflow, Dataform, Spark and Checkov. Nothing ran on Google Cloud, and the screens say what is a stand-in. Interview questions for junior and senior roles.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Google Cloud for data engineers: BigQuery, Cloud Storage, Pub/Sub, Dataflow, Composer and IAM, with interview questions and answers. Free.">
   <title>Google Cloud for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/gcp.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/gcp/">
   <meta property="og:title" content="Google Cloud for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on Google Cloud for data engineers: IAM and service accounts, Cloud Storage, BigQuery (tables, partitions, cost, SQL for pipelines), Pub/Sub, Dataflow and Apache Beam, Dataproc and Spark, Composer and Airflow, Dataform, Datastream and transfers, Dataplex and policy tags, BigQuery ML and Vertex AI, monitoring, Terraform and Cloud Build. Real tools ran on one machine: the Storage client on an emulator, signed URLs, BigQuery SQL in DuckDB, Beam, Airflow, Dataform, Spark and Checkov. Nothing ran on Google Cloud, and the screens say what is a stand-in. Interview questions for junior and senior roles.">
+  <meta property="og:description" content="Google Cloud for data engineers: BigQuery, Cloud Storage, Pub/Sub, Dataflow, Composer and IAM, with interview questions and answers. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/gcp/">
@@ -22,7 +59,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Google Cloud for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Google Cloud for data engineers","description":"A guided, press-Next course on Google Cloud for data engineers: IAM and service accounts, Cloud Storage, BigQuery (tables, partitions, cost, SQL for pipelines), Pub/Sub, Dataflow and Apache Beam, Dataproc and Spark, Composer and Airflow, Dataform, Datastream and transfers, Dataplex and policy tags, BigQuery ML and Vertex AI, monitoring, Terraform and Cloud Build. Real tools ran on one machine: the Storage client on an emulator, signed URLs, BigQuery SQL in DuckDB, Beam, Airflow, Dataform, Spark and Checkov. Nothing ran on Google Cloud, and the screens say what is a stand-in. Interview questions for junior and senior roles.","url":"https://abidaziz1.github.io/data-engineering-prep/gcp/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Google Cloud for data engineers","description":"Google Cloud for data engineers: BigQuery, Cloud Storage, Pub/Sub, Dataflow, Composer and IAM, with interview questions and answers. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/gcp/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Google Cloud for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +86,46 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Ravi<small>your Google Cloud coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Ravi. This course follows Brewline, the coffee retailer, as its Asia-Pacific team builds a data platform on Google Cloud in the Singapore region. You will see who is allowed to do what, how a file lands in a bucket and why a bucket has no folders, how BigQuery bills a query and what a partition saves, how a load runs twice without harm, what Pub/Sub does with a message that nobody acknowledges, how a Beam window treats a late event, how Airflow retries a task, how a change in a database reaches the warehouse, who may see a column, and how it all ships with Terraform. You only need the Next button. First, tell me which path fits you.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Google Cloud for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Pub/Sub delivers one order twice. How does your table still count it once?</b> The subscriber is slow to answer, so the message comes again. Your load has to recognise an order it has already taken.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>The map of Google Cloud for data.</b> Projects, locations, the services by job, the exam and the job descriptions</li>
+              <li><b>Who can do what: IAM and security.</b> Roles, service accounts, no key files, perimeters, keys and organization policies</li>
+              <li><b>Cloud Storage.</b> Buckets without folders, generations, classes and lifecycle, signed URLs, file formats and events</li>
+              <li><b>BigQuery: tables, loads and what is inside.</b> How a query runs, datasets and tables, nested columns, loading, external tables, time travel and storage billing</li>
+              <li><b>BigQuery: read less, pay less.</b> Partitions, clusters, the bytes a query reads, guards, and on demand against capacity</li>
+              <li><b>BigQuery SQL for pipelines.</b> QUALIFY, UNNEST, windows, MERGE, five ways to load a day, slowly changing dimensions, the NULL trap and tests as queries</li>
+              <li><b>Pub/Sub: messages that arrive more than once.</b> Topics, subscriptions, acknowledgement, dead letters, ordering, replay, and consumers that are safe to repeat</li>
+              <li><b>Dataflow and Apache Beam.</b> Event time, windows, triggers, late data, sessions, dead letters, options, and what the service adds</li>
+              <li><b>Spark on Google Cloud: Dataproc and serverless.</b> Clusters and serverless, Cloud Storage and the BigQuery connector, partition pruning, shuffles, small files, skew and joins</li>
+              <li><b>Orchestration: Composer, Airflow and Dataform.</b> DAGs, retries, idempotent tasks, tests, Workflows and Scheduler, and Dataform for the SQL graph</li>
+              <li><b>Moving data in: CDC, transfers and migrations.</b> Change data capture, ways to copy a database, transfers, event-driven integration, migrations and reconciliation</li>
+              <li><b>Governance: catalog, quality, tags and masking.</b> Catalog and lineage, data quality, policy tags and masking, row policies, sensitive data and retention</li>
+              <li><b>ML and AI data work on Google Cloud.</b> Features without leaks, splits by entity, BigQuery ML, Vertex AI, embeddings and vector search, and the data side of MLOps</li>
+              <li><b>Run it as code: Terraform, delivery, alerts and cost.</b> A platform kept in Terraform, shipped by a pipeline, watched by alerts, and paid for with open eyes</li>
+              <li><b>Boss round.</b> Drills that mix the missions, a design decision, a coding round, and a mock interview</li>
+            </ol>
+            <p>A guided, press-Next course on Google Cloud for data engineers: IAM and service accounts, Cloud Storage, BigQuery (tables, partitions, cost, SQL for pipelines), Pub/Sub, Dataflow and Apache Beam, Dataproc and Spark, Composer and Airflow, Dataform, Datastream and transfers, Dataplex and policy tags, BigQuery ML and Vertex AI, monitoring, Terraform and Cloud Build. Real tools ran on one machine: the Storage client on an emulator, signed URLs, BigQuery SQL in DuckDB, Beam, Airflow, Dataform, Spark and Checkov. Nothing ran on Google Cloud, and the screens say what is a stand-in. Interview questions for junior and senior roles.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/gcp/index.html">Google Cloud interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=gcp">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +136,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/gcp/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

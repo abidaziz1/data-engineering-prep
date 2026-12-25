@@ -2,18 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-map.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-s3.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-iam.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-glue.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-athena.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-redshift.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-streaming.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-events.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-orchestration.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-security.js" data-early>
+  <link rel="preload" as="script" href="js/content/11-cost.js" data-early>
+  <link rel="preload" as="script" href="js/content/12-iac.js" data-early>
+  <link rel="preload" as="script" href="js/content/13-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on AWS for data engineers: the account and the bill, S3, IAM, the Glue Data Catalog, Athena, Redshift, Kinesis and CDC, Lambda and queues, Step Functions, security and networking, cost, and infrastructure as code. SDK behaviour, signing, policies, file layouts and templates were recorded or checked with open-source tools. Interview questions for junior and senior roles.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="AWS for data engineers in short lessons: S3, IAM, Glue, Athena, Redshift, streaming, security and cost, with interview questions. Free.">
   <title>AWS for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/aws.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/aws/">
   <meta property="og:title" content="AWS for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on AWS for data engineers: the account and the bill, S3, IAM, the Glue Data Catalog, Athena, Redshift, Kinesis and CDC, Lambda and queues, Step Functions, security and networking, cost, and infrastructure as code. SDK behaviour, signing, policies, file layouts and templates were recorded or checked with open-source tools. Interview questions for junior and senior roles.">
+  <meta property="og:description" content="AWS for data engineers in short lessons: S3, IAM, Glue, Athena, Redshift, streaming, security and cost, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/aws/">
@@ -22,7 +56,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="AWS for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"AWS for data engineers","description":"A guided, press-Next course on AWS for data engineers: the account and the bill, S3, IAM, the Glue Data Catalog, Athena, Redshift, Kinesis and CDC, Lambda and queues, Step Functions, security and networking, cost, and infrastructure as code. SDK behaviour, signing, policies, file layouts and templates were recorded or checked with open-source tools. Interview questions for junior and senior roles.","url":"https://abidaziz1.github.io/data-engineering-prep/aws/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"AWS for data engineers","description":"AWS for data engineers in short lessons: S3, IAM, Glue, Athena, Redshift, streaming, security and cost, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/aws/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"AWS for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +83,44 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Sam<small>your AWS coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Sam. This course builds the Brewline coffee shop a data platform on AWS. You will see how a request is signed, how S3 lists and versions objects, how a policy allows or denies a call, how the catalog and Athena find data, what a scan costs, how a stream spreads over shards, what a queue does with a message that keeps failing, and how a template builds it all. You only need the Next button. First, tell me which path fits you.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">AWS for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Why can one query on your data lake cost far more than you expected?</b> Athena bills for the data a query reads. The same question over CSV files and over partitioned Parquet can read very different amounts.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>The AWS map for data engineers.</b> Accounts, Regions, the services of a data platform and the five meters of the bill</li>
+              <li><b>S3: the storage of the lake.</b> Keys, listing, file layout, versions, storage classes, multipart uploads, events and errors</li>
+              <li><b>IAM: identities, policies and roles.</b> Signing, policies, the evaluation rule, roles, temporary credentials and cross-account access</li>
+              <li><b>Glue, EMR and the Data Catalog.</b> The catalog, partitions and schema changes, Glue jobs, bookmarks, worker sizes, EMR and Lake Formation</li>
+              <li><b>Athena: SQL on the lake and what a scan costs.</b> Serverless SQL on S3, the bytes a query reads, file formats and layouts, CTAS, workgroups and cost</li>
+              <li><b>Redshift: the warehouse for repeated queries.</b> Nodes and slices, Serverless or provisioned, distribution and sort keys, COPY and staging loads, Spectrum and tuning</li>
+              <li><b>Streaming and change data: Kinesis, Firehose, MSK, DMS.</b> Shards and partition keys, consumers and poison records, Firehose buffering, MSK, and change data capture with DMS</li>
+              <li><b>Events, queues and Lambda.</b> S3 events, EventBridge patterns, SQS and dead-letter queues, SNS fan-out, and Lambda handlers that are safe to repeat</li>
+              <li><b>Orchestration: Step Functions, schedules and Airflow.</b> State machines with retries and catches, schedules, Standard and Express workflows, and when to choose managed Airflow</li>
+              <li><b>Security and networking: KMS, secrets, endpoints and PII.</b> Envelope encryption, secrets, VPC endpoints and security groups, PII handling, deletion and audit</li>
+              <li><b>Cost and operations: bills, tags, alarms and freshness.</b> Where the money goes, tags and budgets, CloudWatch alarms and logs, and freshness checks for data</li>
+              <li><b>Infrastructure as code and delivery.</b> CloudFormation templates, change sets and drift, testing AWS code with an emulator, and a pipeline from pull request to production</li>
+              <li><b>Boss round and cheat sheet.</b> Drills that mix topics, a coding round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on AWS for data engineers: the account and the bill, S3, IAM, the Glue Data Catalog, Athena, Redshift, Kinesis and CDC, Lambda and queues, Step Functions, security and networking, cost, and infrastructure as code. SDK behaviour, signing, policies, file layouts and templates were recorded or checked with open-source tools. Interview questions for junior and senior roles.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/aws/index.html">AWS interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=aws">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +131,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/aws/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

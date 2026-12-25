@@ -61,6 +61,7 @@ const whole = parts => parts.map(x => x.trim()).join('\n\n') + '\n';
 module.exports = [
   {
     slug: 'sql-total-too-high-after-join',
+    courses: ['sql', 'sales-report', 'modeling', 'bi'],      /* these course pages link to the guide */
     examples: [{ id: 'join-total', title: 'A join makes the total too high', sql: whole([JOIN_SETUP, '-- The shop sold 35.00. This query says 53.50.', JOIN_QUERY]) }],
     title: 'Why is your SQL total too high after a join?',
     short: 'SQL total too high after a join',
@@ -134,6 +135,7 @@ HAVING COUNT(*) > 1;
   },
   {
     slug: 'job-retry-doubled-data',
+    courses: ['retry-case', 'airflow', 'python'],
     examples: [
       { id: 'retry-double', title: 'A retry doubles the report', sql: whole([RETRY_SETUP, '-- The job, then the retry. The truth is 35.00.', RETRY_JOB, RETRY_JOB, 'SELECT SUM(total) AS sales FROM practice_report;']) },
       { id: 'retry-repair', title: 'Repair a doubled report', sql: whole([LOG_SETUP, '-- Keep the newest row of each order. The right total is 33.00.', LOG_QUERY]) }

@@ -2,18 +2,50 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="js/coach-nova.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-objects.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-failures.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-deploy.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-services.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-config.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-storage.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-jobs.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-resources.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-access.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on Kubernetes for data engineers: pods and what the cluster does with them, pods that fail, deployments and rollouts, services and names, configuration and secrets, storage and a database, jobs and cron jobs, probes, resources and shutdown, and access. Every output was recorded from a real Kubernetes cluster (k3s, one node) with a small Brewline loader job and a real Postgres. Managed clusters, Helm, operators and autoscaling did not run, and every screen says which is which.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Kubernetes for data engineers: pods, rollouts, services, secrets, storage, cron jobs and resources, with interview questions. Free.">
   <title>Kubernetes for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/kubernetes.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/kubernetes/">
   <meta property="og:title" content="Kubernetes for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on Kubernetes for data engineers: pods and what the cluster does with them, pods that fail, deployments and rollouts, services and names, configuration and secrets, storage and a database, jobs and cron jobs, probes, resources and shutdown, and access. Every output was recorded from a real Kubernetes cluster (k3s, one node) with a small Brewline loader job and a real Postgres. Managed clusters, Helm, operators and autoscaling did not run, and every screen says which is which.">
+  <meta property="og:description" content="Kubernetes for data engineers: pods, rollouts, services, secrets, storage, cron jobs and resources, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/kubernetes/">
@@ -22,7 +54,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kubernetes for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Kubernetes for data engineers","description":"A guided, press-Next course on Kubernetes for data engineers: pods and what the cluster does with them, pods that fail, deployments and rollouts, services and names, configuration and secrets, storage and a database, jobs and cron jobs, probes, resources and shutdown, and access. Every output was recorded from a real Kubernetes cluster (k3s, one node) with a small Brewline loader job and a real Postgres. Managed clusters, Helm, operators and autoscaling did not run, and every screen says which is which.","url":"https://abidaziz1.github.io/data-engineering-prep/kubernetes/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Kubernetes for data engineers","description":"Kubernetes for data engineers: pods, rollouts, services, secrets, storage, cron jobs and resources, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/kubernetes/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Kubernetes for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +81,41 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Nova<small>your Kubernetes coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Nova. Brewline&#39;s loader runs in a container. Now it must run on a cluster, every night, next to a database, and somebody else will run the cluster. You will start a real Kubernetes cluster, apply a pod and read what the cluster says, break pods on purpose, roll out a bad image, point a service at nothing, run the loader as a Job and a CronJob, kill a database pod and keep its data, and ask who may do what. Everything you see ran on a real cluster. Pick a path first.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Kubernetes for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>A pod restarts again and again. How do you find the reason?</b> CrashLoopBackOff tells you that it restarts and nothing about why. The logs of the previous run and the pod events usually do.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>The cluster and its objects.</b> Apply a pod, read what the cluster says, and learn the words</li>
+              <li><b>Pods that fail.</b> Four pods that do not stay up, and how to read each one</li>
+              <li><b>Deployments and rollouts.</b> A Deployment keeps pods running, replaces them, and rolls out a new image</li>
+              <li><b>Services and names.</b> A stable name and address in front of pods that come and go</li>
+              <li><b>Configuration and secrets.</b> Settings and passwords outside the image, and what changes when you change them</li>
+              <li><b>Storage and a database.</b> A database in the cluster, and what survives when you delete things</li>
+              <li><b>Jobs and CronJobs.</b> A pod that runs to the end, retries, and runs on a schedule</li>
+              <li><b>Limits, probes and shutdown.</b> How much a pod may use, when it is healthy, and how it ends</li>
+              <li><b>Access and packaging.</b> Who may do what, one set of manifests for many environments, and checks before you apply</li>
+              <li><b>Boss round.</b> Two drills, a design decision, a coding round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on Kubernetes for data engineers: pods and what the cluster does with them, pods that fail, deployments and rollouts, services and names, configuration and secrets, storage and a database, jobs and cron jobs, probes, resources and shutdown, and access. Every output was recorded from a real Kubernetes cluster (k3s, one node) with a small Brewline loader job and a real Postgres. Managed clusters, Helm, operators and autoscaling did not run, and every screen says which is which.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/kubernetes/index.html">Kubernetes interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=kubernetes">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +126,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/kubernetes/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

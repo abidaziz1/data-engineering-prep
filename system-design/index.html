@@ -2,18 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="js/round.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="js/coach-dara.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-size.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-flow.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-store.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-correct.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-run.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-cases.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on system design for data engineers: ask the questions, size the traffic, choose batch or stream, store and serve the data, make it correct and repeatable, run it and pay for it. Real DuckDB, Parquet and Avro runs on made-up Brewline app events, and four full designs to defend in an interview.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Data system design practice: size the problem, choose batch or streaming, store and serve it, and make it safe to rerun. Free.">
   <title>System design for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/system-design.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/system-design/">
   <meta property="og:title" content="System design for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on system design for data engineers: ask the questions, size the traffic, choose batch or stream, store and serve the data, make it correct and repeatable, run it and pay for it. Real DuckDB, Parquet and Avro runs on made-up Brewline app events, and four full designs to defend in an interview.">
+  <meta property="og:description" content="Data system design practice: size the problem, choose batch or streaming, store and serve it, and make it safe to rerun. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/system-design/">
@@ -22,7 +52,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="System design for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"System design for data engineers","description":"A guided, press-Next course on system design for data engineers: ask the questions, size the traffic, choose batch or stream, store and serve the data, make it correct and repeatable, run it and pay for it. Real DuckDB, Parquet and Avro runs on made-up Brewline app events, and four full designs to defend in an interview.","url":"https://abidaziz1.github.io/data-engineering-prep/system-design/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"System design for data engineers","description":"Data system design practice: size the problem, choose batch or streaming, store and serve it, and make it safe to rerun. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/system-design/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"System design for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +79,38 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Dara<small>your system design coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Dara. Brewline wants to see what customers do in its app, live, and soon in 400 stores. Nobody has said how many events, how fast or how right. You will ask the questions, size the traffic with real numbers, and defend a design out loud.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">System design for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Orders arrive two days late. What do you tell the person who reads the report?</b> Start by asking how fresh the number has to be. The answer decides between a nightly rebuild and a stream that corrects itself.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>Ask, then size it.</b> The questions that fix a design, and the numbers that size it</li>
+              <li><b>Batch, stream or both.</b> Freshness, a consumer that falls behind, and events that arrive late</li>
+              <li><b>Store it and serve it.</b> Folders, files and sort order, a key that is too busy, and who reads what</li>
+              <li><b>Correct, and safe to repeat.</b> A crash at every point, a rerun that doubles a day, and a delete that never arrives</li>
+              <li><b>Run it, secure it, pay for it.</b> An alert that pages you every night, a bill that has a cause, and a request to erase a person</li>
+              <li><b>Four designs, start to finish.</b> Clickstream, orders, a store dashboard and features for a model, each with its numbers</li>
+              <li><b>Boss round.</b> Two drills, a decision, a paper round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on system design for data engineers: ask the questions, size the traffic, choose batch or stream, store and serve the data, make it correct and repeatable, run it and pay for it. Real DuckDB, Parquet and Avro runs on made-up Brewline app events, and four full designs to defend in an interview.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/system-design/index.html">Data system design interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=system-design">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +121,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/system-design/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

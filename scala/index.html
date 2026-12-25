@@ -2,18 +2,46 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="js/coach-skye.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-build.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-language.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-collections.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-errors.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-spark.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on Scala for data engineers: building and running a program, the Scala version that breaks a library, case classes and pattern matching, collections that are lazy or strict, errors as values, and typed Spark with closures that cannot be sent. Recorded on the real Scala 2.13 compiler, the JDK and local Spark 4.0.1.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Scala for data engineers: builds, case classes, collections, errors as values and typed Spark, with interview questions. Free.">
   <title>Scala for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/scala.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/scala/">
   <meta property="og:title" content="Scala for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on Scala for data engineers: building and running a program, the Scala version that breaks a library, case classes and pattern matching, collections that are lazy or strict, errors as values, and typed Spark with closures that cannot be sent. Recorded on the real Scala 2.13 compiler, the JDK and local Spark 4.0.1.">
+  <meta property="og:description" content="Scala for data engineers: builds, case classes, collections, errors as values and typed Spark, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/scala/">
@@ -22,7 +50,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Scala for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Scala for data engineers","description":"A guided, press-Next course on Scala for data engineers: building and running a program, the Scala version that breaks a library, case classes and pattern matching, collections that are lazy or strict, errors as values, and typed Spark with closures that cannot be sent. Recorded on the real Scala 2.13 compiler, the JDK and local Spark 4.0.1.","url":"https://abidaziz1.github.io/data-engineering-prep/scala/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Scala for data engineers","description":"Scala for data engineers: builds, case classes, collections, errors as values and typed Spark, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/scala/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Scala for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +77,37 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Skye<small>your Scala coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Skye. Spark is written in Scala, and the day you meet it is usually a stack trace: a version that does not match, a match that is not complete, a closure that cannot be sent. Every output here ran on the real Scala 2.13 compiler and Spark 4.0.1. Pick a path first.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Scala for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>You mistype a column name. Do you find out when you compile or when the job runs?</b> A column name in a string is checked only at run time. A field of a typed Dataset is checked by the compiler.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>Build and versions.</b> scalac, the classpath, the Scala library, a jar, and a library of another Scala version</li>
+              <li><b>Case classes and pattern matching.</b> The parts of Scala that pipelines use every day</li>
+              <li><b>Collections and functions.</b> map, groupBy and fold, and what is strict and what is lazy</li>
+              <li><b>Errors as values.</b> Option, Either and Try: a bad row is a value that a job can collect</li>
+              <li><b>Scala on Spark.</b> A typed Dataset, a typo, a closure that cannot be sent, and a missing encoder</li>
+              <li><b>Boss round.</b> Two drills, a decision, a coding round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on Scala for data engineers: building and running a program, the Scala version that breaks a library, case classes and pattern matching, collections that are lazy or strict, errors as values, and typed Spark with closures that cannot be sent. Recorded on the real Scala 2.13 compiler, the JDK and local Spark 4.0.1.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/scala/index.html">Scala interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=scala">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +118,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/scala/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

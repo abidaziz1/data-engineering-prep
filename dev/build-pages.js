@@ -2,16 +2,19 @@
      interview-questions/            every tool, and how many questions each one has
      interview-questions/<tool>/     the questions of one tool with sample answers, from drill/data/<tool>.js
      guides/ and guides/<slug>/      short articles, from dev/guides.js
+   and, in every course page, the heading, the description and the "about" block that show before the lesson starts, from dev/intros.js.
    The words of the questions come from the courses, so change them there.
      node dev/build-library.js && node dev/build-pages.js && node dev/build-meta.js --pictures
      node dev/build-pages.js --check      changes nothing, and fails when a page is out of date */
 'use strict';
 const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), cfg = require('./meta-config.js'), meta = require('./build-meta.js'), guides = require('./guides.js');
+const root = path.join(__dirname, '..'), cfg = require('./meta-config.js'), meta = require('./build-meta.js'), guides = require('./guides.js'), intros = require('./intros.js');
 
 const data = {};
 new Function('window', fs.readFileSync(path.join(root, 'shared/data/library.js'), 'utf8'))(data);
 const LIB = data.LIB;
+const found = {};
+new Function('window', fs.readFileSync(path.join(root, 'shared/data/search.js'), 'utf8'))(found);      /* the missions of every course */
 function questions(id) {
   const w = { LIBQ: {} };
   new Function('window', fs.readFileSync(path.join(root, 'drill/data', id + '.js'), 'utf8'))(w);
@@ -176,6 +179,51 @@ ${guides.map(g => '      <li><a href="' + g.slug + '/index.html">' + esc(g.title
   });
 }
 
+/* A course page is written by hand, except for what shows before the lesson starts: the description, the heading, the coach's greeting
+   and hint, and the "about" block. The lesson takes their place when it starts, and keeps the block, closed, on its first screen.
+   The greeting is the same text the lesson sets, so the page does not jump when the script arrives. */
+function greeting(id) {
+  const w = { LAB: {} };
+  new Function('window', 'LAB', fs.readFileSync(path.join(root, id, 'js/config.js'), 'utf8'))(w, w.LAB);
+  return w.LAB.config.welcome.say;
+}
+const ABOUT = '<!-- about: written by dev/build-pages.js from dev/intros.js -->', ABOUT_END = '<!-- /about -->';
+/* a link to one screen must not show the first screen's words and then swap them (shared/css/app.css hides them until the lesson starts) */
+const DEEP = '<script>if (location.hash.length > 1) document.documentElement.className = \'deep\';</script>';
+/* without JavaScript the coach and the Back and Next buttons can do nothing, so they make way for the text */
+const PLAIN = '<noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>';
+function swap(html, from, to, rel) {
+  if (!from.test(html)) throw new Error(rel + ': no place for ' + from);
+  return html.replace(from, () => to);
+}
+function coursePage(c, i) {
+  const rel = c.href, id = rel.split('/')[0], o = intros[id];
+  if (!o) throw new Error('dev/intros.js needs an entry for ' + id);
+  const missions = found.FINDX.m.filter(m => m[0] === i), asked = c.questions >= MIN;
+  const links = (asked ? ['<a href="../interview-questions/' + id + '/index.html">' + esc(NAMES[id]) + ' interview questions with sample answers</a>',
+    '<a href="../drill/index.html?course=' + id + '">Practise them against a timer</a>'] : ['<a href="../interview-questions/index.html">Interview questions with sample answers</a>'])
+    .concat(guides.filter(g => (g.courses || []).includes(id)).map(g => '<a href="../guides/' + g.slug + '/index.html">' + esc(g.title) + '</a>'));
+  const block = [ABOUT, '<div class="about">',
+    '  <p class="about-q"><b>' + esc(o.q) + '</b> ' + esc(o.ex) + '</p>',
+    '  <h2>What you work through</h2>',
+    '  <ol>', ...missions.map(m => '    <li><b>' + esc(m[4]) + '.</b> ' + esc(m[5]) + '</li>'), '  </ol>',
+    '  <p>' + esc(o.more) + '</p>',
+    '  <ul class="about-links">', ...links.map(a => '    <li>' + a + '</li>'), '  </ul>',
+    '</div>', ABOUT_END].join('\n          ');
+  let s = fs.readFileSync(path.join(root, rel), 'utf8');
+  s = swap(s, /<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(o.desc) + '">', rel);
+  s = swap(s, /<h1 id="stage-title">[^<]*<\/h1>/, '<h1 id="stage-title">' + esc(c.title) + '</h1>', rel);
+  s = swap(s, /<div id="bubble" class="bubble" aria-live="polite">[\s\S]*?<\/div>(?=\s*<div class="hintbox">)/, '<div id="bubble" class="bubble" aria-live="polite">' + md(greeting(id)) + '</div>', rel);
+  s = swap(s, /<span id="hint">[^<]*<\/span>/, '<span id="hint">Pick a path. Then press Next.</span>', rel);
+  if (!s.includes(DEEP)) s = swap(s, /<meta name="theme-color" content="[^"]*">\n/, s.match(/<meta name="theme-color" content="[^"]*">\n/) + '  ' + DEEP + '\n', rel);
+  if (!s.includes(PLAIN)) s = swap(s, /  <\/head>|<\/head>/, '  ' + PLAIN + '\n</head>', rel);
+  s = swap(s, new RegExp('<div id="stage-body" class="stage-body">(\\s*' + ABOUT + '[\\s\\S]*?' + ABOUT_END + '\\s*)?</div>'),
+    '<div id="stage-body" class="stage-body">\n          ' + block + '\n        </div>', rel);
+  s = s.replace(/<noscript><p[\s\S]*?<\/noscript>/, () => '<noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read ' +
+    (asked ? '<a href="../interview-questions/' + id + '/index.html">the interview questions and answers</a>' : '<a href="../interview-questions/index.html">the interview questions and answers</a>') + '.</p></noscript>');
+  return s;
+}
+
 /* the examples of the guides, so that a guide can open one in the SQL desk (desk/index.html#example=<id>) */
 const examplesFile = () => '/* Written by dev/build-pages.js from dev/guides.js. Do not edit. */\nwindow.DESK_EXAMPLES = ' +
   JSON.stringify(Object.fromEntries(guides.flatMap(g => g.examples || []).map(e => [e.id, { title: e.title, sql: e.sql }])), null, 2) + ';\n';
@@ -185,6 +233,7 @@ function build() {
   const files = { 'interview-questions/index.html': indexPage(), 'guides/index.html': guidesIndex() };
   tools().forEach(c => { files['interview-questions/' + c.id + '/index.html'] = questionPage(c); });
   guides.forEach(g => { files['guides/' + g.slug + '/index.html'] = guidePage(g); });
+  LIB.courses.forEach((c, i) => { files[c.href] = coursePage(c, i); });
   Object.keys(files).forEach(rel => { files[rel] = meta.apply(files[rel], rel); });
   files['desk/examples.js'] = examplesFile();
   return files;
@@ -207,6 +256,6 @@ if (require.main === module) {
     stale++;
     if (check) console.log('no longer wanted: ' + rel); else fs.rmSync(path.join(root, rel));
   }
-  console.log(Object.keys(files).filter(r => /\.html$/.test(r)).length + ' reading pages, ' + (check ? stale + ' out of date' : stale + ' written'));
+  console.log(Object.keys(files).filter(r => /\.html$/.test(r)).length - LIB.courses.length + ' reading pages and ' + LIB.courses.length + ' course pages, ' + (check ? stale + ' out of date' : stale + ' written'));
   if (check && stale) { console.log('run node dev/build-pages.js, then node dev/build-meta.js --pictures'); process.exit(1); }
 }

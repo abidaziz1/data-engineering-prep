@@ -2,18 +2,46 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="js/coach-remy.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-landscape.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-incremental.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-drift.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-connectors.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-production.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on data ingestion for data engineers: what a connector does, full and incremental loads, deletes and silent updates, schema drift and contracts, the Airbyte protocol, Fivetran pricing and the choice between buying and building. Recorded on dlt and the Airbyte Faker connector.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Data ingestion explained: incremental loads, schema drift, Airbyte, Fivetran, backfills and monitoring, with interview questions. Free.">
   <title>Data ingestion for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/ingestion.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/ingestion/">
   <meta property="og:title" content="Data ingestion for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on data ingestion for data engineers: what a connector does, full and incremental loads, deletes and silent updates, schema drift and contracts, the Airbyte protocol, Fivetran pricing and the choice between buying and building. Recorded on dlt and the Airbyte Faker connector.">
+  <meta property="og:description" content="Data ingestion explained: incremental loads, schema drift, Airbyte, Fivetran, backfills and monitoring, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/ingestion/">
@@ -22,7 +50,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Data ingestion for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Data ingestion for data engineers","description":"A guided, press-Next course on data ingestion for data engineers: what a connector does, full and incremental loads, deletes and silent updates, schema drift and contracts, the Airbyte protocol, Fivetran pricing and the choice between buying and building. Recorded on dlt and the Airbyte Faker connector.","url":"https://abidaziz1.github.io/data-engineering-prep/ingestion/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Data ingestion for data engineers","description":"Data ingestion explained: incremental loads, schema drift, Airbyte, Fivetran, backfills and monitoring, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/ingestion/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Data ingestion for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +77,37 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Remy<small>your ingestion coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Remy. Every pipeline starts with getting the data in, and most of the incidents start there too: a duplicate, a deleted row that never left, a new column at 2 a.m. I ran dlt and an Airbyte connector for real, and I explain Fivetran from its documentation. Pick a path first.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Data ingestion for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Your sync reads rows changed since the last run. Which changes can it miss?</b> A customer row is deleted in the source. A cursor on the last update time never sees it, so your copy keeps the customer.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>What an ingestion tool does.</b> A first load, what it leaves behind, and the families of tools</li>
+              <li><b>Incremental loading.</b> Append, replace, merge and a cursor, and what each one gets wrong</li>
+              <li><b>Schema drift and nested data.</b> New fields, text where a number was, and a contract that decides</li>
+              <li><b>Airbyte and Fivetran.</b> What a connector prints, sync modes, Fivetran from its documentation, and how the bill is counted</li>
+              <li><b>Running it in production.</b> State, backfills, monitoring, the limits of real APIs, and change capture</li>
+              <li><b>Boss round.</b> Two drills, a decision, a coding round, a mock interview and a one-page review</li>
+            </ol>
+            <p>A guided, press-Next course on data ingestion for data engineers: what a connector does, full and incremental loads, deletes and silent updates, schema drift and contracts, the Airbyte protocol, Fivetran pricing and the choice between buying and building. Recorded on dlt and the Airbyte Faker connector.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/ingestion/index.html">Data ingestion interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=ingestion">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +118,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/ingestion/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

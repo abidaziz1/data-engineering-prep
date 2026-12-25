@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
 const pages = require('./build-pages.js'), cfg = require('./meta-config.js'), root = path.join(__dirname, '..');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL: ' + m); } };
 
-const want = pages.build(), list = Object.keys(want).filter(r => /\.html$/.test(r));
+const want = pages.build(), list = Object.keys(want).filter(r => /^(interview-questions|guides)\/.*\.html$/.test(r));
 for (const rel of Object.keys(want)) ok(fs.existsSync(path.join(root, rel)) && fs.readFileSync(path.join(root, rel), 'utf8') === want[rel], rel + ' is out of date: run node dev/build-pages.js');
 ok(list.length === pages.tools().length + require('./guides.js').length + 2, 'one page for each tool, each guide and the two lists');
 

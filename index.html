@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="shared/data/library.js" data-early>
+  <link rel="preload" as="script" href="shared/js/lib.js" data-early>
+  <link rel="preload" as="script" href="shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="shared/js/find.js" data-early>
+  <link rel="preload" as="script" href="shared/js/progress.js" data-early>
+  <link rel="preload" as="script" href="shared/js/hub.js" data-early>
+  <link rel="preload" as="script" href="shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
   <meta name="description" content="Free, visual lessons for data engineers, with practice in the browser. Start by fixing a sales report, or find a topic: Snowflake, dbt, Databricks, AWS, Azure, Google Cloud, Apache Spark, Apache Kafka, Apache Flink, Apache Airflow, Dagster, Prefect, Python, SQL, Docker, Kubernetes, Terraform, Git, PostgreSQL, Microsoft Fabric, Java, Scala, MongoDB, data ingestion, data modeling, data quality, data migration, system design, Apache Iceberg and Delta Lake, full projects, Power BI, Tableau, Looker, and AI data engineering.">

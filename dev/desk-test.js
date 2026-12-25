@@ -136,7 +136,7 @@ for (const t of D.tables) ok(t.one && t.rows.length && t.rows.every(r => r.lengt
   if (process.env.AXE) {
     await p.click('#b-hint'); await p.click('#b-answer'); await p.sql('SELECT * FROM orders;');
     await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
-    await p.addScriptTag({ path: process.env.AXE });
+    await p.evaluate(require('fs').readFileSync(process.env.AXE, 'utf8'));      /* added from outside the page: its policy blocks new script tags */
     const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + ': ' + x.nodes.slice(0, 3).map(y => y.target.join(' ')).join(', ')));
     ok(!v.length, 'axe finds nothing: ' + v.join(' | '));
   } else console.log('(set AXE to add the accessibility check)');

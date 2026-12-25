@@ -2,18 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-what-is-dbt.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-models-dag.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-sources-staging.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-marts-modeling.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-jinja-macros.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-tests.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-incremental.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-snapshots.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-governance.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-performance.js" data-early>
+  <link rel="preload" as="script" href="js/content/11-delivery.js" data-early>
+  <link rel="preload" as="script" href="js/content/12-beyond-sql.js" data-early>
+  <link rel="preload" as="script" href="js/content/13-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next dbt course for data engineers: models, sources, tests, incremental models, snapshots, Jinja, docs, CI/CD and slim CI, with real command output and interview questions for junior and senior roles.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Learn dbt: models, sources, tests, incremental loads, snapshots, docs and CI, with interview questions and sample answers. Free.">
   <title>dbt: junior to senior | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/dbt.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/dbt/">
   <meta property="og:title" content="dbt: junior to senior">
-  <meta property="og:description" content="A guided, press-Next dbt course for data engineers: models, sources, tests, incremental models, snapshots, Jinja, docs, CI/CD and slim CI, with real command output and interview questions for junior and senior roles.">
+  <meta property="og:description" content="Learn dbt: models, sources, tests, incremental loads, snapshots, docs and CI, with interview questions and sample answers. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/dbt/">
@@ -22,7 +56,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="dbt: junior to senior">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"dbt: junior to senior","description":"A guided, press-Next dbt course for data engineers: models, sources, tests, incremental models, snapshots, Jinja, docs, CI/CD and slim CI, with real command output and interview questions for junior and senior roles.","url":"https://abidaziz1.github.io/data-engineering-prep/dbt/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"dbt: junior to senior","description":"Learn dbt: models, sources, tests, incremental loads, snapshots, docs and CI, with interview questions and sample answers. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/dbt/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"dbt: junior to senior"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +83,44 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Sam<small>your dbt coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Sam. I will teach you dbt by following one small company, Brewline, from its first model to a tested, documented, deployed project. You only need the Next button. First, tell me which path fits you.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">dbt: from first model to production</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>How do you stop a bad row before it reaches a dashboard?</b> An order arrives with no store id. With dbt build, a not_null test on that column stops the models downstream from being rebuilt.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>What dbt is.</b> The idea, the project folder, and what a run does</li>
+              <li><b>Models, ref() and the graph.</b> One file per model, ref() for order, selectors to choose</li>
+              <li><b>Sources and staging.</b> Declare raw tables, check freshness, clean one table per model</li>
+              <li><b>Intermediate models and marts.</b> Grain, joins, keys, and the models people query</li>
+              <li><b>Jinja and macros.</b> Templates that run before the SQL does</li>
+              <li><b>Tests and data quality.</b> Data tests, unit tests, severity, and a failing build</li>
+              <li><b>Materializations and incremental models.</b> View, table, incremental, and the day rows change</li>
+              <li><b>Snapshots and history.</b> Keep the past of a table that only shows the present</li>
+              <li><b>Docs, contracts and governance.</b> Describe it, promise it, protect it from breaking changes</li>
+              <li><b>Run time, cost and selectors.</b> Why a run is slow, and how to run only what you need</li>
+              <li><b>Environments and CI/CD.</b> Dev, CI and prod, slim CI with defer, retry and schedulers</li>
+              <li><b>Beyond SQL models.</b> Seeds, hooks, run-operation, Python models and what is new</li>
+              <li><b>Boss round and cheat sheet.</b> Case studies, a mock interview, a one-page review</li>
+            </ol>
+            <p>A guided, press-Next dbt course for data engineers: models, sources, tests, incremental models, snapshots, Jinja, docs, CI/CD and slim CI, with real command output and interview questions for junior and senior roles.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/dbt/index.html">dbt interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=dbt">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +131,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/dbt/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>

@@ -2,18 +2,55 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="preload" as="script" href="js/config.js" data-early>
+  <link rel="preload" as="script" href="js/real.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/util.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/evidence.js" data-early>
+  <link rel="preload" as="script" href="js/helpers.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/graph.js" data-early>
+  <link rel="preload" as="script" href="js/graphs.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/coach.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/term.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render1.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/render2.js" data-early>
+  <link rel="preload" as="script" href="js/widgets.js" data-early>
+  <link rel="preload" as="script" href="js/widgets2.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/build.js" data-early>
+  <link rel="preload" as="script" href="js/content/00-start.js" data-early>
+  <link rel="preload" as="script" href="js/content/01-map.js" data-early>
+  <link rel="preload" as="script" href="js/content/02-plans.js" data-early>
+  <link rel="preload" as="script" href="js/content/03-partitions.js" data-early>
+  <link rel="preload" as="script" href="js/content/04-joins.js" data-early>
+  <link rel="preload" as="script" href="js/content/05-skew.js" data-early>
+  <link rel="preload" as="script" href="js/content/06-memory.js" data-early>
+  <link rel="preload" as="script" href="js/content/07-files.js" data-early>
+  <link rel="preload" as="script" href="js/content/08-sql.js" data-early>
+  <link rel="preload" as="script" href="js/content/09-python.js" data-early>
+  <link rel="preload" as="script" href="js/content/10-streaming.js" data-early>
+  <link rel="preload" as="script" href="js/content/11-tables.js" data-early>
+  <link rel="preload" as="script" href="js/content/12-testing.js" data-early>
+  <link rel="preload" as="script" href="js/content/13-running.js" data-early>
+  <link rel="preload" as="script" href="js/content/14-debugging.js" data-early>
+  <link rel="preload" as="script" href="js/content/15-boss.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/share.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/analytics.js" data-early>
+  <link rel="preload" as="script" href="../shared/data/checked.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/app.js" data-early>
+  <link rel="preload" as="script" href="../shared/js/offline.js" data-early>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-0sHKnG0VtSdYe5ML7WOh2U9Ru1NYN+jwFrI9Z8uhiJA=' 'sha256-K2BeqFq4gpkfusPw/cE54WiRp08TSY1DXTCgvq525c0=' 'sha256-U1o0L9bzErnAwgd1t6+Drr+Xh7NEgy/4GEfNVRxY5pc=' 'sha256-jx609nqC9yz+zZZqm57v2NYn64qDaOXroofe/Augj/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://abidaziz.goatcounter.com; connect-src 'self' blob: https://abidaziz.goatcounter.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B1220">
-  <meta name="description" content="A guided, press-Next course on Apache Spark for data engineers: the plan that Spark builds, partitions, shuffles and joins, skew and adaptive execution, memory and caching, file layout, Spark SQL and ANSI mode, Python and UDFs, Structured Streaming, Delta Lake, tests, spark-submit and debugging from the event log. Run on a real Spark 4.0.1.">
+  <script>if (location.hash.length > 1) document.documentElement.className = 'deep';</script>
+  <meta name="description" content="Apache Spark for data engineers: lazy plans, shuffles, joins, skew, memory, files and streaming, with interview questions. Free.">
   <title>Apache Spark for data engineers | Data Engineering Prep</title>
   <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
   <link rel="stylesheet" href="../shared/css/app.css">
   <link rel="stylesheet" href="css/spark.css">
+  <noscript><style>.coachcol,.bar,.stage-head .seg-chip{display:none}.main{grid-template-columns:minmax(0,1fr)}</style></noscript>
   <!-- preview: written by dev/build-meta.js -->
   <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/spark/">
   <meta property="og:title" content="Apache Spark for data engineers">
-  <meta property="og:description" content="A guided, press-Next course on Apache Spark for data engineers: the plan that Spark builds, partitions, shuffles and joins, skew and adaptive execution, memory and caching, file layout, Spark SQL and ANSI mode, Python and UDFs, Structured Streaming, Delta Lake, tests, spark-submit and debugging from the event log. Run on a real Spark 4.0.1.">
+  <meta property="og:description" content="Apache Spark for data engineers: lazy plans, shuffles, joins, skew, memory, files and streaming, with interview questions. Free.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Data Engineering Prep">
   <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/spark/">
@@ -22,7 +59,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Apache Spark for data engineers">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Apache Spark for data engineers","description":"A guided, press-Next course on Apache Spark for data engineers: the plan that Spark builds, partitions, shuffles and joins, skew and adaptive execution, memory and caching, file layout, Spark SQL and ANSI mode, Python and UDFs, Structured Streaming, Delta Lake, tests, spark-submit and debugging from the event log. Run on a real Spark 4.0.1.","url":"https://abidaziz1.github.io/data-engineering-prep/spark/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Apache Spark for data engineers","description":"Apache Spark for data engineers: lazy plans, shuffles, joins, skew, memory, files and streaming, with interview questions. Free.","url":"https://abidaziz1.github.io/data-engineering-prep/spark/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Data Engineering Prep","url":"https://abidaziz1.github.io/data-engineering-prep/"},"offers":{"@type":"Offer","category":"Free","price":0,"priceCurrency":"USD"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Data Engineering Prep","item":"https://abidaziz1.github.io/data-engineering-prep/"},{"@type":"ListItem","position":2,"name":"Apache Spark for data engineers"}]}</script>
   <!-- /preview -->
 </head>
@@ -49,17 +86,46 @@
           <div id="coach-photo" class="coach-photo"></div>
           <div class="coach-name">Coach Kai<small>your Spark coach</small></div>
         </div>
-        <div id="bubble" class="bubble" aria-live="polite"></div>
-        <div class="hintbox"><span id="hint"></span></div>
+        <div id="bubble" class="bubble" aria-live="polite">Hi, I am Coach Kai. This course follows Brewline, the coffee retailer, as its data team learns to run Apache Spark properly. You will read the plan that Spark builds for a query, count the tasks of a shuffle, watch a hot store slow one task down, see what a cache really holds, find out why a folder of small files hurts, and replay a stream with a watermark. Every number comes from a real Spark 4.0.1 that I ran on one machine and read back from its event log, the file that the Spark UI is drawn from. Nothing ran on a cluster, and I say what that changes. Pick a path and press Next.</div>
+        <div class="hintbox"><span id="hint">Pick a path. Then press Next.</span></div>
       </aside>
 
       <section class="stagecol" aria-label="Lesson">
         <div class="stage-head">
           <span id="seg-chip" class="seg-chip"></span>
           <span id="tier-chip" class="tier-chip" style="display:none"></span>
-          <h1 id="stage-title"></h1>
+          <h1 id="stage-title">Apache Spark for data engineers</h1>
         </div>
-        <div id="stage-body" class="stage-body"></div>
+        <div id="stage-body" class="stage-body">
+          <!-- about: written by dev/build-pages.js from dev/intros.js -->
+          <div class="about">
+            <p class="about-q"><b>Why does one task run long after all the others have finished?</b> One store id covers most of the rows, so the join sends them all to one task.</p>
+            <h2>What you work through</h2>
+            <ol>
+              <li><b>The map of Spark.</b> The driver, the executors, the cluster managers, the APIs and the words to know</li>
+              <li><b>Lazy evaluation and the plan.</b> What runs when, and the four plans Spark builds for one query</li>
+              <li><b>Partitions, tasks and shuffles.</b> How data is cut up, what a task is, what moves in a shuffle, and how many partitions to ask for</li>
+              <li><b>Joins.</b> Broadcast, sort-merge and the rest, hints, the row-count traps, and NOT IN</li>
+              <li><b>Skew and adaptive execution.</b> One hot key, one slow task, and three ways to fix it</li>
+              <li><b>Memory, caching and spill.</b> How an executor splits its memory, what cache really holds, and what happens when it runs out</li>
+              <li><b>Files and layout.</b> Parquet inside, small files, folders and row groups that a filter skips, codecs, schema change, and an overwrite that empties a table</li>
+              <li><b>Spark SQL for pipelines.</b> ANSI mode, windows, rollups, arrays, and the time zone that moves a day</li>
+              <li><b>Python and UDFs.</b> How PySpark works, what a UDF costs, pandas UDFs, and the two silent failures</li>
+              <li><b>Structured Streaming.</b> Micro-batches, windows, the watermark, output modes, state, the checkpoint and a restart</li>
+              <li><b>Table formats and Delta Lake.</b> What a transaction log adds to Parquet files: MERGE, time travel, schema checks, OPTIMIZE and VACUUM</li>
+              <li><b>Testing Spark code.</b> Small functions, a local session, tiny data, pytest, and the bug that tests catch</li>
+              <li><b>Running it for real.</b> spark-submit, the order of settings, deploy modes, cluster managers, dynamic allocation and sizing</li>
+              <li><b>Debugging and operations.</b> The method, the event log, the stage table, real failures and their real messages</li>
+              <li><b>Boss round.</b> Drills that mix the missions, a design decision, a coding round, and a mock interview</li>
+            </ol>
+            <p>A guided, press-Next course on Apache Spark for data engineers: the plan that Spark builds, partitions, shuffles and joins, skew and adaptive execution, memory and caching, file layout, Spark SQL and ANSI mode, Python and UDFs, Structured Streaming, Delta Lake, tests, spark-submit and debugging from the event log. Run on a real Spark 4.0.1.</p>
+            <ul class="about-links">
+              <li><a href="../interview-questions/spark/index.html">Apache Spark interview questions with sample answers</a></li>
+              <li><a href="../drill/index.html?course=spark">Practise them against a timer</a></li>
+            </ul>
+          </div>
+          <!-- /about -->
+        </div>
       </section>
     </main>
 
@@ -70,7 +136,7 @@
     </footer>
   </div>
   <div id="overlay" class="overlay"></div>
-  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+  <noscript><p style="padding:2rem;font:20px sans-serif">The interactive lesson needs JavaScript. Without it you can still read <a href="../interview-questions/spark/index.html">the interview questions and answers</a>.</p></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/real.js"></script>
