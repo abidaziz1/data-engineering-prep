@@ -578,7 +578,7 @@ span.evs.ev-solo{background:#BBF7D0}span.evs.ev-help{background:#FEF08A}span.evs
 
 /* ---------- the SQL lab and the work note (shared/js/sql-lab.js, shared/js/note.js) ---------- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sqllab [hidden],.notelab [hidden]{display:none!important}
+.sqllab [hidden],.pylab [hidden],.notelab [hidden]{display:none!important}
 .sl-lead{font-weight:600;margin:.4rem 0 .6rem}
 .sl-see{border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:.35rem .8rem;margin:.6rem 0}
 .sl-see summary,.sl-why summary{cursor:pointer;font-weight:800;min-height:1.8rem;padding:.15rem 0}
@@ -611,6 +611,15 @@ span.evs.ev-solo{background:#BBF7D0}span.evs.ev-help{background:#FEF08A}span.evs
 .sl-sets>li{border:2.5px solid var(--ink);border-radius:10px;padding:.4rem .7rem;background:#fff;font-weight:600}
 .sl-sets>li>b{display:inline-block;min-width:3.6rem}.sl-sets>li.ok{background:#DCFCE7}.sl-sets>li.no{background:#FEF2F2}
 .sl-why p{margin:.3rem 0}
+.sl-sets>li.skip{background:#F1F5F9;color:var(--ink2)}
+.pl-tests>li{padding:0}.pl-tests>li.skip{padding:.4rem .7rem}
+.pl-tests summary{cursor:pointer;min-height:1.8rem;padding:.4rem .7rem}.pl-tests summary>b{display:inline-block;min-width:3.4rem}
+.pl-in{padding:0 .7rem .6rem}.pl-in h4{margin:.5rem 0 .2rem;font:800 1rem Manrope,sans-serif}.pl-in p{margin:.4rem 0}
+.pl-in .sl-pre{background:#fff}.pl-in .callout{margin:.5rem 0}
+.pl-in mark{background:#FDE68A;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.pl-code>span{display:block;padding-left:calc((var(--in) + 2)*1ch);text-indent:calc((var(--in) + 2)*-1ch)}
+.pl-data summary{padding:.2rem 0;font-weight:800}
+.pl-bar{display:block;width:100%;max-width:26rem;height:.8rem;margin:.2rem 0 .6rem;accent-color:#0F766E}
 .sqllab .lab-out,.lab .lab-out{display:flex;flex-wrap:wrap;gap:.6rem}
 .sqllab .big{flex:1 1 8rem;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.4rem .8rem;box-shadow:0 3px 0 var(--ink)}
 .sqllab .big b{display:block;font:800 1.5rem Manrope,sans-serif}.sqllab .big span{font-size:.92rem;font-weight:700;color:var(--ink2)}

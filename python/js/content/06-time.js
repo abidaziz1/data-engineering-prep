@@ -29,7 +29,7 @@
   var NORMROWS = rowsOf(NORMT, /->/, function (l) { var p = l.split('->'); return [p[0].trim(), p[1].trim()]; });
   var LOCALROWS = [['London', LOCALT.split('\n')[0].replace(/^London:\s+/, '')], ['Singapore', LOCALT.split('\n')[1].replace(/^Singapore:\s+/, '')]];
   function fn(file, name) { var a = G.at(file, new RegExp('^def ' + name)), l = file.split('\n'), b = a; while (b < l.length && l[b] !== '') b++; return G.lines(file, a, b); }
-  var NORMFN = fn(NORM, 'to_utc'), LOCALFN = fn(LOCAL, 'orders_per_local_day') + '\n\n' + fn(LOCAL, 'hours_in_local_day');
+  var NORMFN = fn(NORM, 'to_utc'), LOCALFN = fn(LOCAL, 'orders_per_local_day') + '\n\n\n' + fn(LOCAL, 'hours_in_local_day');
 
   var BUG_NOW = ['def stamp(order):', '    order["loaded_at"] = datetime.now()', '    return order'].join('\n');
   var BUG_NOW_FIX = ['from datetime import datetime, timezone', '', 'def stamp(order):', '    order["loaded_at"] = datetime.now(timezone.utc)', '    return order'].join('\n');
@@ -312,7 +312,7 @@
         data: [{ name: 'samples (the default zone is Asia/Singapore)', cols: ['value'], rows: [['2026-03-14T08:15:00Z'], ['2026-03-14T16:15:00+08:00'], ['2026-03-14 16:15:00'], ['1773476100']] }],
         starter: 'from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\n\ndef to_utc(value, default_zone):\n    ...',
         hints: ['A number is an epoch: `datetime.fromtimestamp(value, timezone.utc)`.', 'Text goes through `datetime.fromisoformat`. If the result has no `tzinfo`, attach the default zone with `replace(tzinfo=ZoneInfo(...))`.', 'Finish with `astimezone(timezone.utc)` and format it. Replace `+00:00` with `Z`.'],
-        sol: NORMFN,
+        sol: G.whole(NORM, NORMFN),
         res: { msg: 'tests passed in the recording', cols: ['input', 'UTC'], rows: NORMROWS },
         expl: ['All four inputs name the same moment, 08:15 UTC, and the function returns the same string for all of them.', 'A zone is attached only when the text has none, using the zone the **source** lives in. A wrong default is a silent error, so log how many values used it.', 'The summer-time test, 12:00 in London on 1 July, gives 11:00Z: London is UTC+1 then. A fixed offset would get this wrong.'],
         cx: 'O(1) per value. Parsing dominates.'
@@ -324,7 +324,7 @@
         data: [{ name: 'order times, in UTC', cols: ['utc time'], rows: [['2026-03-28 23:30'], ['2026-03-29 00:30'], ['2026-03-29 22:59'], ['2026-03-29 23:01']] }],
         starter: 'from datetime import datetime, timedelta, timezone\nfrom zoneinfo import ZoneInfo\n\ndef orders_per_local_day(utc_times, zone):\n    ...\n\ndef hours_in_local_day(day, zone):\n    ...',
         hints: ['Convert each time with `astimezone(ZoneInfo(zone))` and take `.date()`.', 'Count with `collections.Counter`, then sort by date.', 'For the length of a day, build local midnight and the next local midnight with `timedelta(days=1)`, then subtract them **in UTC**.'],
-        sol: LOCALFN,
+        sol: G.whole(LOCAL, LOCALFN),
         res: { msg: 'tests passed in the recording; hours in the London days: 24, ' + HOURS + ' and ' + HOURS_AUTUMN, cols: ['zone', 'orders per local day'], rows: LOCALROWS },
         expl: ['London is on UTC until 01:00 UTC on 29 March and on UTC+1 after it. The order at 23:30 UTC on the 28th is 23:30 in London, and the order at 23:01 UTC on the 29th is 00:01 on the 30th.', 'Singapore has no clock change, so its day always runs 16:00 UTC to 16:00 UTC.', 'Adding `timedelta(days=1)` to an aware value moves the **wall clock** by a day. Subtracting in UTC then shows the real length: ' + HOURS + ' hours on the spring change day.'],
         cx: 'O(n) over the orders and O(1) per day.'

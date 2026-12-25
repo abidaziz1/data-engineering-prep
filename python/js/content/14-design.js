@@ -215,7 +215,7 @@
         data: [{ name: 'a log with 9 lines', cols: ['line'], rows: [['2026-03-14T02:00:01Z INFO load_orders rows=1200'], ['2026-03-14T02:00:05Z ERROR load_orders rows=0'], ['2026-03-14T02:00:07Z ERROR load_stores rows=0'], ['2026-03-14T02:00:10Z WARN load_orders slow'], ['short line']] }],
         starter: 'def failures_by_job(lines):\n    ...\n\ndef alert_text(counts, limit=3):\n    ...',
         hints: ['Split each line. A usable line has at least three parts and `parts[1] == "ERROR"`. The job is `parts[2]`.', 'Count with a dict and `get`. Return the dict.', 'For the text: keep the jobs with `n > limit`, sort by the count from the largest, and join the lines. Return `None` when the list is empty.'],
-        sol: fn(PLF, 'failures_by_job') + '\n\n' + fn(PLF, 'alert_text'),
+        sol: fn(PLF, 'failures_by_job') + '\n\n\n' + fn(PLF, 'alert_text'),
         res: { msg: 'tests passed in the recording', cols: ['check', 'result'], rows: PLROWS },
         expl: ['Neither function reads a file or sends an email, so the tests are lists and strings. The shell that remains is three lines: read the file, call the two functions, send the text if it is not `None`.', 'Returning `None` when there is nothing to say keeps the decision in the core, and the shell only has to ask "is there a text?".', 'The limit is a parameter, so the test can use 3, 1 and 10 without editing anything.'],
         cx: 'O(n) for the lines, and O(j log j) for the jobs that are over the limit.'

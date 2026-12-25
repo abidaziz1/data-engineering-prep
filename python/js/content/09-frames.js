@@ -259,7 +259,7 @@
         data: [{ name: 'orders', cols: ['order_id', 'customer_id', 'total_cents'], rows: [['O-1', '1', '1250'], ['O-2', '2', '475'], ['O-3', '3', '820'], ['O-4', '9', '1990']] }, { name: 'customers', cols: ['customer_id', 'city'], rows: [['1', 'London'], ['2', 'London'], ['3', 'Singapore']] }],
         starter: 'import pandas as pd\n\ndef safe_join(orders, customers, key="customer_id"):\n    ...',
         hints: ['`customers[key].duplicated(keep=False)` marks every row of a repeated key. `.unique().tolist()` gives the keys for the message.', 'Raise before the join. Then `orders.merge(customers, on=key, how="left", validate="m:1")` as a second guard.', 'A left join keeps an order with no customer, with a missing city. Check `len(out) == len(orders)` at the end.'],
-        sol: fn(SJF, 'safe_join'),
+        sol: G.whole(SJF, fn(SJF, 'safe_join')),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: SJROWS },
         expl: ['The check names the keys, so the message tells the reader what to fix. It runs before the join, so the failure happens where the cause is.', '`validate="m:1"` is a second guard. It fails if a later change makes the key repeat in a way that the first check missed.', 'The row count of the result equals the row count of `orders`: that is the property that a left join to a dimension should have.'],
         cx: 'O(n + m) for the key check and the join.'
@@ -271,7 +271,7 @@
         data: [{ name: 'rows', cols: ['order_id', 'status', 'updated_at'], rows: [['O-1', 'placed', '2026-03-14 08:00'], ['O-2', 'placed', '2026-03-14 09:00'], ['O-1', 'paid', '2026-03-14 08:05'], ['O-3', 'placed', '2026-03-14 07:00'], ['O-1', 'refunded', '2026-03-15 10:00'], ['O-2', 'paid', '2026-03-14 09:30']] }],
         starter: 'import duckdb\nimport pandas as pd\n\ndef latest_per_order(rows):\n    ...',
         hints: ['DuckDB can query a pandas DataFrame by its variable name: `FROM df`.', '`row_number() OVER (PARTITION BY order_id ORDER BY updated_at DESC)` numbers the rows of each order from the newest.', '`QUALIFY ... = 1` filters on a window function, with no subquery.'],
-        sol: fn(LOF, 'latest_per_order'),
+        sol: G.whole(LOF, fn(LOF, 'latest_per_order')),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: LOROWS },
         expl: ['`QUALIFY` is a DuckDB clause that filters after the window function. In other databases you wrap the query in a subquery or a CTE and filter on `rn = 1`.', 'Two rows with the same `updated_at` would make the choice random. In a real table add a tie breaker to the `ORDER BY`, such as a sequence number.', 'The empty input and the one-row input worked, because the frame is built with explicit column names.'],
         cx: 'O(n log n) for the window sort.'

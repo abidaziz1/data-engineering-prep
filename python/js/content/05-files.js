@@ -26,7 +26,7 @@
   var LOGROWS = rows(LOGT, /^2026-/).map(function (l) { var p = l.split(/\s+/); return [p[0], p[1], p[2], p[3], p[4]]; });
   var PARTROWS = rows(PARTT, /^dt=/).map(function (l) { var m = /^(dt=[\d-]+)\/(\S+)\s+(\d+) rows/.exec(l); return [m[1] + '/' + m[2], m[3]]; });
   function fn(file, name) { var a = G.at(file, new RegExp('^def ' + name)), l = file.split('\n'), b = a; while (b < l.length && l[b] !== '') b++; return G.lines(file, a, b); }
-  var LOGFN = G.lines(LOG, G.at(LOG, /^PATTERN/), G.span(LOG, /^def parse_log/, /return good, bad/)[1]), PARTFN = fn(PART, 'write_partitions');
+  var LOGFN = fn(LOG, 'parse_log'), PATTERN = G.lines(LOG, G.at(LOG, /^PATTERN/), G.at(LOG, /^PATTERN/)), PARTFN = fn(PART, 'write_partitions');
   var SPLIT = /with line\.split\(','\):\n([\s\S]*?)\n\nwith the csv module:/.exec(TRAPST);
 
   var BUG_SPLIT = ['for line in open("orders.csv"):', '    fields = line.rstrip("\\n").split(",")', '    save(fields)'].join('\n');
@@ -293,7 +293,7 @@
         data: [{ name: 'lines', cols: ['line'], rows: [['2026-03-14T02:00:01Z INFO load_orders rows=1200 ms=340'], ['2026-03-14T02:00:05Z WARN load_orders rows=0 ms=12'], ['2026-03-14T02:01:00Z INFO load_stores rows=40 ms=8'], ['this line is not a log line'], ['2026-03-14T02:02:00Z INFO load_orders rows=abc ms=9']] }],
         starter: 'import re\n\ndef parse_log(lines):\n    ...',
         hints: ['Write one regular expression with a named group for each field.', 'A line that does not match returns `None` from `match`. Count it and go on.', 'Convert `rows` and `ms` with `int`. The pattern should only match digits, so a value such as `abc` counts as a bad line, and `int` never raises.'],
-        sol: LOGFN,
+        sol: G.whole(LOG, LOGFN, PATTERN),
         res: { msg: 'tests passed in the recording; 2 lines did not parse', cols: ['timestamp', 'level', 'job', 'rows', 'ms'], rows: LOGROWS },
         expl: ['The pattern checks the whole line with `^` and `$`. Because `rows` and `ms` are `\\d+`, `rows=abc` fails the match instead of crashing `int()` later.', 'Counting bad lines instead of raising keeps one broken line from stopping the file. A real job also keeps the bad lines, in a quarantine file (mission 11).', 'Compile the pattern once, outside the function, so the loop does not rebuild it.'],
         cx: 'O(n) over the lines, and O(n) memory for the good ones. Use a generator if the log is large.'
@@ -305,7 +305,7 @@
         data: [{ name: 'orders', cols: ['order_id', 'ordered_at', 'total'], rows: [['O-1', '2026-03-14 08:15:00', '12.5'], ['O-2', '2026-03-14 09:02:00', '4.75'], ['O-3', '2026-03-15 00:03:00', '8.2'], ['O-4', '2026-03-15 10:41:00', '19.9'], ['O-5', '2026-03-14 23:58:00', '31.0']] }],
         starter: 'def write_partitions(rows, root):\n    ...',
         hints: ['Group the rows by the first ten characters of the timestamp, the date.', 'Write each day to a temporary file in its own folder, then `os.replace` it to `part-0000.csv`.', 'Sort the rows of a day before you write, so that two runs write the same bytes.'],
-        sol: PARTFN,
+        sol: G.whole(PART, PARTFN),
         res: { msg: 'tests passed in the recording', cols: ['file', 'rows'], rows: PARTROWS },
         expl: ['A `defaultdict(list)` groups the rows in one pass. The day is the first ten characters of an ISO timestamp.', 'The temporary file and `os.replace` make each file atomic. A second run replaces each file with identical content, so the job is idempotent.', 'Folders named `dt=...` are the layout that query engines understand as a partition. Reading one day means reading one folder.'],
         cx: 'O(n log n) because of the sort inside each day, O(n) memory for the grouped rows. For very large inputs, stream by day.'

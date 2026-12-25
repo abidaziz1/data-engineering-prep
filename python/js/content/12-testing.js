@@ -17,7 +17,7 @@
   G.expect(/Failing test case: test_dedupe_keeps_the_first_seen_order\([\s\S]*?xs=\[0, -1\],/.test(HYT) && /assert \[-1, 0\] == \[0, -1\]/.test(HYT) && /1 failed, 1 passed in/.test(HYT), 'Hypothesis found the example [0, -1] and the second property passed');
   G.expect(/"message": "extract finished", "run_id": "2026-03-14", "rows": 1200, "seconds": 4/.test(LGT) && /"level": "ERROR".*"error": "ValueError: invalid literal for int\(\) with base 10: '12,50'"/.test(LGT) && !/not shown/.test(LGT), 'three log lines as JSON, and the debug line was not shown');
   G.expect(/bad_style\.py:1:8: F401 \[\*\] `os` imported but unused/.test(RFT) && /bad_style\.py:5:21: B006 Do not use mutable data structures for argument defaults/.test(RFT) && /bad_style\.py:7:17: E711 Comparison to `None` should be `cond is None`/.test(RFT) && /bad_style\.py:11:9: E722 Do not use bare `except`/.test(RFT) && /Found 7 errors\./.test(RFT), 'ruff found seven problems in the small file');
-  G.expect(/tests passed$/.test(PAT) && /amounts refused: 7 of 7/.test(PAT), 'the coding round passes');
+  G.expect(/tests passed$/.test(PAT) && /amounts refused: 11 of 11/.test(PAT), 'the coding round passes');
 
   var BUG_DEFAULT = ['def load(rows, seen=[]):', '    for r in rows:', '        seen.append(int(r))', '    return seen'].join('\n');
   var BUG_DEFAULT_FIX = ['def load(rows, seen=None):', '    if seen is None:', '        seen = []', '    for r in rows:', '        seen.append(int(r))', '    return seen'].join('\n');
@@ -311,13 +311,13 @@
 
       B.challenge({
         id: 'm12-ch1', t: 1, lang: 'python', file: 'parse_amount.py',
-        q: '**Coding round: read a money amount.** Write `parse_amount(text)`. Return a `Decimal` with two places. Accept spaces around the text, a thousands comma in the right places (`"1,250.00"`), and 0 to 2 decimals. Raise `ValueError` for anything else: `"12,50"`, `"1.234"`, `"abc"`, `""`, `"1,25.0"`, `",100"` and `"1,2345"`.',
-        data: [{ name: 'what the tests check', cols: ['text', 'result'], rows: [['12.50', 'Decimal 12.50'], [' 7 ', 'Decimal 7.00'], ['1,250.00', 'Decimal 1250.00'], ['999,999.99', 'Decimal 999999.99'], ['12,50', 'ValueError'], ['1.234', 'ValueError'], ['1,25.0', 'ValueError']] }],
-        starter: 'from decimal import Decimal, InvalidOperation\n\ndef parse_amount(text):\n    ...',
-        hints: ['Split at the dot first: the part after it may have at most two digits.', 'Split the whole part at commas. The first group has 1 to 3 digits and every other group has exactly 3.', 'Join the groups, build a `Decimal` from text, and `quantize(Decimal("0.01"))`. Turn `InvalidOperation` into `ValueError`.'],
-        sol: fn(PAF, 'parse_amount'),
+        q: '**Coding round: read a money amount.** Write `parse_amount(text)`. Return a `Decimal` with two places. Accept spaces around the text, a thousands comma in the right places (`"1,250.00"`), and 0 to 2 decimals. Raise `ValueError` for anything else: `"12,50"`, `"1.234"`, `"abc"`, `""`, `"1,25.0"`, `",100"`, `"1,2345"`, and also `"-5"` and `"1e5"`.',
+        data: [{ name: 'what the tests check', cols: ['text', 'result'], rows: [['12.50', 'Decimal 12.50'], [' 7 ', 'Decimal 7.00'], ['1,250.00', 'Decimal 1250.00'], ['999,999.99', 'Decimal 999999.99'], ['12,50', 'ValueError'], ['1.234', 'ValueError'], ['1,25.0', 'ValueError'], ['1e5', 'ValueError']] }],
+        starter: 'from decimal import Decimal\n\ndef parse_amount(text):\n    ...',
+        hints: ['Split at the dot first: the part after it may have at most two digits.', 'Split the whole part at commas. The first group has 1 to 3 digits and every other group has exactly 3.', 'Join the groups, check that only digits are left, build a `Decimal` from text, and `quantize(Decimal("0.01"))`. Do not leave the check to `Decimal`: it also reads "1e5" and "NaN".'],
+        sol: G.whole(PAF, fn(PAF, 'parse_amount')),
         res: { msg: 'tests passed in the recording', cols: ['check', 'result'], rows: PAROWS },
-        expl: ['The comma rule is the point: "1,250.00" is a thousands separator and "12,50" is a decimal comma from another locale. Reading the second as 1250 would be a silent error of 100 times, so it is refused.', 'The result is a `Decimal` built from text, never from a float (mission 6).', 'A table of good and bad inputs is the natural test: each line is one fact, and a new bug report adds one line.'],
+        expl: ['The comma rule is the point: "1,250.00" is a thousands separator and "12,50" is a decimal comma from another locale. Reading the second as 1250 would be a silent error of 100 times, so it is refused.', '`Decimal` reads more than amounts: "1e5" is 100,000, "1_000" is 1,000 and "NaN" is not a number. So the function checks the digits first and builds the `Decimal` after that.', 'The result is a `Decimal` built from text, never from a float (mission 6).', 'A table of good and bad inputs is the natural test: each line is one fact, and a new bug report adds one line.'],
         cx: 'O(length of the text).'
       }),
 

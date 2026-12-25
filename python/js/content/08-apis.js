@@ -367,7 +367,7 @@
         data: [{ name: 'what the tests check', cols: ['case', 'expected'], rows: [['a quiet API, 23 orders', 'all 23, once each, in order'], ['3 orders arrive while reading', '26 orders, no repeats'], ['one 429 with Retry-After: 2', 'waits 2.0 once, then reads all 23'], ['a 404', 'raises HTTPError']] }],
         starter: 'import time\n\ndef fetch_all(http, url, limit=5, sleep=time.sleep, **params):\n    ...',
         hints: ['Loop until `next_cursor` is `None`. Keep `after` between rounds, and send it only when it is set.', 'Check `r.status_code == 429` first: sleep for `float(r.headers.get("Retry-After", 1))` and `continue`, so the same page is asked for again.', 'Call `r.raise_for_status()` before `r.json()`, and pass `sleep` as an argument so that a test does not wait.'],
-        sol: fn(FAF, 'fetch_all'),
+        sol: G.whole(FAF, fn(FAF, 'fetch_all')),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: FAROWS },
         expl: ['The cursor lives in a local variable and moves only after a page was read, so a 429 asks again for the same page.', '`sleep` is an argument, so the test passes `waits.append` and finishes at once. It saw `[2.0]`: exactly one wait, with the value from the header.', 'The 404 raises through `raise_for_status()`. A client that read the error body as data would carry on with nothing.'],
         cx: 'One request for each page, and memory for all the items. Yield the items if the result is large.'
@@ -379,7 +379,7 @@
         data: [{ name: 'what the tests check', cols: ['case', 'expected'], rows: [['2,500 rows, batches of 1,000', '3 batches, 2,500 rows'], ['the same rows again', 'still 2,500 rows, the same total'], ['one row with a new total', 'updated in place'], ['a NULL store in the second batch of 2', 'IntegrityError, and the bad row is not saved']] }],
         starter: 'import sqlite3\nfrom itertools import batched\n\ndef upsert_orders(conn, rows, batch_size=1000):\n    ...',
         hints: ['`itertools.batched(rows, n)` yields tuples of up to n rows (Python 3.12 and later).', 'The statement is `INSERT ... ON CONFLICT (order_id) DO UPDATE SET ... = excluded....`.', 'Use `with conn:` around each `executemany`, so that a batch is committed or rolled back as a unit.'],
-        sol: fn(UBF, 'upsert_orders'),
+        sol: G.whole(UBF, fn(UBF, 'upsert_orders')),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: UBROWS },
         expl: ['The upsert makes the write idempotent, as in mission 7: a second run updates the same keys.', '`with conn:` gives each batch its own transaction. A crash loses at most the batch in flight, and a rerun picks it up again.', 'A bad row in a batch rolls back that batch only. Earlier batches stay, which is why the order of the rows should not matter to the result.'],
         cx: 'O(n) rows, one commit for each batch. A batch of about 1,000 to 10,000 rows is a common starting point.'

@@ -193,16 +193,20 @@
   };
 
   /* ------------------------------ CHALLENGE (coding problem) ------------------------------ */
-  /* On paper by default. With config.practice = { sql: 'js/practice.js', paper: { <id>: 'why' } } a round in this language gets an editor that runs the code in the
-     browser and checks it on changed data. The editor and its data load when you open the first round. A round under paper stays on paper, and the screen says why. */
-  var LABS = { sql: { file: '../shared/js/sql-lab.js', ready: function () { return LAB.SqlLab && LAB.practice; }, draw: function (slot, s, A, o) { LAB.SqlLab.mount(slot, s, A, LAB.SqlLab.round(LAB.practice, s.id), o); },
-    own: function (s) { var r = LAB.practice.rounds[s.id]; return r && r.own ? { title: 'The same in SQLite, for the box above', file: 'sqlite.sql', code: r.ref } : null; } } };
+  /* On paper by default. With config.practice = { sql: 'js/practice.js', python: 'js/practice-py.js', paper: { <id>: 'why' } } a round in this language gets an editor that
+     runs the code in the browser and checks it on changed data. The editor and its data load when you open the first round. A round under paper stays on paper, and the
+     screen says why. */
+  var LABS = {
+    sql: { file: '../shared/js/sql-lab.js', sec: 300, on: 'changed tables', what: 'a query', ready: function () { return LAB.SqlLab && LAB.practice; }, draw: function (slot, s, A, o) { LAB.SqlLab.mount(slot, s, A, LAB.SqlLab.round(LAB.practice, s.id), o); },
+      own: function (s) { var r = LAB.practice.rounds[s.id]; return r && r.own ? { title: 'The same in SQLite, for the box above', file: 'sqlite.sql', code: r.ref } : null; } },
+    python: { file: '../shared/js/py-lab.js', sec: 480, on: 'changed data', what: 'code', ready: function () { return LAB.PyLab && LAB.practicePy; }, draw: function (slot, s, A, o) { LAB.PyLab.mount(slot, s, A, LAB.practicePy.rounds[s.id], o); } }
+  };
   function whyPaper(s) { return ((LAB.config && LAB.config.practice || {}).paper || {})[s.id]; }
   function runsHere(s) { var P = LAB.config && LAB.config.practice; return P && P[s.lang] && LABS[s.lang] && !whyPaper(s) ? P[s.lang] : ''; }
   R.challenge = {
-    sec: function (s) { return runsHere(s) ? 300 : 140; }, seg: 'try',
+    sec: function (s) { return runsHere(s) ? s.sec || LABS[s.lang].sec : 140; }, seg: 'try',
     steps: function () { return 1; },
-    say: function (s) { return s.say || (runsHere(s) ? 'Coding round. Read the problem, write your answer and run it. I also run it on changed tables, because a query that is right by luck breaks tomorrow.' : 'Coding round. Read the problem and sketch your solution on paper or out loud. Use a hint if you are stuck. Then compare.'); },
+    say: function (s) { return s.say || (runsHere(s) ? 'Coding round. Read the problem, write your answer and run it. I also run it on ' + LABS[s.lang].on + ', because ' + LABS[s.lang].what + ' that is right by luck breaks tomorrow.' : 'Coding round. Read the problem and sketch your solution on paper or out loud. Use a hint if you are stuck. Then compare.'); },
     mood: function () { return 'think'; },
     hint: function (s) { return runsHere(s) ? 'Write it, then press Run.' : 'Try it first. Hints, then solution.'; },
     render: function (box, s, i, A) {

@@ -268,7 +268,7 @@
         data: [{ name: 'events, in arrival order', cols: ['order_id', 'status', 'updated_at'], rows: [['O-1', 'created', '2026-03-01T08:00:00Z'], ['O-2', 'created', '2026-03-01T08:05:00Z'], ['O-1', 'paid', '2026-03-01T08:07:00Z'], ['O-3', 'created', '2026-03-01T09:00:00Z'], ['O-2', 'cancelled', '2026-03-01T08:06:00Z'], ['O-1', 'refunded', '2026-03-01T07:59:00Z']] }],
         starter: 'def latest_per_key(events, key="order_id", order_by="updated_at"):\n    ...',
         hints: ['Keep a dict from order id to the best event so far.', 'For each event, replace the stored one only if it is newer. Look up the stored one with a key you already have.', 'The last event in the list is the oldest. A solution that keeps the last one it sees is wrong.'],
-        sol: LATFN,
+        sol: G.whole(LAT, LATFN),
         res: { msg: 'tests passed in the recording', cols: ['order_id', 'status', 'updated_at'], rows: LATROWS },
         expl: ['One pass over the events, one dict lookup per event: **O(n)** time and **O(k)** memory for k distinct orders.', 'The comparison `e[order_by] > latest[k][order_by]` works on ISO 8601 strings in one format and one time zone, because they sort the same way as the times. Different formats or offsets need parsing first (mission 6).', 'The late `refunded` event (07:59) is older than the stored `paid` event, so it is ignored. This is how out-of-order data is handled: compare by the time of the event, not the order of arrival.'],
         cx: 'O(n) time, O(k) extra memory. Sorting everything first would be O(n log n).'
@@ -280,7 +280,7 @@
         data: [{ name: 'orders', cols: ['order_id', 'store', 'cents'], rows: [['O-1', 'SG-01', '1250'], ['O-2', 'SG-01', '475'], ['O-3', 'KL-01', '3100'], ['O-4', 'SG-02', '820'], ['O-5', 'KL-01', '1990'], ['O-6', 'SG-01', '250'], ['O-7', 'KL-01', '5400'], ['O-8', 'SG-02', '610'], ['O-9', 'SG-01', '1250']] }],
         starter: 'def top_k_per_group(rows, k):\n    ...',
         hints: ['Keep one small heap for each store.', 'A min-heap of size k holds the k biggest seen so far. Its smallest item is at index 0.', 'When a new order is bigger than that smallest item, replace it with `heapq.heapreplace`.'],
-        sol: TOPFN,
+        sol: G.whole(TOPK, TOPFN),
         res: { msg: 'tests passed in the recording', cols: ['store', 'biggest first'], rows: TOPT.split('\n').filter(function (l) { return /^[A-Z]{2}-\d\d /.test(l); }).map(function (l) { var i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; }) },
         expl: ['A min-heap of size k keeps the k largest values: the smallest of them sits at index 0, so one comparison decides whether a new value gets in.', 'Each order costs **O(log k)**, so the whole job is **O(n log k)** time and **O(s x k)** memory for s stores.', 'The tuple `(cents, order_id)` breaks ties by order id. The two 1,250 orders of SG-01 both appear, `O-9` first, because the larger id sorts higher.'],
         cx: 'O(n log k) time, O(s x k) memory. `heapq.nlargest` does the same for one group.'

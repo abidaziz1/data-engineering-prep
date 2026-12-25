@@ -286,7 +286,7 @@
         data: [{ name: 'what the tests check', cols: ['case', 'expected'], rows: [['20 calls of 0.1 s, 10 workers', 'done in under a second'], ['results', 'in the order of the urls'], ['one call raises TimeoutError', '("error", "TimeoutError: read timed out"), the other 19 are ok'], ['no urls', 'an empty list']] }],
         starter: 'from concurrent.futures import ThreadPoolExecutor\n\ndef fetch_all(fetch, urls, workers=10):\n    ...',
         hints: ['`pool.map(one, urls)` returns the results in the order of the input, even when the calls finish in another order.', 'Wrap one call in a function with `try` and `except Exception`, and return the tuple. A worker that raises would stop the `map` when you read its result.', 'Use `with ThreadPoolExecutor(workers) as pool:` so that the pool is closed, and `list(...)` to read all the results.'],
-        sol: fn(TFF, 'fetch_all'),
+        sol: G.whole(TFF, fn(TFF, 'fetch_all')),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: TFROWS },
         expl: ['Twenty waits of 0.1 s would take 2 seconds one after another. With ten workers the test finished in well under a second, because waiting work overlaps in threads.', 'The error handling is inside `one`, so a failure becomes a value. `map` keeps the order of the input, so the result lines up with `urls`.', 'It is the right tool for waiting work. For computing work in pure Python, use a process pool on a regular build.'],
         cx: 'About n divided by the number of workers, times the time of one call.'

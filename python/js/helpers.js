@@ -48,6 +48,15 @@
       throw new Error('no line matches ' + b + ' after line ' + s);
     },
     lines: function (text, a, b) { return text.split('\n').slice(a - 1, b).join('\n'); },
+    /* A solution that runs as it stands on the screen: the imports of the recorded file that this code uses, then `more` (constants or a class that it needs), then the code. */
+    whole: function (file, code, more) {
+      var text = (more ? more + '\n' : '') + code;
+      var top = file.split('\n').filter(function (l) {
+        var m = /^(?:import (\w+)|from \S+ import (.+))$/.exec(l);
+        return m && (m[1] ? new RegExp('\\b' + m[1] + '\\.\\w').test(text) : m[2].split(/, */).some(function (n) { return new RegExp('\\b' + n + '\\b').test(text); }));
+      }).join('\n');
+      return [top + (top && more && !/^class /.test(more) ? '\n\n' + more : ''), /^class /.test(more || '') ? more : '', code].filter(Boolean).join('\n\n\n');
+    },
     grep: function (text, re) { return text.split('\n').filter(function (l) { return re.test(l); }).join('\n'); },
     /* a lesson relies on a fact in the recording: fail the lint when a new recording says otherwise */
     expect: function (cond, msg) { if (!cond) throw new Error('lesson no longer matches the recording: ' + msg); return true; },

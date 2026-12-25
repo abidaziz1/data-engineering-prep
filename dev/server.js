@@ -3,7 +3,7 @@
 //   const { serve } = require('./server');  const s = await serve();  s.base = http://127.0.0.1:PORT/data-engineering-prep/  ...  s.close();
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), PREFIX = '/data-engineering-prep/';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.md': 'text/markdown' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.md': 'text/markdown', '.mjs': 'text/javascript; charset=utf-8', '.gz': 'application/gzip', '.zip': 'application/zip', '.py': 'text/x-python; charset=utf-8' };
 exports.PREFIX = PREFIX;
 exports.serve = async function (o) {
   o = o || {};

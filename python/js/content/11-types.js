@@ -279,7 +279,7 @@
         data: [{ name: 'the contract', cols: ['column', 'type'], rows: [['order_id', 'str'], ['store', 'str'], ['qty', 'int'], ['total_cents', 'int']] }],
         starter: 'def kind(value):\n    ...\n\ndef check_schema(contract, rows):\n    ...',
         hints: ['`kind` tries `int(value)`, then `float(value)`, and falls back to `"str"`.', 'The columns of the file are the union of the keys of the rows. Missing and new columns are set differences.', 'For a column that is in both, take the widest kind of its non-empty values and compare it with the contract.'],
-        sol: fn(CCF, 'kind') + '\n\n' + fn(CCF, 'check_schema'),
+        sol: fn(CCF, 'kind') + '\n\n\n' + fn(CCF, 'check_schema'),
         res: { msg: 'tests passed in the recording', cols: ['case', 'findings'], rows: CCROWS },
         expl: ['A renamed column shows up as a pair: the old one is missing and the new one is new. The check cannot know that it is a rename, and a person can.', 'The type is the widest kind that is seen, so one value "two" in a column of numbers makes the column `str`, and the finding names it.', 'Run this before the load. It fails with the column name and both types, which is what the person on call needs.'],
         cx: 'O(rows times columns).'

@@ -488,7 +488,7 @@
         data: [{ name: 'what the tests check', cols: ['case', 'expected'], rows: [['fails twice with Transient, then works', 'returns "ok" after 3 calls, 2 waits'], ['raises ValueError', 'raised at once, 1 call, no waits'], ['always raises Transient, attempts=4', 'raises the 4th error, 4 calls, 3 waits'], ['rng always picks the top, attempts=8', 'waits 0.5, 1, 2, 4, 8, 8, 8']] }],
         starter: 'def call_with_retry(fn, *, retry_on=(Exception,), attempts=4, base=0.5, cap=8.0, sleep, rng):\n    ...',
         hints: ['Loop over `range(1, attempts + 1)`. `return fn()` inside a `try`.', '`except retry_on:` catches only what is worth retrying. Anything else is not caught here, so it propagates.', 'On the last attempt re-raise with a bare `raise`. Otherwise sleep and go round again.'],
-        sol: fn(CRF, 'call_with_retry'),
+        sol: G.whole(CRF, fn(CRF, 'call_with_retry'), G.lines(CRF, G.at(CRF, /^class Transient/), G.at(CRF, /^class Transient/) + 1)),
         res: { msg: 'tests passed in the recording', cols: ['case', 'result'], rows: CRROWS },
         expl: ['`except retry_on` is what separates a retry from a swallow. A `ValueError` is not in the tuple, so it left the function on the first call.', '`sleep` and `rng` are arguments, so a test passes a list\'s `append` and a stub, and the test finishes at once. The stub that always picks the top of the range shows the cap at work: 8, 8, 8.', 'The bare `raise` on the last attempt keeps the original traceback. `raise` is how an outage ends as a failed run.'],
         cx: 'At most `attempts` calls and `attempts - 1` sleeps.'

@@ -241,7 +241,7 @@
         data: [{ name: 'the layers in the tests', cols: ['layer', 'sets'], rows: [['config file', 'api_url (staging), batch_size = 500'], ['environment', 'BREWLINE_BATCH_SIZE = "200"'], ['command line', 'batch_size = 50, dry_run = True']] }],
         starter: 'import tomllib\n\nDEFAULTS = {"api_url": "https://api.brewline.example/orders", "batch_size": 1000, "dry_run": False}\n\ndef load_config(file_text=None, env=None, args=None):\n    ...',
         hints: ['Start from `{key: (value, "default")}`. Then build a list of `(name, dict)` layers in order of strength.', 'Loop over the layers and over their items. Raise `KeyError` for a key that is not in `DEFAULTS`.', 'Convert with the type of the default: `type(DEFAULTS[key])(value)`. A `bool` default needs care: the text "false" is not False.'],
-        sol: fn(CPF, 'as_type') + '\n\n' + fn(CPF, 'load_config'),
+        sol: G.whole(CPF, fn(CPF, 'as_type') + '\n\n\n' + fn(CPF, 'load_config'), G.lines(CPF, G.at(CPF, /^DEFAULTS/), G.at(CPF, /^SECRET/))),
         res: { msg: 'the recorded run, with all three layers', cols: ['setting', 'value (where it came from)'], rows: CFROWS },
         expl: ['The order of the list of layers is the precedence: a later layer overwrites an earlier one, so the flags win.', 'Environment variables are always text. `int("200")` works, and for a bool the text has to be interpreted, so `as_type` handles it separately.', 'Raising on an unknown key means that a typo such as `batchsize` fails at start-up and does not silently run with the default.'],
         cx: 'O(settings).'

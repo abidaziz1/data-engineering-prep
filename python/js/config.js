@@ -34,5 +34,14 @@ LAB.config = {
     row1: [['src', 'Read'], ['stg', 'Parse'], ['ing', 'Clean'], ['mart', 'Load'], ['con', 'Serve']],
     row2: [['sf', 'Environment'], ['air', 'Retries'], ['qual', 'Tests'], ['mon', 'Logs'], ['ci', 'Ship'], ['snap', 'Design']]
   },
+  /* the coding rounds run in the browser (shared/js/py-lab.js). verify/practice has their tests, and dev/capture_python.py records what they accept. */
+  practice: {
+    python: 'js/practice-py.js',
+    paper: {
+      'm9-ch1': 'This round stays on paper. It needs pandas, and the Python in your browser has the standard library only.',
+      'm9-ch2': 'This round stays on paper. It needs DuckDB and pandas, and the Python in your browser has the standard library only.',
+      'm10-ch1': 'This round stays on paper. It needs threads, and the Python in your browser cannot start one.'
+    }
+  },
   langLabels: { python: 'Python 3.14', sql: 'SQL', json: 'JSON', bash: 'Terminal', yaml: 'YAML', text: 'Text', docker: 'Dockerfile' }
 };
