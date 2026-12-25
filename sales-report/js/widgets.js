@@ -88,7 +88,7 @@
     render: function (box, s, i, A) {
       var v = A.local['p:' + s.id] || '', n = v ? PR[v] : BEF, seen = A.local['ps:' + s.id] || (A.local['ps:' + s.id] = {});
       if (v) seen[v] = 1;
-      var rows = [['The register', 'adds every order', n.right], ['<code>SUM(DISTINCT total)</code>', 'adds every different total', n.distinct], ['The first report', 'adds every row after the join', n.join]];
+      var rows = [['The register', 'adds every order', n.right], ['SUM(DISTINCT total)', 'adds every different total', n.distinct], ['The first report', 'adds every row after the join', n.join]];
       var why = !v ? 'No new order yet. The quick fix and the register agree, because no two orders have the same total today.' :
         n.distinct === n.right ? '<b>Right, by luck.</b> No other order costs ' + v + ', so the quick fix still works. It will fail on the day that two orders cost the same.' :
           '<b>Wrong now.</b> The new order costs ' + v + ', and ' + (v === '18.50' ? 'order 1002 also costs 18.50' : 'order 1006 also costs 14.00') + '. The quick fix sees the same number and throws one real order away. Two orders with the same price are still two orders. The correct total is <b>' + money(n.right) + '</b>.';
