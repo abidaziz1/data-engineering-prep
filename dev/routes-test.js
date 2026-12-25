@@ -57,7 +57,7 @@ const PLAY = 4600;
     const { ctx, page } = await fresh();
     await page.goto(s.base); await page.waitForSelector('.card');
     const courses = await page.evaluate(() => LIB.courses.map(c => c.href));
-    const pages = ['index.html', 'paths/index.html', 'drill/index.html', 'shared/analytics.html', 'analytics/index.html'].concat(courses), links = {};
+    const pages = ['index.html', 'paths/index.html', 'drill/index.html', 'desk/index.html', 'shared/analytics.html', 'analytics/index.html'].concat(courses), links = {};
     for (const p of pages) {
       await page.goto(s.base + p); await page.waitForTimeout(p.includes('index.html') ? 60 : 0);
       (await page.evaluate(() => { const b = document.querySelector('#menu-btn'); if (b) b.click(); return [...document.querySelectorAll('a[href]')].map(a => a.href); }))
@@ -69,7 +69,7 @@ const PLAY = 4600;
   }
 
   /* ---------- 3. the privacy link ---------- */
-  for (const p of ['index.html', 'paths/index.html', 'drill/index.html']) {
+  for (const p of ['index.html', 'paths/index.html', 'drill/index.html', 'desk/index.html']) {
     const { ctx, page } = await fresh();
     await page.goto(s.base + p); await page.waitForTimeout(150);
     const a = await page.evaluate(() => [...document.querySelectorAll('a')].filter(x => /privacy/i.test(x.textContent)).map(x => x.href));

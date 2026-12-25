@@ -28,7 +28,7 @@ h2{font-size:1.4rem;margin:2rem 0 .8rem}
 .card p{margin:0;font-size:1rem}
 .chip{align-self:flex-start;font:800 .8rem Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:2.5px solid var(--ink);border-radius:999px;padding:.1rem .65rem;background:#fff}
 .chip.ready{background:#BBF7D0}.chip.soon{background:#FDE68A}.chip.next{background:#BFDBFE}
-a.card.ready:hover{background:#F0FDF4}
+a.card.ready:hover,a.card.tool:hover{background:#F0FDF4}
 .card.soon{box-shadow:0 5px 0 #94A3B8;border-color:#475569;background:#F8FAFC}
 .paths{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
 .paths span{font-weight:800;font-size:.9rem;border:2.5px solid var(--ink);border-radius:10px;padding:.15rem .55rem;background:#F1F5F9}

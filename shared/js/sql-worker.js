@@ -5,7 +5,9 @@
      read     one statement, and the tables are read only while it runs
      change   statements that change a table (check). They run in order and stop at the first error, like a script that stops on errors. An open transaction is
               rolled back at the end. Then the query in check reads the table.
-     plan     like read, and the first set also returns EXPLAIN QUERY PLAN */
+     plan     like read, and the first set also returns EXPLAIN QUERY PLAN
+     desk     the SQL desk: every statement runs in order, and each one that returns columns gives a table. Writing is allowed, because the database is thrown
+              away after the run */
 'use strict';
 importScripts('../vendor/sql.js/sql-wasm.js');
 var engine = initSqlJs({ locateFile: function (f) { return '../vendor/sql.js/' + f; } });
@@ -79,13 +81,32 @@ function change(SQL, set, job) {
   finally { db.close(); }
 }
 
+function desk(SQL, set, job) {
+  var db = open(SQL, set.script), results = [], n = 0, running = false, count = db.prepare('SELECT total_changes()');
+  function changes() { count.step(); var v = count.get()[0]; count.reset(); return v; }
+  try {
+    var it = db.iterateStatements(job.sql);
+    for (var x = it.next(); !x.done; x = it.next()) {
+      n++; running = true;
+      var st = x.value, cols = st.getColumnNames(), before = changes();
+      var got = rowsOf(st, cols.length ? job.max : 1000);
+      if (cols.length) results.push({ n: n, cols: cols, rows: got.rows, more: got.more });
+      else results.push({ n: n, changed: changes() - before });
+      if (results.length > 8) results.shift();               /* a long script keeps its last results */
+      running = false;
+    }
+    return n ? { results: results, statements: n } : { error: 'empty' };
+  } catch (e) { return { error: text(e), at: running ? n : n + 1, results: results }; }          /* SQLite refuses a statement before it runs it, too */
+  finally { count.free(); db.close(); }
+}
+
 onmessage = function (m) {
   var job = m.data;
   engine.then(function (SQL) {
     var t = Date.now(), out = {};
     for (var i = 0; i < job.sets.length; i++) {
       var s = job.sets[i];
-      out[s.key] = job.check ? change(SQL, s, job) : read(SQL, s, job, job.plan && !i);
+      out[s.key] = job.desk ? desk(SQL, s, job) : job.check ? change(SQL, s, job) : read(SQL, s, job, job.plan && !i);
       if (out[s.key].error || (!i && out[s.key].failed)) break;   /* the same query fails the same way on the next tables */
     }
     postMessage({ id: job.id, out: out, ms: Date.now() - t });

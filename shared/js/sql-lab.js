@@ -12,7 +12,7 @@
    LAB.SqlLab.mount(box, s, A, task, opts) draws one exercise. A task is { types, keys, meta, sets: { <key>: { name, why, tables, times, constraint } }, t: { tables, cols, sets,
    notes, zeroOrNull, expect, start, ref, ready, order, dec, check, index } }. LAB.SqlLab.round(pack, id) makes one from js/practice.js. */
 (function () {
-  var LAB = (window.LAB = window.LAB || {}), W = LAB.W, H = LAB.H, esc = LAB.esc, md = LAB.md;
+  var LAB = (window.LAB = window.LAB || {}), W = LAB.W || (LAB.W = {}), H = LAB.H, esc = LAB.esc, md = LAB.md;     /* the SQL desk has no screens, only the engine */
   var HERE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
   var MAX_ROWS = 200, MAX_MS = 4000, SLOW_MS = 8000, SIZE = '750 KB';
   var L = (LAB.SqlLab = { MAX_ROWS: MAX_ROWS, MAX_MS: MAX_MS });
@@ -113,7 +113,7 @@
   var worker = null, version = null, waiting = null, count = 0;
   function stop() { if (worker) worker.terminate(); worker = null; version = null; }
   L.run = function (sets, sql, on, extra) {
-    /* on: { state(text), slow(), done(out, ms, version), fail(kind) }. extra: { check, plan }, see sql-worker.js. One query at a time: a new Run replaces the old one. */
+    /* on: { state(text), slow(), done(out, ms, version), fail(kind) }. extra: { check, plan, desk }, see sql-worker.js. One query at a time: a new Run replaces the old one. */
     if (waiting) { clearTimeout(waiting.t); clearTimeout(waiting.s); waiting = null; stop(); }
     var job = waiting = { id: ++count, on: on };
     function limit() { on.state('Running your query.'); job.t = setTimeout(function () { if (waiting === job) { waiting = null; stop(); on.fail('time'); } }, MAX_MS); }
@@ -132,7 +132,7 @@
       clearTimeout(waiting.t); var w = waiting; waiting = null; w.on.done(d.out, d.ms, version);
     };
     if (version) limit();
-    worker.postMessage({ id: job.id, sets: sets, sql: sql, max: MAX_ROWS, check: extra && extra.check, plan: extra && extra.plan });
+    worker.postMessage({ id: job.id, sets: sets, sql: sql, max: MAX_ROWS, check: extra && extra.check, plan: extra && extra.plan, desk: extra && extra.desk });
   };
   L.stop = function () { if (waiting) { clearTimeout(waiting.t); clearTimeout(waiting.s); waiting = null; } stop(); };
 

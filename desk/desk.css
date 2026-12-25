@@ -1,0 +1,32 @@
+/* The SQL desk. Loaded after shared/css/hub.css and pages.css. */
+.lbl{display:block;font:800 1rem Manrope,sans-serif;margin:.6rem 0 .25rem}
+#sql{width:100%;border:3px solid var(--ink);border-radius:12px;padding:.6rem .8rem;font:500 .9rem/1.5 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink);resize:vertical;min-height:8rem}
+.qgroup{margin:.5rem 0 0}
+.qgroup h3{font-size:1rem;margin:0 0 .35rem}
+.qbtns{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}
+.cb .mark{font-weight:800;margin-left:.45rem;color:#166534}
+.ask{border:3px solid var(--ink);border-radius:14px;background:#DBEAFE;padding:.7rem 1rem;margin:0 0 .4rem}
+.ask h3{font-size:1.1rem;margin:0 0 .25rem}
+.ask p{margin:.25rem 0}
+.ask .row{margin-top:.5rem}
+.ask pre,#out pre{background:var(--ink);color:#fff;border-radius:10px;padding:.6rem .8rem;overflow-x:auto;font:500 .85rem/1.5 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.chipsline{margin:.7rem 0 0;font-size:.95rem}
+.chipsline button{font:700 .82rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:.1rem .55rem;margin:0 .25rem .3rem 0;cursor:pointer}
+.chipsline button:hover{background:#F0F9FF}
+.callout{margin:.7rem 0 0;padding:.6rem .9rem;border:3px solid var(--ink);border-radius:14px;font-weight:600;overflow-wrap:anywhere}
+.callout.good{background:#DCFCE7}.callout.bad{background:#FEE2E2}.callout.warn{background:#FEF3C7}.callout.tip{background:#DBEAFE}
+.res h3{font-size:1rem;margin:.9rem 0 .25rem}
+.tbl-wrap{overflow:auto;max-height:26rem;border:3px solid var(--ink);border-radius:12px;background:#fff;margin:.3rem 0 .4rem}
+.tbl{border-collapse:collapse;width:100%}
+.tbl th{background:var(--ink);color:#fff;text-align:left;padding:.35rem .65rem;white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:.3rem .65rem;border-top:2px solid #CBD5E1;white-space:nowrap;max-width:22rem;overflow:hidden;text-overflow:ellipsis}
+.tbl.mono th,.tbl.mono td{font:500 .8rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.tbl td.nul{color:#B91C1C;font-style:italic}
+.sl-none{font-weight:700;margin:.3rem 0}
+#tables details,#out details{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:.35rem .8rem;margin:.45rem 0}
+#tables summary,#out summary{cursor:pointer;font-weight:700}
+#tables summary code{font-weight:800}
+.cols{font-size:.9rem;margin:.4rem 0}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:600px){.panel{padding:.8rem .7rem}.ask{padding:.6rem .7rem}.ask .btn.small{font-size:.82rem;padding:.15rem .6rem}}

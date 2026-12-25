@@ -8,7 +8,7 @@
   var P = {}, APP = 'data-engineering-prep', V = 1, MAX = 6e6;
   function store() { try { return g.localStorage; } catch (e) { return null; } }
   function plain(x) { return x && typeof x === 'object' && !Array.isArray(x); }
-  function ids() { return (g.LIB ? g.LIB.courses : []).map(function (c) { return c.key; }).concat(['dep.drill.v1', 'dep.last.v1']); }
+  function ids() { return (g.LIB ? g.LIB.courses : []).map(function (c) { return c.key; }).concat(['dep.drill.v1', 'dep.last.v1', 'dep.desk.v1']); }
   function mine(k) { return ids().indexOf(k) >= 0; }
   P.works = function () { try { g.localStorage.setItem('dep.test', '1'); g.localStorage.removeItem('dep.test'); return true; } catch (e) { return false; } };
   P.here = function () { var s = store(), d = {}; if (s) ids().forEach(function (k) { try { var v = JSON.parse(s.getItem(k)); if (v && typeof v === 'object') d[k] = v; } catch (e) { /* not ours, or refused */ } }); return d; };
@@ -17,7 +17,7 @@
   /* A file can come from anywhere. Only plain values get through, with no odd keys and no endless depth. Text that you wrote yourself (SQL drafts, notes) may hold any sign:
      the lessons print it as text. All other text is short and has no markup. */
   function safe(x, path) {
-    var free = path[1] === 'notes' || path[1] === 'ans' && path[path.length - 1] === 'sql';
+    var free = path[1] === 'notes' || path[1] === 'ans' && path[path.length - 1] === 'sql' || path[0] === 'dep.desk.v1' && (path[1] === 'sql' || path[1] === 'draft');
     if (x === null || typeof x === 'boolean') return x;
     if (typeof x === 'number') return isFinite(x) ? x : 0;
     if (typeof x === 'string') return free ? x.slice(0, 20000) : x.length <= 300 && !/[<>"\u0000]/.test(x) ? x : undefined;
@@ -65,6 +65,7 @@
     var out = [], n = 0, solved = 0, alone = 0;
     function say(x, one, many) { if (x) out.push(x + ' ' + (x === 1 ? one : many)); }
     (g.LIB ? g.LIB.courses : []).forEach(function (c) { var st = d[c.key]; if (!plain(st)) return; if (plain(st.seen) && Object.keys(st.seen).length > 1) n++; if (g.EVID) { var e = g.EVID.count(st); solved += e.help + e.solo; alone += e.solo; } });
+    if (g.EVID && plain(d['dep.desk.v1'])) { var desk = g.EVID.count(d['dep.desk.v1']); solved += desk.help + desk.solo; alone += desk.solo; }
     say(n, 'tutorial started', 'tutorials started'); if (solved) out.push(solved + (solved === 1 ? ' task' : ' tasks') + ' solved, ' + alone + ' independently');
     say(Object.keys((d['dep.drill.v1'] || {}).items || {}).length, 'interview question answered', 'interview questions answered');
     return out.length < 2 ? out.join('') : out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1];

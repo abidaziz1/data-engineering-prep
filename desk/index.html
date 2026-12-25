@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="A free SQL desk: 14 tables of a small coffee shop, questions to answer, and SQLite running in your browser. You need no account, and nothing you type is sent.">
+  <title>SQL desk</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
+  <link rel="stylesheet" href="../shared/css/hub.css">
+  <link rel="stylesheet" href="../shared/css/pages.css">
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="../index.html" title="Back to all tutorials" aria-label="DE, back to all tutorials">DE</a><b>SQL desk</b>
+    <nav class="toplinks" aria-label="Library"><a href="../index.html">All tutorials</a><a href="../sql/index.html">SQL lessons</a></nav>
+  </header>
+  <main>
+    <div class="pagehead">
+      <h1>Ask the coffee shop a question</h1>
+      <p>Here are the tables of Brewline, the coffee shop from the lessons. Write SQL and press Run. It runs in SQLite inside your browser, on fresh tables every time, so you cannot break anything.</p>
+    </div>
+    <section class="panel" aria-labelledby="q-h">
+      <h2 id="q-h">Pick a question, or write your own</h2>
+      <div id="qlist"><p>Loading...</p></div>
+    </section>
+    <section class="panel" aria-labelledby="run-h">
+      <h2 id="run-h">Your query</h2>
+      <div id="ask" class="ask" tabindex="-1" hidden></div>
+      <label for="sql" class="lbl">SQL</label>
+      <textarea id="sql" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="sql-d"></textarea>
+      <p class="hint" id="sql-d">Ctrl and Enter runs it. Tab moves out of the box. Your text is saved on this device and is never sent.</p>
+      <div class="row"><button type="button" class="btn primary small" id="run">Run</button><button type="button" class="btn small" id="clear">Empty the box</button></div>
+      <p class="chipsline" id="names"></p>
+      <p id="state" role="status" aria-live="polite"></p>
+      <div id="out" tabindex="-1"></div>
+    </section>
+    <section class="panel" aria-labelledby="t-h">
+      <h2 id="t-h">The tables</h2>
+      <p class="hint">Open a table to see its rows. Start by asking what one row is: most wrong totals begin there.</p>
+      <div id="tables"></div>
+    </section>
+    <noscript><p class="msg err">This page needs JavaScript. Please enable it and reload.</p></noscript>
+  </main>
+  <footer>Every name, order and price here is made up for teaching. The expected rows of each question were recorded on DuckDB and SQLite, and the two agree.</footer>
+  <script src="../shared/js/util.js"></script>
+  <script src="../shared/js/evidence.js"></script>
+  <script src="../shared/js/sql-lab.js"></script>
+  <script src="data.js"></script>
+  <script src="desk.js"></script>
+  <script src="../shared/js/analytics.js"></script>
+</body>
+</html>

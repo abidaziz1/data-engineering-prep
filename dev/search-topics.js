@@ -124,6 +124,8 @@ exports.TOPICS = [
     r: [['@drill/index.html', 0, 'Speak', 'Paste a job description. It stays in your browser, and the drill suggests topics.'], ['sales-report', 'm3-ship', 'Do one task', 'Fix a query on data that you have not seen.'], ['@paths/index.html', 0, 'Plan', 'Pick the role and see the order of the lessons.']] },
   { t: 'Start from zero', w: ['beginner', 'start', 'new', 'where do i start', 'where to start', 'no experience', 'learn data engineering', 'basics', 'first lesson', 'easy', 'spreadsheet', 'excel'],
     r: [['sales-report', 'm1-see', 'I have five minutes', 'Find out why a sales report is 18.50 too high. No code.'], ['@paths/index.html#foundations', 0, 'I want a plan', 'The Foundations path, with a small first goal.']] },
+  { t: 'Practise SQL', w: ['sql practice', 'practice sql', 'practise sql', 'sql exercises', 'sql playground', 'sql editor', 'query editor', 'run sql online', 'sql sandbox', 'try a query', 'sql online'],
+    r: [['@desk/index.html', 10, 'I want to try my own queries', 'Every Brewline table, SQLite in your browser, and twelve questions with checked answers.'], ['sales-report', 'm2-fix', 'I want one guided task', 'Fix a total that a join made too high.']] },
   { t: 'Build a project', w: ['project', 'projects', 'portfolio', 'build something', 'end to end', 'end to end project', 'github project', 'whole pipeline'],
     r: [['project-elt', 'welcome', 'Load, test and publish', 'dlt, dbt, Airflow and DuckDB. The best first project.'], ['project-lakehouse', 'welcome', 'Files and Spark', 'Bronze, silver and gold with Delta Lake.'], ['project-cdc', 'welcome', 'Changes from a database', 'PostgreSQL, Kafka, Spark and Delta Lake.']] }
 ];
