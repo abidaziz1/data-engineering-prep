@@ -17,7 +17,7 @@ for (const t of D.tables) ok(t.one && t.rows.length && t.rows.every(r => r.lengt
   const srv = await serve({}), browser = await chromium.launch(), errs = [];
   async function open(o) {
     o = o || {};
-    const ctx = await browser.newContext({ viewport: { width: o.w || 1200, height: o.h || 850 } }), p = await ctx.newPage(), reqs = [];
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: o.w || 1200, height: o.h || 850 } }, o.before ? { serviceWorkers: 'block' } : {})), p = await ctx.newPage(), reqs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !o.quiet) errs.push(m.text()); });
     p.on('request', r => reqs.push(r.url()));
     if (o.before) await o.before(ctx);

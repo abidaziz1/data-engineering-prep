@@ -1,0 +1,139 @@
+name: Checks
+
+# Runs this repository's own checks. It publishes nothing: its token may only read the code.
+# (Publishing is a different workflow, pages.yml, or the Pages setting of the repository.)
+#   quick    generated files, recordings and the tests that need no browser
+#   pages    the pages above the tutorials, in Chromium
+#   courses  every screen and lab of every tutorial, in six parts that run side by side
+#   layout   diagrams and tables
+# Not run here: the other verify/*.py checks. Each needs its own large setup (Spark, Kafka, Docker, cloud emulators).
+# Run the one for the tutorial that you change: see its requirements.txt.
+on:
+  push:
+    branches: ['claude/**', main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    # A pull request from a branch of this repository was already checked when the branch was pushed.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13.18'
+      - name: Generated files are up to date
+        run: |
+          for g in build-library build-meta build-offline; do echo "== $g"; node dev/$g.js --check; done
+      - name: Tests that need no browser
+        if: ${{ !cancelled() }}
+        run: |
+          node dev/shell-test.js
+          node dev/practice-test.js engine
+      - name: Every tutorial passes its lint
+        if: ${{ !cancelled() }}
+        run: |
+          courses=$(node -e "global.window={};require('./shared/data/library.js');console.log(window.LIB.courses.map(c=>c.href.split('/')[0]).join(' '))")
+          for c in $courses; do echo "== $c"; node dev/lint-content.js "$c"; done
+      - name: The sales report case and the SQL desk still match the engines
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install -q -r sales-report/verify/requirements.txt
+          python -B sales-report/verify/capture_sales.py --check   # DuckDB, SQLite and PostgreSQL
+          python -B dev/build_desk.py --check
+
+  pages:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AXE: ${{ github.workspace }}/node_modules/axe-core/axe.min.js
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install Playwright, Chromium and axe
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Pages, search, links and progress
+        run: |
+          failed=''
+          for t in library routes search evidence meta offline; do echo "== $t"; node dev/$t-test.js || failed="$failed $t"; done
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+      - name: Keyboard, zoom, small screens and axe
+        if: ${{ !cancelled() }}
+        run: node dev/access-test.js
+      - name: Practice pages that run code
+        if: ${{ !cancelled() }}
+        run: |
+          failed=''
+          for t in practice python-rounds desk terminal; do echo "== $t"; node dev/$t-test.js || failed="$failed $t"; done
+          node sales-report/verify/check_browser.js || failed="$failed sales-report"
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+      - name: Visit counting sends nothing private
+        if: ${{ !cancelled() }}
+        run: |
+          node dev/analytics-test.js
+          node dev/analytics-detail-test.js
+
+  courses:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Every screen and every lab
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mine=$(node -e "global.window={};require('./shared/data/library.js');console.log(window.LIB.courses.filter((c,i)=>i%6===+process.env.PART).map(c=>c.href.split('/')[0]).join(' '))")
+          failed=''
+          for c in $mine; do
+            echo "== $c"; node dev/e2e.js "$c" || failed="$failed $c"
+            if [ -f "$c/verify/e2e_labs.js" ]; then node "$c/verify/e2e_labs.js" || failed="$failed $c-labs"; fi
+          done
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+
+  layout:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Text fits its diagram, and tables keep their words whole
+        run: |
+          npm run diagrams
+          npm run tables

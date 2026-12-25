@@ -386,6 +386,8 @@ npm install
 npx playwright install chromium
 ```
 
+GitHub runs the checks on every push to a review branch and on every pull request (`.github/workflows/checks.yml`). That workflow publishes nothing. To run them yourself:
+
 ```bash
 node dev/lint-content.js snowflake        # ids, tiers, code line ranges, diagram references, writing rules
 node dev/smoke.js snowflake --path all    # walks every frame: errors, overflow, text size, stray undefined, markup shown as text

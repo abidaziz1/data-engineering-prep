@@ -28,7 +28,7 @@ One line stands out. The library asks for code 116 times and could judge it once
 | 4. Practice terminal | Eight jobs on CSV files and a load log, with `grep`, `sort`, `cut`, `uniq`, `find`, `chmod` and pipes. A typed-in answer is refused, because the same commands must work on a second day's files | About 280 lines compared with real bash (991 checks), and 196 checks of the jobs and the page | Done |
 | 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | `node dev/offline-test.js`: the server is switched off, 72 checks, SQL and Python run, and `--walk` opens all 8,984 screens | Done |
 | 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | `node dev/meta-test.js`: all 43 pages have a title, an address and a picture, and 31 checks pass | Done |
-| 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | The first run itself | Next |
+| 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | `.github/workflows/checks.yml`; see the run on the Actions tab | Added, see below |
 | 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | Recorded on three engines, like the first case | Planned |
 
 What step 5 added:
@@ -43,6 +43,12 @@ What step 6 added:
 - A shared link now shows a title, one line and a 1200 by 630 picture. `sitemap.xml` lists the 43 pages.
 - A wrong address now gets a page that guesses what you meant. `paths/sql/`, one of the links that used to break, offers the SQL tutorial and keeps your track and bookmark. Search words go after `#`, so no server receives them.
 - Not checked: how the preview looks in a real chat app, and the new page on the real GitHub Pages. Both need publishing. GitHub Pages does not read a `robots.txt` below a project folder, so there is none.
+
+What step 7 added:
+
+- Four jobs on GitHub: generated files and recordings, the pages, every screen and lab of the 35 tutorials, and diagrams and tables.
+- Writing it turned up a real gap. The sales report's browser check had failed since step 5, and I had not run it then: the test blocked the SQL engine in a way the new service worker could get around. The page itself was fine. The check is fixed, and a second one now covers a failed download with the worker on.
+- Not run on GitHub: the other `verify/*.py` checks, which each need a large setup of their own.
 
 Also done between steps 3 and 4: the mission map fits a 320 pixel screen, the terminal buttons wrap with large text, and a mission that has only reading screens gives a "Reading badge" instead of a "Practice badge".
 

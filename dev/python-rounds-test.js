@@ -54,7 +54,7 @@ async function browsing(body) {
   const { chromium } = require('playwright'), { serve } = require('./server');
   const srv = await serve({}), browser = await chromium.launch(), errs = [];
   const open = async (course, o = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: o.w || 1280, height: o.h || 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); p.reqs = []; p.course = course;
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: o.w || 1280, height: o.h || 900 }, reducedMotion: 'reduce' }, o.noWorker ? { serviceWorkers: 'block' } : {})), p = await ctx.newPage(); p.reqs = []; p.course = course;
     ctx.on('request', r => { if (!r.serviceWorker()) p.reqs.push(r.url()); });   /* the worker that saves pages asks for the same file on the page's behalf */ p.on('pageerror', e => errs.push(course + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !o.quiet) errs.push(course + ': ' + m.text()); });
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) { /* no storage */ } }, 'dep.' + course + '.v1');
     p.at = async id => { await p.goto(srv.base + course + '/index.html#' + id + ':0'); await p.evaluate(h => { if (location.hash !== h) location.hash = h; }, '#' + id + ':0'); await p.waitForFunction(x => { const f = document.getElementById('stage-foot'); return f && f.innerText.endsWith('Lesson ' + x); }, course + '/' + id, { timeout: 15000 }); };
@@ -143,7 +143,7 @@ async function page(all) {
     });
     /* no engine, no typing */
     jobs.push(async () => {
-      const p = await open('python', { quiet: true }); await p.context().route('**/vendor/pyodide/**', r => r.abort()); await p.lab('m3-ch1');
+      const p = await open('python', { quiet: true, noWorker: true }); await p.context().route('**/vendor/pyodide/**', r => r.abort()); await p.lab('m3-ch1');
       await p.fill('.sl-edit', sol(python, 'm3-ch1')); await p.click('[data-pl="run"]'); await p.waitForFunction(() => /Python did not load here/.test(document.querySelector('.sl-out').innerText), null, { timeout: 30000 });
       ok(await p.isVisible('.sl-ready') && !(await p.isVisible('.sl-own')), 'without the download the ready answers open');
       const T = python.rounds['m3-ch1'], k = T.ready.findIndex(r => !r.right), good = T.ready.findIndex(r => r.right);

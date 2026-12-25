@@ -16,6 +16,7 @@ exports.serve = async function (o) {
       res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); res.end(ours ? fs.readFileSync(page) : '<h1>404</h1>' + why);
     };
     if (p + '/' === PREFIX) { res.writeHead(301, { location: PREFIX }); return res.end(); }
+    if (o.drop && o.drop(p)) return req.socket.destroy();                     /* a download that dies on the way */
     if (!p.startsWith(PREFIX)) return miss('outside the project folder');
     let f = path.join(o.root || root, p.slice(PREFIX.length));
     if (!f.startsWith(o.root || root)) return miss('outside the site');

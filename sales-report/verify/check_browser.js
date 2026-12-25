@@ -11,12 +11,13 @@ global.window = global; (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'js
   const errors = [];
   async function open(id, o) {
     o = o || {};
-    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1200, height: 900 }, acceptDownloads: true }, o.ctx)), page = await ctx.newPage();
+    /* a test that blocks or delays a file does it in the browser, which cannot see what the service worker fetches, so the worker is off there */
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1200, height: 900 }, acceptDownloads: true }, o.route ? { serviceWorkers: 'block' } : {}, o.ctx)), page = await ctx.newPage();
     page.on('pageerror', e => errors.push(id + ': ' + e.message)); page.reqs = []; page.on('request', r => page.reqs.push(r.url()));
     if (o.route) await o.route(page);
     if (o.init) await page.addInitScript(o.init);
     await page.addInitScript(() => { if (!localStorage.getItem('dep.sales-report.v1')) localStorage.setItem('dep.sales-report.v1', JSON.stringify({ track: 'all', chosen: true })); });
-    await page.goto(srv.base + 'sales-report/index.html#' + id + ':0'); await page.waitForSelector('#stage-body > *');
+    await page.goto((o.srv || srv).base + 'sales-report/index.html#' + id + ':0'); await page.waitForSelector('#stage-body > *');
     page.state = () => page.evaluate(() => JSON.parse(localStorage.getItem('dep.sales-report.v1')));
     page.sql = async q => { await page.fill('.sl-edit', q); await page.click('[data-sl=run]'); await page.waitForFunction(() => !document.querySelector('[data-sl=run]').disabled, null, { timeout: 15000 }); return page.locator('.sl-out').innerText(); };
     page.fresh = async () => { await page.evaluate(() => { LAB.app.state.ans = {}; LAB.app.state.ev = {}; LAB.app.local = {}; LAB.app.save(); }); await page.reload(); await page.waitForSelector('.sl-edit'); };
@@ -106,6 +107,12 @@ global.window = global; (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'js
     await s.waitForFunction(() => /Still loading/.test(document.querySelector('.sl-state').textContent), null, { timeout: 9500 }); ok(true, 'after 8 seconds the page offers the ready queries');
     await s.waitForFunction(() => /Still 145\.50/.test(document.querySelector('.sl-out').textContent), null, { timeout: 9000 }); ok(true, 'and the query still runs when the engine arrives');
     await s.context().close();
+    // the same failure with the service worker on, as a visitor has it: the server drops the engine and no copy was saved
+    const srv2 = await serve({ drop: path => path.includes('/vendor/') }), real = await open('m2-fix', { srv: srv2 });
+    await real.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 9000 });
+    await real.click('[data-sl=run]'); await real.waitForSelector('.sl-ready:not([hidden])', { timeout: 9000 });
+    ok(/did not load here/.test(await real.locator('.sl-out').innerText()), 'with the service worker on, a failed download still leads to the ready queries');
+    await real.context().close(); await srv2.close();
     // no Worker at all
     const w = await open('m2-fix', { init: () => { delete window.Worker; } }); await w.click('[data-sl=run]'); ok(await w.locator('.sl-ready').isVisible(), 'a browser without workers gets the ready queries'); await w.context().close();
   };
