@@ -501,6 +501,10 @@ GOATCOUNTER_SCRIPT_PATH=/path/to/count.js node dev/analytics-detail-test.js
 
 Tests intercept analytics requests and send no fabricated traffic to the account. They verify instrumentation and outgoing payloads, not dashboard ingestion. Only an authenticated owner can confirm that real incoming visits appear in the private reports. Never put a GoatCounter API token in browser code or the repository.
 
+## Review the first release
+
+[docs/FIRST-RELEASE.md](docs/FIRST-RELEASE.md) lists what was found, what changed, the views before and after, the tests, the cost, what is untested and how to roll back. [docs/TRIAL.md](docs/TRIAL.md) is the plan for a trial with five beginners and three engineers.
+
 ## Add a tutorial
 
 1. Copy `snowflake/` to a new folder and remove its `content/`, `verify/` and the diagram and widget bodies.
