@@ -1,0 +1,27 @@
+# Tells search engines about changed pages after each publish. See dev/indexnow.js.
+name: IndexNow
+
+on:
+  push:
+    branches: ['claude/snowflake-tutorial']
+    paths: ['**.html', 'sitemap.xml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Send the changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node dev/indexnow.js --since "$BEFORE"

@@ -123,6 +123,8 @@ python3 -m http.server 8000
 
 Progress, XP and answers are stored in each visitor's own browser (`localStorage`), one key per tutorial.
 
+After each publish, `.github/workflows/indexnow.yml` tells Bing and the other IndexNow search engines which pages changed (`node dev/indexnow.js --dry-run` shows the list). The `.txt` file with a long name at the root is its key and is meant to be public. Google does not use IndexNow; give it `sitemap.xml` in Search Console.
+
 ## Layout
 
 ```text
