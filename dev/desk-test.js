@@ -103,6 +103,21 @@ for (const t of D.tables) ok(t.one && t.rows.length && t.rows.every(r => r.lengt
   await p.click('#b-answer'); ok(/Orchard/.test(await p.innerText('#answer')), 'and an answer with its rows is still there');
   await p.context().close();
 
+  /* the examples of the guides: each opens from its address, runs, and gives the number that its guide promises */
+  const promised = { 'join-total': '53.50', 'retry-double': '70.00', 'retry-repair': '33.00' };
+  p = await open({ before: c => c.addInitScript(() => { if (!localStorage.getItem('dep.desk.v1')) localStorage.setItem('dep.desk.v1', JSON.stringify({ sql: 'SELECT 42 AS mine;' })); }) });
+  ok(Object.keys(await p.evaluate(() => window.DESK_EXAMPLES)).sort().join() === Object.keys(promised).sort().join(), 'every example has a promised number here');
+  for (const [id, n] of Object.entries(promised)) {
+    await p.goto(srv.base + 'desk/index.html#example=' + id); await p.waitForFunction(() => !document.getElementById('sample').hidden);
+    await p.click('#run'); await p.waitForFunction(() => /Ran in SQLite|SQLite says/.test(document.getElementById('out').textContent), null, { timeout: 30000 });
+    t = await p.innerText('#out'); ok(!/SQLite says|Statement \d+ stopped/.test(t) && new RegExp('(^|\\s)' + n.replace('.', '\\.') + '(\\s|$)').test(t), 'the example ' + id + ' gives ' + n + ': ' + t.slice(0, 200));
+  }
+  ok(/Statement 1 ran\./.test(t) && !/changed 0 rows/.test(t), 'creating a table says that it ran: ' + t.slice(0, 80));
+  await p.click('#sample-back'); ok(await p.inputValue('#sql') === 'SELECT 42 AS mine;' && !(await p.isVisible('#sample')) && !p.url().includes('#'), 'and your own query comes back');
+  ok((await p.st()).sql === 'SELECT 42 AS mine;', 'an example never replaces the saved query');
+  await p.goto(srv.base + 'desk/index.html#example=nothing-here'); await p.waitForSelector('#qlist button'); ok(!(await p.isVisible('#sample')), 'an unknown example changes nothing');
+  await p.context().close();
+
   /* phones and the keyboard */
   for (const w of [390, 320]) {
     p = await open({ w, h: 800 });

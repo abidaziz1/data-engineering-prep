@@ -176,12 +176,17 @@ ${guides.map(g => '      <li><a href="' + g.slug + '/index.html">' + esc(g.title
   });
 }
 
+/* the examples of the guides, so that a guide can open one in the SQL desk (desk/index.html#example=<id>) */
+const examplesFile = () => '/* Written by dev/build-pages.js from dev/guides.js. Do not edit. */\nwindow.DESK_EXAMPLES = ' +
+  JSON.stringify(Object.fromEntries(guides.flatMap(g => g.examples || []).map(e => [e.id, { title: e.title, sql: e.sql }])), null, 2) + ';\n';
+
 /* address of each file, and what belongs in it, with the preview tags of dev/build-meta.js */
 function build() {
   const files = { 'interview-questions/index.html': indexPage(), 'guides/index.html': guidesIndex() };
   tools().forEach(c => { files['interview-questions/' + c.id + '/index.html'] = questionPage(c); });
   guides.forEach(g => { files['guides/' + g.slug + '/index.html'] = guidePage(g); });
   Object.keys(files).forEach(rel => { files[rel] = meta.apply(files[rel], rel); });
+  files['desk/examples.js'] = examplesFile();
   return files;
 }
 const made = () => ['interview-questions', 'guides'].flatMap(d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { recursive: true }).filter(f => String(f).endsWith('.html')).map(f => d + '/' + String(f).split(path.sep).join('/')) : []);
@@ -202,6 +207,6 @@ if (require.main === module) {
     stale++;
     if (check) console.log('no longer wanted: ' + rel); else fs.rmSync(path.join(root, rel));
   }
-  console.log(Object.keys(files).length + ' reading pages, ' + (check ? stale + ' out of date' : stale + ' written'));
+  console.log(Object.keys(files).filter(r => /\.html$/.test(r)).length + ' reading pages, ' + (check ? stale + ' out of date' : stale + ' written'));
   if (check && stale) { console.log('run node dev/build-pages.js, then node dev/build-meta.js --pictures'); process.exit(1); }
 }

@@ -81,6 +81,8 @@ function change(SQL, set, job) {
   finally { db.close(); }
 }
 
+/* statements that never change rows: the desk says that they ran, not that they changed 0 */
+var NO_ROWS = /^(\s|--[^\n]*\n|\/\*[\s\S]*?\*\/)*(create|drop|alter|begin|commit|rollback|pragma)\b/i;
 function desk(SQL, set, job) {
   var db = open(SQL, set.script), results = [], n = 0, running = false, count = db.prepare('SELECT total_changes()');
   function changes() { count.step(); var v = count.get()[0]; count.reset(); return v; }
@@ -91,7 +93,7 @@ function desk(SQL, set, job) {
       var st = x.value, cols = st.getColumnNames(), before = changes();
       var got = rowsOf(st, cols.length ? job.max : 1000);
       if (cols.length) results.push({ n: n, cols: cols, rows: got.rows, more: got.more });
-      else results.push({ n: n, changed: changes() - before });
+      else results.push({ n: n, changed: changes() - before, noRows: NO_ROWS.test(st.getSQL()) });
       if (results.length > 8) results.shift();               /* a long script keeps its last results */
       running = false;
     }

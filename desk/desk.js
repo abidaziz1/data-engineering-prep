@@ -1,7 +1,7 @@
 /* The SQL desk: all the Brewline tables, a box for your SQL, and questions with expected rows.
    SQLite runs in a worker (shared/js/sql-worker.js, mode "desk"): every Run makes fresh tables, so any statement is safe to try.
    What is saved, in this browser only (dep.desk.v1): your drafts, the question you were on, and which questions you solved. Nothing is sent or counted.
-   data.js is written by dev/build_desk.py. */
+   data.js is written by dev/build_desk.py. examples.js holds the examples of the guides, written by dev/build-pages.js: index.html#example=<id> opens one. */
 (function () {
   'use strict';
   var LAB = window.LAB, L = LAB.SqlLab, E = window.EVID, D = window.DESK, esc = LAB.esc, md = LAB.md;
@@ -23,7 +23,10 @@
 
   var edit = $('sql'), out = $('out'), state = $('state'), run = $('run');
   function draft() { return cur ? st.draft[cur] : st.sql; }
-  function keep() { if (cur) st.draft[cur] = edit.value; else st.sql = edit.value; }
+  /* an example from a guide is a scratch copy: it is never saved, so your own query stays as it was */
+  var EXAMPLES = window.DESK_EXAMPLES || {}, sample = '';
+  function keep() { if (sample) return; if (cur) st.draft[cur] = edit.value; else st.sql = edit.value; }
+  function leave() { sample = ''; $('sample').hidden = true; edit.rows = 8; }
   function load() { var v = draft(); edit.value = typeof v === 'string' ? v : cur ? '' : FIRST; }
 
   /* ---------- the questions ---------- */
@@ -49,7 +52,7 @@
       '<div class="row"><button type="button" class="btn small" id="b-hint">Show a hint</button><button type="button" class="btn small" id="b-answer">Show one answer</button><button type="button" class="btn small" id="b-none">No question, just explore</button></div>';
   }
   function choose(id) {
-    keep(); cur = byId[id] ? id : ''; st.q = cur; load(); save();
+    keep(); leave(); cur = byId[id] ? id : ''; st.q = cur; load(); save();
     list(); ask(); out.innerHTML = ''; state.textContent = '';
   }
   function helped() { if (cur && !E.solved(st, cur)) { st.helped[cur] = 1; save(); } }
@@ -126,7 +129,7 @@
   function results(d, stopped) {
     var numbered = stopped || d.length > 1 || d.length === 1 && d[0].n > 1;
     return d.map(function (r) {
-      if (!r.cols) return '<p><b>Statement ' + r.n + '</b> changed ' + r.changed + (r.changed === 1 ? ' row' : ' rows') + '.</p>';
+      if (!r.cols) return '<p><b>Statement ' + r.n + '</b> ' + (r.noRows ? 'ran.' : 'changed ' + r.changed + (r.changed === 1 ? ' row' : ' rows') + '.') + '</p>';
       return '<div class="res"><h3>' + (numbered ? 'Statement ' + r.n + ': ' : '') + r.rows.length + (r.rows.length === 1 ? ' row' : ' rows') + (r.more ? ', and there are more' : '') + '</h3>' + L.table(r.cols, short(r.rows)) + '</div>';
     }).join('');
   }
@@ -170,10 +173,21 @@
     }, { desk: true });
   }
 
+  function openExample() {
+    var m = /^#example=([a-z0-9-]+)$/.exec(location.hash), x = m && Object.prototype.hasOwnProperty.call(EXAMPLES, m[1]) && EXAMPLES[m[1]];
+    if (!x) return;
+    keep(); sample = m[1]; cur = ''; list(); ask(); out.innerHTML = ''; state.textContent = '';
+    edit.value = x.sql; edit.rows = Math.min(24, x.sql.split('\n').length);
+    $('sample-t').textContent = 'Example from the guide: ' + x.title + '. Press Run. Your changes to an example are not saved, and your own query is kept.';
+    $('sample').hidden = false; $('sample').focus();
+  }
+  $('sample-back').onclick = function () { leave(); load(); out.innerHTML = ''; history.replaceState(null, '', location.pathname + location.search); edit.focus(); };
+  window.addEventListener('hashchange', openExample);
+
   run.onclick = go;
   $('clear').onclick = function () { edit.value = ''; keep(); save(); out.innerHTML = ''; edit.focus(); };
   var later; edit.oninput = function () { keep(); clearTimeout(later); later = setTimeout(save, 400); };
   edit.onkeydown = function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!run.disabled) go(); } };
   window.addEventListener('pagehide', save);
-  load(); list(); ask(); tables();
+  load(); list(); ask(); tables(); openExample();
 })();
