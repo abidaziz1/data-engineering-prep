@@ -1,4 +1,5 @@
-/* Writes what a shared link and a search engine read: a title with the site name, the page's own address, preview tags with a picture, and sitemap.xml.
+/* Writes what a shared link and a search engine read: a title with the site name, the page's own address, preview tags with a picture,
+   structured data for the front page and the courses (schema.org ItemList, Course, BreadcrumbList), and sitemap.xml.
      node dev/build-meta.js              writes the tags, the sitemap and robots.txt
      node dev/build-meta.js --pictures   also draws every picture again (needs Playwright)
      node dev/build-meta.js --check      changes nothing, and fails when something is out of date or missing
@@ -29,6 +30,21 @@ function read(html, rel) {
   const suffix = ' | ' + cfg.name, full = plain(t[1].trim()), base = full.endsWith(suffix) ? full.slice(0, -suffix.length) : full;
   return { base, title: base.includes(cfg.name) ? base : base + suffix, desc: plain(d[1]) };
 }
+/* structured data: what the front page lists, and what each course page is. Only facts that the page itself shows. */
+function courses() {
+  const w = {};
+  new Function('window', fs.readFileSync(path.join(root, 'shared/data/library.js'), 'utf8'))(w);
+  return w.LIB.courses.map(c => c.href);
+}
+function facts(rel, m, url) {
+  const list = courses(), who = { '@type': 'Organization', name: cfg.name, url: cfg.site };
+  if (rel === 'index.html') return [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((href, i) => ({ '@type': 'ListItem', position: i + 1, url: address(href) })) }];
+  if (!list.includes(rel)) return [];
+  return [
+    { '@context': 'https://schema.org', '@type': 'Course', name: m.base, description: m.desc, url, inLanguage: 'en', isAccessibleForFree: true, provider: who, offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'USD' } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: cfg.name, item: cfg.site }, { '@type': 'ListItem', position: 2, name: m.base }] }
+  ];
+}
 /* the page with its title and its tags as they should be. Running it twice changes nothing more. */
 function apply(html, rel) {
   if (cfg.skip.includes(rel)) return html;
@@ -42,7 +58,8 @@ function apply(html, rel) {
   og('site_name', esc(cfg.name)); og('url', url);
   og('image', cfg.site + DIR + slug(rel) + '.png'); og('image:width', '1200'); og('image:height', '630'); og('image:alt', esc(m.base));
   tags.push(['meta', 'name="twitter:card" content="summary_large_image"']);
-  const block = START + tags.map(t => '  <' + t[0] + ' ' + t[1] + '>\n').join('') + END;
+  const data = facts(rel, m, url).map(o => '  <script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>\n').join('');
+  const block = START + tags.map(t => '  <' + t[0] + ' ' + t[1] + '>\n').join('') + data + END;
   if (!/\n\s*<\/head>/.test(s)) throw new Error(rel + ' has no </head>');
   return s.replace(/<\/head>/, () => block + '</head>');
 }

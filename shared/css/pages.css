@@ -175,3 +175,6 @@ select.sel{font:700 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border
 .facts dt{font-weight:800}.facts dd{margin:0}
 @media (max-width:560px){.facts{grid-template-columns:1fr;gap:0}.facts dd{margin:0 0 .5rem}}
 .task a{color:var(--blue);font-weight:800}.task p{margin:.2rem 0}.words{margin:.2rem 0 .6rem;font-size:1.08rem}
+
+/* the logo keeps its shape on a narrow screen */
+.top .logo{flex:none;text-decoration:none}

@@ -2,7 +2,10 @@
 
 Guided, press-Next tutorials for data engineering tools, written for junior and senior roles. Each tutorial follows one small company through a real pipeline. Diagrams show the data moving, labs let you try the trade-offs, and interview questions make you say the answers out loud.
 
-No install. No account. No server. Open `index.html` in a browser and press **Next**.
+No install. No account. No server. Open `index.html` in a browser and press **Next**, or use the [live site](https://abidaziz1.github.io/data-engineering-prep/).
+
+- [Data engineering interview questions with sample answers](https://abidaziz1.github.io/data-engineering-prep/interview-questions/): SQL, Python, Spark, Snowflake, Databricks, Airflow and more.
+- Short guides: [why a SQL total is too high after a join](https://abidaziz1.github.io/data-engineering-prep/guides/sql-total-too-high-after-join/) and [why a retried job doubled the data](https://abidaziz1.github.io/data-engineering-prep/guides/job-retry-doubled-data/).
 
 ## Across all tutorials
 

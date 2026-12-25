@@ -461,7 +461,8 @@
         (tasks.length ? '<h3 class="qh">Your tasks in this mission</h3><ul class="evlist">' + tasks.map(function (t) {
           var e = window.EVID.of(A.state, t.id), k = e ? e.s : 'none', w = e ? window.EVID.NAMES[k] + (e.r ? ', reviewed later' : '') : 'Not tried yet';
           return '<li><button type="button" data-go="' + esc(t.id) + '"><b>' + esc(t.title) + '</b><span class="evs ev-' + k + '">' + w + '</span></button></li>';
-        }).join('') + '</ul>' : '') + '</div>';
+        }).join('') + '</ul>' : '') +
+        '<p class="recap-share"><button type="button" class="btn-sm" data-share="">Share this course</button><span class="share-note" role="status"></span></p></div>';
       box.innerHTML = h;
       box.querySelector('.badge').style.setProperty('--bc', got ? s.color || '#FDE68A' : '#E2E8F0');
       Array.prototype.forEach.call(box.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { A.goScene(b.getAttribute('data-go')); }; });

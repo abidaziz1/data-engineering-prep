@@ -1,0 +1,29 @@
+/* Pages that are read from top to bottom: the question lists and the guides (dev/build-pages.js). */
+.read{max-width:52rem}
+.read h1{font-size:2.1rem;line-height:1.15;margin:.2rem 0 .8rem}
+.read h2{margin:2.2rem 0 .8rem}
+.read h3{font-size:1.15rem;line-height:1.35;margin:0 0 .3rem}
+.read .lead{font-size:1.1rem}
+.read a{text-decoration:underline;text-underline-offset:2px}
+.read a.btn,.read .topics a{text-decoration:none}
+.read li{margin:.25rem 0}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:0 .5rem;list-style:none;margin:0 0 .6rem;padding:0;font-size:.9rem;color:var(--ink3)}
+.crumbs li{margin:0}
+.crumbs li+li::before{content:"/";margin-right:.5rem}
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:1.2rem 0 0}
+.topics span{font-weight:800}
+.topics a{border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:.1rem .7rem;font-weight:700;font-size:.95rem}
+.topics small,.qlist small{color:var(--ink3)}
+.qa{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:.9rem 1.1rem;margin:0 0 .9rem;scroll-margin-top:1rem}
+.qa .qmeta{margin:0 0 .5rem;font-size:.9rem;color:var(--ink3)}
+.qa summary{cursor:pointer;font:800 1rem Manrope,sans-serif;color:var(--blue);padding:.3rem 0}
+.qa .h{margin:.9rem 0 .3rem;font:800 .85rem Manrope,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.qa,.qa code{overflow-wrap:anywhere}
+.qa .trap{background:#FEF3C7;border-radius:10px;padding:.4rem .7rem}
+.read code{background:#E2E8F0;border-radius:6px;padding:.05rem .3rem;font-size:.92em}
+.read pre{background:#0B1220;color:#F1F5F9;border-radius:12px;padding:.8rem 1rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.read pre code{background:none;color:inherit;padding:0;font-size:1em;overflow-wrap:normal}
+.read blockquote{margin:.6rem 0;border-left:6px solid var(--green);background:#fff;border-radius:0 12px 12px 0;padding:.2rem 1rem}
+.qlist{padding-left:1.2rem}
+.qlist span{display:block;color:var(--ink3);font-size:.95rem}
+.share-note{font-weight:700;color:var(--green);align-self:center;overflow-wrap:anywhere}

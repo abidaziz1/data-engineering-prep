@@ -82,6 +82,9 @@
     return s;
   }
   var store = read();
+  /* a link from a list of questions can ask for one tutorial: ?course=sql. It is saved only when you start a session. */
+  var asked = (/[?&]course=([a-z0-9-]+)(?:&|$)/.exec(location.search) || [])[1];
+  if (asked && BY.hasOwnProperty(asked)) store.prefs.sel = [asked];
   function save() { LAB.store.set(KEY, store); }
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
   function fmt(n) { return Number(n).toLocaleString('en-US'); }

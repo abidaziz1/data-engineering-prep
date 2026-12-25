@@ -217,6 +217,8 @@
   readSession(); load();
   // A genuine document load remains a page view, even within the same tab session.
   if (!pageSent) { pageSent = true; count({ path: location.pathname.replace(/index\.html$/, '') || '/', title: document.title }); }
+  /* A page that is only read, with data-views-only on <html>, counts its visit and nothing else: it is not the library and not a course. */
+  if (document.documentElement.hasAttribute('data-views-only')) return;
   event('course-opened', tut ? 'Opened ' + tut + ' tutorial' : 'Opened the tutorial library');
   lastActivity = lastTick = now();
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (type) { document.addEventListener(type, activity, { passive: true, capture: true }); });

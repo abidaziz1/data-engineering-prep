@@ -24,6 +24,8 @@ Page views use the canonical page path with `index.html` removed, such as `/data
 
 The interview drill (`/drill/`) and the learning paths (`/paths/`) count as page views and as library reach, like the front page. They send no event of their own: the questions you answer, your grades, the due dates and the progress shown on the front page and on the paths stay in your browser (`dep.drill.v1` and the `dep.<tutorial>.v1` objects) and are never sent.
 
+The reading pages that `dev/build-pages.js` writes (`/interview-questions/` and `/guides/`) count one page view each and send no events. Their **Share** button, and the one on the front page and on the last screen of a mission, copies the address with `utm_source=share` at the end, so you can see how many visits came from shared links. The button itself sends nothing.
+
 Custom events have a bounded path without a leading slash. Examples:
 
 | Event | Definition | Interpretation |

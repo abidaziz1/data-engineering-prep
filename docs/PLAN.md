@@ -1,6 +1,6 @@
 # Second round: the plan
 
-This file says what comes after the first release, in which order, and how far each step is. The first release lives on `claude/first-release-pilot` and stays as it is until people have tried it. Everything below is on `claude/second-round`, which starts from that branch. Nothing here is published.
+This file says what comes after the first release, in which order, and how far each step is. The first release lives on `claude/first-release-pilot` and stays as it is until people have tried it. Everything below was built on `claude/second-round`, which starts from that branch. The second round is published on the live branch (commit 4318135). Work after that waits on `claude/second-round` until it is approved.
 
 ## What I measured first
 

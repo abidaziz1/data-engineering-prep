@@ -37,7 +37,7 @@ jobs:
           python-version: '3.13.18'
       - name: Generated files are up to date
         run: |
-          for g in build-library build-meta build-offline; do echo "== $g"; node dev/$g.js --check; done
+          for g in build-library build-pages build-meta build-offline; do echo "== $g"; node dev/$g.js --check; done
       - name: Tests that need no browser
         if: ${{ !cancelled() }}
         run: |
@@ -74,7 +74,7 @@ jobs:
       - name: Pages, search, links and progress
         run: |
           failed=''
-          for t in library routes search evidence meta offline; do echo "== $t"; node dev/$t-test.js || failed="$failed $t"; done
+          for t in library routes search evidence meta offline reading; do echo "== $t"; node dev/$t-test.js || failed="$failed $t"; done
           [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
       - name: Keyboard, zoom, small screens and axe
         if: ${{ !cancelled() }}

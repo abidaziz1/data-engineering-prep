@@ -143,3 +143,8 @@ html{scroll-padding-top:.6rem;-webkit-text-size-adjust:100%}
 /* on a phone the long descriptions of the catalogue are cut after four lines: the tutorial itself opens with the whole list */
 @media (max-width:760px){.card p{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.act{min-height:3rem}}
 .offlink{margin:1rem auto;text-align:center;font-weight:700}
+
+/* the Share button and its answer */
+.pass{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center}
+.share-note{font-weight:700;color:var(--green);overflow-wrap:anywhere}
+.share-note:empty{display:none}
