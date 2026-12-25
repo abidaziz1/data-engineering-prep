@@ -28,7 +28,7 @@ One line stands out. The library asks for code 116 times and could judge it once
 | 4. Practice terminal | Eight jobs on CSV files and a load log, with `grep`, `sort`, `cut`, `uniq`, `find`, `chmod` and pipes. A typed-in answer is refused, because the same commands must work on a second day's files | About 280 lines compared with real bash (991 checks), and 196 checks of the jobs and the page | Done |
 | 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | `node dev/offline-test.js`: the server is switched off, 72 checks, SQL and Python run, and `--walk` opens all 8,984 screens | Done |
 | 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | `node dev/meta-test.js`: all 43 pages have a title, an address and a picture, and 31 checks pass | Done |
-| 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | `.github/workflows/checks.yml`; see the run on the Actions tab | Added, see below |
+| 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | `.github/workflows/checks.yml`; see the run on the Actions tab | Done |
 | 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | 52 checks in a browser. Every ready answer that is wrong fails on at least one night | Done |
 
 What step 5 added:
@@ -49,6 +49,7 @@ What step 7 added:
 - Four jobs on GitHub: generated files and recordings, the pages, every screen and lab of the 36 tutorials, and diagrams and tables.
 - Writing it turned up a real gap. The sales report's browser check had failed since step 5, and I had not run it then: the test blocked the SQL engine in a way the new service worker could get around. The page itself was fine. The check is fixed, and a second one now covers a failed download with the worker on.
 - Not run on GitHub: the other `verify/*.py` checks, which each need a large setup of their own.
+- The first two runs failed on things my machine hid: a PostgreSQL user name, rows in another order on an older SQLite, and a few diagram labels that a different machine drew wider. The third run passed all nine jobs.
 
 What step 8 added:
 
