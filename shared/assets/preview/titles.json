@@ -31,6 +31,7 @@
  "projects": "Projects: walk through them here, or run them locally",
  "python": "Python for data engineers",
  "quality": "Data quality and governance for data engineers",
+ "retry-case": "The report doubled after a retry",
  "sales-report": "Why is the sales report 18.50 too high?",
  "scala": "Scala for data engineers",
  "shared-analytics": "Analytics and privacy",

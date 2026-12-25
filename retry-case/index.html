@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="A free, short data engineering lesson that runs in your browser. A night job failed, ran again and doubled the sales report. Make the job safe to run again, and prove it.">
+  <title>The report doubled after a retry | Data Engineering Prep</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/assets/favicon.svg">
+  <link rel="stylesheet" href="../shared/css/app.css">
+  <link rel="stylesheet" href="../sales-report/css/case.css">
+  <link rel="stylesheet" href="css/retry.css">
+  <!-- preview: written by dev/build-meta.js -->
+  <link rel="canonical" href="https://abidaziz1.github.io/data-engineering-prep/retry-case/">
+  <meta property="og:title" content="The report doubled after a retry">
+  <meta property="og:description" content="A free, short data engineering lesson that runs in your browser. A night job failed, ran again and doubled the sales report. Make the job safe to run again, and prove it.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Data Engineering Prep">
+  <meta property="og:url" content="https://abidaziz1.github.io/data-engineering-prep/retry-case/">
+  <meta property="og:image" content="https://abidaziz1.github.io/data-engineering-prep/shared/assets/preview/retry-case.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The report doubled after a retry">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /preview -->
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <a class="logo" href="../index.html" title="Back to all tutorials" aria-label="x2, back to all tutorials">x2</a>
+        <span class="brand-t"><b>The retry case</b><small id="crumb"></small></span>
+      </div>
+      <div id="segs" class="segs" aria-label="Progress by mission"></div>
+      <div class="stats">
+        <span class="stat"><b id="xp">0</b> XP<i id="xp-pop" class="xp-pop"></i></span>
+        <span class="stat lvl" id="lvl">Rookie</span>
+        <span class="stat left" id="left"></span>
+        <span class="fs"><button type="button" id="fs-down" aria-label="A-, smaller text">A-</button><button type="button" id="fs-up" aria-label="A+, larger text">A+</button></span>
+        <button type="button" id="menu-btn" class="btn-sm">Map</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="coachcol" aria-label="Coach">
+        <div class="coach">
+          <div id="coach-photo" class="coach-photo"></div>
+          <div class="coach-name">Coach Tomas<small>your guide</small></div>
+        </div>
+        <div id="bubble" class="bubble" aria-live="polite"></div>
+        <div class="hintbox"><span id="hint"></span></div>
+      </aside>
+
+      <section class="stagecol" aria-label="Lesson">
+        <div class="stage-head">
+          <span id="seg-chip" class="seg-chip"></span>
+          <span id="tier-chip" class="tier-chip" style="display:none"></span>
+          <h1 id="stage-title"></h1>
+        </div>
+        <div id="stage-body" class="stage-body"></div>
+      </section>
+    </main>
+
+    <footer class="bar">
+      <button type="button" id="back" class="btn-back">Back</button>
+      <div class="pos" id="pos"></div>
+      <button type="button" id="next" class="btn-next"><span id="next-label">Next</span> <span aria-hidden="true">&rarr;</span></button>
+    </footer>
+  </div>
+  <div id="overlay" class="overlay"></div>
+  <noscript><p style="padding:2rem;font:20px sans-serif">This lesson needs JavaScript. Please enable it and reload.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/real.js"></script>
+  <script src="../shared/js/util.js"></script>
+  <script src="../shared/js/evidence.js"></script>
+  <script src="js/helpers.js"></script>
+  <script src="../shared/js/graph.js"></script>
+  <script src="js/graphs.js"></script>
+  <script src="../shared/js/coach.js"></script>
+  <script src="../sql/js/coach-tomas.js"></script>
+  <script src="../shared/js/term.js"></script>
+  <script src="../shared/js/render1.js"></script>
+  <script src="../shared/js/render2.js"></script>
+  <script src="../shared/js/sql-lab.js"></script>
+  <script src="../shared/js/note.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/words.js"></script>
+  <script src="../shared/js/build.js"></script>
+  <script src="js/content/00-start.js"></script>
+  <script src="js/content/01-see.js"></script>
+  <script src="js/content/02-fix.js"></script>
+  <script src="js/content/03-explain.js"></script>
+  <script src="../shared/js/analytics.js"></script>
+  <script src="../shared/data/checked.js"></script>
+  <script src="../shared/js/app.js"></script>
+  <script src="../shared/js/offline.js"></script>
+</body>
+</html>

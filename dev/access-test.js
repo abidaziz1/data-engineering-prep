@@ -11,11 +11,12 @@ const { serve } = require('./server');
 let AXE = process.env.AXE; if (!AXE) { try { AXE = require.resolve('axe-core/axe.min.js'); } catch (e) { AXE = ''; } }
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL: ' + m); } };
 const PAGES = ['index.html', 'paths/index.html', 'projects/index.html', 'drill/index.html', 'desk/index.html', 'terminal/index.html', 'offline/index.html', 'shared/analytics.html', '404.html'];
+const RETRY = ['welcome:0', 'm1-see:3', 'm1-pick:0', 'm2-load:0', 'm2-clean:0', 'm2-bug:0', 'm3-order:0', 'm3-two:0', 'm3-note:0', 'm3-next:0'];
 const CASE = ['welcome:0', 'm1-see:0', 'm1-see:3', 'm1-pick:0', 'm2-fix:0', 'm2-tempt:0', 'm3-say:0', 'm3-ship:0', 'm4-late:0', 'm4-stores:0', 'm4-unique:0', 'm4-gate:0', 'm5-note:0'];
 
 (async () => {
   const s = await serve(), b = await chromium.launch(), known = new Set((fs.readdirSync(__dirname + '/../sales-report/js/content').map(f => fs.readFileSync(__dirname + '/../sales-report/js/content/' + f, 'utf8')).join('').match(/id: '[^']+'/g) || []).map(x => x.slice(5, -1)));
-  const list = PAGES.concat(CASE.filter(f => f === 'welcome:0' || known.has(f.split(':')[0])).map(f => 'sales-report/index.html?path=all#' + f)).concat(['sql/index.html?path=junior#m3-bug-leftwhere:0', 'sql/index.html?path=junior#m3-fan-lab:0', 'project-elt/index.html?path=junior#m4-pack:0']);
+  const list = PAGES.concat(CASE.filter(f => f === 'welcome:0' || known.has(f.split(':')[0])).map(f => 'sales-report/index.html?path=all#' + f)).concat(RETRY.map(f => 'retry-case/index.html?path=all#' + f)).concat(['sql/index.html?path=junior#m3-bug-leftwhere:0', 'sql/index.html?path=junior#m3-fan-lab:0', 'project-elt/index.html?path=junior#m4-pack:0']);
   console.log(list.length + ' screens, axe: ' + (AXE ? 'yes' : 'NOT FOUND, so its rules are not checked'));
   const overflow = page => page.evaluate(() => {
     const over = document.documentElement.scrollWidth - innerWidth, out = []; if (over <= 0) return '';

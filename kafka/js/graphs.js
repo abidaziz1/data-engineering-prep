@@ -64,7 +64,7 @@
       ['x_sch', 0, 1.8, 'Schemas', 'what records mean', 'air', 'pill', { w: 165, h: 56 }],
       ['x_sec', 0.84, 1.8, 'Security', 'logins and ACLs', 'ci', 'pill', { w: 165, h: 56 }],
       ['x_mon', 1.68, 1.8, 'Monitoring', 'lag, ISR, disks', 'mon', 'pill', { w: 165, h: 56 }],
-      ['x_test', 2.52, 1.8, 'Tests', 'pytest, a real broker', 'qual', 'pill', { w: 165, h: 56 }],
+      ['x_test', 2.52, 1.8, 'Tests', 'pytest, real broker', 'qual', 'pill', { w: 165, h: 56 }],
       ['x_cost', 3.36, 1.8, 'Retention', 'disks times days', 'snap', 'pill', { w: 165, h: 56 }]
     ],
     edges: [
@@ -463,7 +463,7 @@
     label: 'Running a cluster. Metrics from the brokers, such as under-replicated partitions, offline partitions and consumer lag, feed alerts. The routine work is a rolling restart for upgrades, moving partitions to a new broker, quotas for noisy clients, and a copy of the data in another cluster for disasters.',
     nodes: [
       ['o_met', 0, 0, 'Metrics', 'JMX from every broker', 'mon'],
-      ['o_alert', 1, 0, 'Alerts', 'under-replicated, offline, lag', 'qual'],
+      ['o_alert', 1, 0, 'Alerts', 'under-replicated, offline', 'qual'],
       ['o_roll', 2, 0, 'Rolling restart', 'one broker at a time', 'stg'],
       ['o_move', 3, 0, 'Move partitions', 'to a new broker', 'int'],
       ['o_quota', 3, 1, 'Quotas', 'bytes per second per client', 'ci'],

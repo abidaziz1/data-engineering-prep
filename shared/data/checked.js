@@ -5,6 +5,7 @@
    docs  { on, what, left }: a check against the vendor's own pages, with its date. Leave it out when nobody has done one.
    dev/evidence-test.js checks that every course has an entry and that each version is in the recording or the README. */
 window.CHECKED = {
+  'retry-case': { on: '2026-12-25', ran: 'Every statement ran on DuckDB 2.0.1, SQLite 3.53.1 and PostgreSQL 16.15. Two jobs at the same moment ran on PostgreSQL. The SQL you type runs in your browser on SQLite (sql.js 1.17.0).', not: 'No scheduler and no cloud warehouse. The times of day are part of the story.' },
   'sales-report': { on: '2026-12-25', ran: 'Every query ran on DuckDB 2.0.1, SQLite 3.53.1 and PostgreSQL 16.15. The SQL you type runs in your browser on SQLite (sql.js 1.17.0).', not: 'No cloud warehouse and no dashboard tool.' },
   snowflake: { on: '', ran: 'The standard SQL (joins, windows, QUALIFY, JSON paths, merges) ran on DuckDB.', stand: 'DuckDB stands in for Snowflake.', not: 'Snowflake. Warehouses, stages, pipes, Time Travel, policies and tasks show example output.' },
   'snowflake-dbt': { on: '2026-11-13', ran: 'dbt Core 1.12.6 with dbt-snowflake 1.12.5 wrote every SQL statement on screen.', stand: 'A small stand-in answers in place of a Snowflake account.', not: 'Snowflake. Results, timings and credits are examples.' },

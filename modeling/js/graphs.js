@@ -26,7 +26,7 @@
     ],
     tags: [
       { id: 'tg_grain', x: 230, y: 40, t: 'the grain: one sentence', c: 'stg' },
-      { id: 'tg_keys', x: 540, y: 356, t: 'a key for each dimension', c: 'ing' },
+      { id: 'tg_keys', x: 540, y: 372, t: 'a key for each dimension', c: 'ing' },
       { id: 'tg_add', x: 20, y: 300, t: 'add up the measures', c: 'src' }
     ]
   };

@@ -48,11 +48,12 @@ jobs:
         run: |
           courses=$(node -e "global.window={};require('./shared/data/library.js');console.log(window.LIB.courses.map(c=>c.href.split('/')[0]).join(' '))")
           for c in $courses; do echo "== $c"; node dev/lint-content.js "$c"; done
-      - name: The sales report case and the SQL desk still match the engines
+      - name: The two cases and the SQL desk still match the engines
         if: ${{ !cancelled() }}
         run: |
           python -m pip install -q -r sales-report/verify/requirements.txt
           python -B sales-report/verify/capture_sales.py --check   # DuckDB, SQLite and PostgreSQL
+          python -B retry-case/verify/capture_retry.py --check     # the same three, and two jobs at once on PostgreSQL
           python -B dev/build_desk.py --check
 
   pages:
@@ -84,6 +85,7 @@ jobs:
           failed=''
           for t in practice python-rounds desk terminal; do echo "== $t"; node dev/$t-test.js || failed="$failed $t"; done
           node sales-report/verify/check_browser.js || failed="$failed sales-report"
+          node retry-case/verify/check_browser.js || failed="$failed retry-case"
           [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
       - name: Visit counting sends nothing private
         if: ${{ !cancelled() }}

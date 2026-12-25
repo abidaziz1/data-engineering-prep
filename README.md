@@ -8,7 +8,7 @@ No install. No account. No server. Open `index.html` in a browser and press **Ne
 
 Five things sit above the tutorials. None of them needs a server, and what they know about you stays in your browser.
 
-- **Start with a real problem.** The front page opens with a short case: [Why is the sales report 18.50 too high?](sales-report/index.html) You find an order that counts twice, fix the total without code, then in SQL that runs in your browser. Four entries follow: I am new, I use spreadsheets or SQL, I build pipelines, I have an interview.
+- **Start with a real problem.** The front page opens with a short case: [Why is the sales report 18.50 too high?](sales-report/index.html) You find an order that counts twice, fix the total without code, then in SQL that runs in your browser. A second case, [The report doubled after a retry](retry-case/index.html), is about a job that ran two times. Four entries follow: I am new, I use spreadsheets or SQL, I build pipelines, I have an interview.
 - **Search by problem.** Type `duplicate rows`, `my dashboard is wrong` or an error message. The search looks through titles, missions, plain-language words, symptoms and errors, and says why each result fits, how long it takes and what you need. What you type stays on your device.
 - **See what you have shown.** A card says how much of a path you viewed and how many tasks you solved. Each task is Tried, Solved with help, Solved independently or Reviewed later. Watching is worth something, and it is not the same as solving, so a recap gives its badge only when the tasks of the mission are solved. One box brings you back to where you stopped, and one to a task that you have not solved yet.
 - **Keep your progress.** Save it to a file and load the file in another browser. The file has a version, and adding it never removes a better result.
@@ -30,6 +30,7 @@ Five things sit above the tutorials. None of them needs a server, and what they 
 | Tutorial | Status | Folder |
 | --- | --- | --- |
 | **Why is the sales report 18.50 too high?** A first case, about 25 minutes | Ready. 5 missions, 3 paths, SQL that you type and run in the browser on SQLite, answers judged by their rows on changed data, every query recorded on DuckDB, SQLite and PostgreSQL 16 | [`sales-report/`](sales-report/README.md) |
+| **The report doubled after a retry**: a second case, about 15 minutes | Ready. 3 missions, 3 paths. You make a load safe to run again with SQL in your browser, judged on a retry, a correction and a failed run. Recorded on DuckDB, SQLite and PostgreSQL 16, with two jobs at once on PostgreSQL | [`retry-case/`](retry-case/README.md) |
 | **Snowflake**: from first query to production | Ready. 13 missions, 3 paths | [`snowflake/`](snowflake/README.md) |
 | **dbt**: from first model to production | Ready. 13 missions, 3 paths, every output recorded from a real run | [`dbt/`](dbt/README.md) |
 | **Snowflake and dbt together**: one pipeline, end to end | Ready. 10 missions, 3 paths, 4 labs, 1 coding round, every statement dbt sends was recorded. The coding round is an incremental model that survives late data: real dbt-core on DuckDB ran the solution and seven wrong models through ten checks. Nothing ran on Snowflake, and the screens say so | [`snowflake-dbt/`](snowflake-dbt/README.md) |

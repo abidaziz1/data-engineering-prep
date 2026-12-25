@@ -58,7 +58,7 @@ const SHORT = {
   databricks: 'Databricks', 'snowflake-dbt': 'Snowflake and dbt', ai: 'AI and agents',
   'project-elt': 'Project: ELT pipeline', 'project-lakehouse': 'Project: lakehouse', 'project-cdc': 'Project: CDC pipeline'
 };
-const PRACTICE = { 'sales-report': 'm2-fix', sql: 'm3-fan-lab', dbt: 'm4-fanout' };
+const PRACTICE = { 'sales-report': 'm2-fix', 'retry-case': 'm2-load', sql: 'm3-fan-lab', dbt: 'm4-fanout' };
 const shortName = o => SHORT[o.id] || o.title.replace(/^Apache /, '').replace(/ for data engineers.*$/, '').replace(/: .*$/, '');
 
 const files = {};          // relative path -> text

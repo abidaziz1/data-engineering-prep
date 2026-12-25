@@ -118,6 +118,8 @@ def build():
             sys.exit('%s: DuckDB and SQLite do not agree\n  %s\n  %s' % (qid, a, b))
         if not a:
             sys.exit(qid + ': the answer has no rows')
+        if not ordered:                 # the engine may return these in any order, so the file holds them sorted
+            a = sorted(a, key=lambda r: [(v is None, '' if v is None else v) for v in r])
         questions.append({'id': qid, 'level': level, 'title': title, 'ask': ask, 'cols': cols, 'ordered': ordered, 'sql': ref, 'hint': hint, 'want': a})
     meta = {'duckdb': duckdb.__version__, 'sqlite': sqlite3.sqlite_version}
     lines = ['/* Written by dev/build_desk.py. Do not edit: the tables come from sql/verify/brewdata.py, and the expected rows from DuckDB and SQLite. */',
@@ -135,7 +137,9 @@ if '--check' in sys.argv:
     old = target.read_text(encoding='utf-8') if target.exists() else ''
     strip = lambda s: [line for line in s.split('\n') if not line.startswith('  meta:')]
     if strip(old) != strip(text):
-        sys.exit('STALE: desk/data.js. Run python3 dev/build_desk.py')
+        was, now = strip(old), strip(text)
+        at = next((i for i, (a, b) in enumerate(zip(was, now)) if a != b), min(len(was), len(now)))
+        sys.exit('STALE: desk/data.js. Run python3 dev/build_desk.py\n  the file says:   %s\n  the engines say: %s' % (was[at:at + 1], now[at:at + 1]))
     print('desk data is current: %d tables, %d questions' % (tables, questions))
 else:
     target.write_text(text, encoding='utf-8')

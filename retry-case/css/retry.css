@@ -1,0 +1,12 @@
+/* The retry case. The layout, the tables and the big numbers come from sales-report/css/case.css. */
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.run{border:3px dashed var(--ink);border-radius:14px;background:#F8FAFC;padding:.5rem .8rem}
+.run.on{border-style:solid;background:#fff;box-shadow:0 3px 0 var(--ink)}
+.run h3{margin:0 0 .2rem;font:800 1.02rem Manrope,sans-serif}
+.run ul{margin:.2rem 0 0;padding-left:1.1rem;font-weight:600}
+.run li.no{color:#991B1B;font-weight:800}
+.nights{display:flex;flex-direction:column;gap:.5rem;margin:0;padding:0;list-style:none}
+.nights li{border:3px solid var(--ink);border-radius:12px;padding:.45rem .8rem;background:#DCFCE7}
+.nights li.bad{background:#FEE2E2}
+.nights b{font-weight:800}
+.nights p{margin:.15rem 0 0;font-weight:600}

@@ -29,7 +29,7 @@ One line stands out. The library asks for code 116 times and could judge it once
 | 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | `node dev/offline-test.js`: the server is switched off, 72 checks, SQL and Python run, and `--walk` opens all 8,984 screens | Done |
 | 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | `node dev/meta-test.js`: all 43 pages have a title, an address and a picture, and 31 checks pass | Done |
 | 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | `.github/workflows/checks.yml`; see the run on the Actions tab | Added, see below |
-| 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | Recorded on three engines, like the first case | Planned |
+| 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | 52 checks in a browser. Every ready answer that is wrong fails on at least one night | Done |
 
 What step 5 added:
 
@@ -46,9 +46,15 @@ What step 6 added:
 
 What step 7 added:
 
-- Four jobs on GitHub: generated files and recordings, the pages, every screen and lab of the 35 tutorials, and diagrams and tables.
+- Four jobs on GitHub: generated files and recordings, the pages, every screen and lab of the 36 tutorials, and diagrams and tables.
 - Writing it turned up a real gap. The sales report's browser check had failed since step 5, and I had not run it then: the test blocked the SQL engine in a way the new service worker could get around. The page itself was fine. The check is fixed, and a second one now covers a failed download with the worker on.
 - Not run on GitHub: the other `verify/*.py` checks, which each need a large setup of their own.
+
+What step 8 added:
+
+- `retry-case/`: a job wrote nine rows, failed on its last step and ran again. You choose how it should write, then fix it in SQL. Your statements run on a first run, a retry, a correction and a refused row.
+- Recording it showed something worth teaching: two copies of the "safe" job at the same moment still give 18 rows and 254.00 on PostgreSQL. A lock, or one run at a time, gives 9 rows.
+- No person has tried it yet. The plan was to watch people finish the first case before building a second one. I built it on your request to keep going, and its wording will need their correction too.
 
 Also done between steps 3 and 4: the mission map fits a 320 pixel screen, the terminal buttons wrap with large text, and a mission that has only reading screens gives a "Reading badge" instead of a "Practice badge".
 

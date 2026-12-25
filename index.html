@@ -63,6 +63,7 @@
           </ol></details>
         <details class="entry"><summary><b>I build pipelines</b><span>Go straight to a failure, with logs, tables and tests</span></summary>
           <ul>
+            <li><a href="retry-case/index.html?path=senior#m1-see:0">A doubled report.</a> A job failed, ran again and every order counts twice. Make it safe to retry.</li>
             <li><a href="project-elt/index.html?path=senior#m3-inc:0">A failed run.</a> The daily run is red and the tables are a day old. Read the log and recover.</li>
             <li><a href="aws/index.html?path=senior#m5-inc:0">A cost surprise.</a> The Athena bill went from $60 to $7,200.</li>
             <li><a href="kafka/index.html?path=senior#m11-inc:0">A schema change.</a> The dashboard shows a drop in revenue, and nothing failed.</li>
@@ -94,6 +95,13 @@
     <nav class="jump" aria-label="Jump to a topic"><a href="#start">Start here</a><a href="#cloud">Cloud</a><a href="#warehouse">Lakehouse and warehouse</a><a href="#engines">Big data engines</a><a href="#pipelines">Pipelines</a><a href="#design">Design and quality</a><a href="#ai">AI</a><a href="#languages">Languages</a><a href="#infrastructure">Infrastructure</a><a href="#databases">Databases</a><a href="#bi">Business intelligence</a><a href="#projects">Projects</a><a href="#progress">Your progress</a></nav>
     <h3 class="cat" id="start">Start here</h3>
     <div class="grid">
+      <a class="card ready" href="retry-case/index.html">
+        <span class="chip ready">New</span>
+        <h3>The report doubled after a retry</h3>
+        <p>A night job wrote its rows, failed on its last step and ran again. Choose a safe way to write and watch it on three bad nights, then fix the job with real SQL in your browser and get the right total out of the doubled rows. You finish with two copies of the job that run at the same moment. The expected rows were recorded on DuckDB, PostgreSQL and SQLite.</p>
+        <div class="paths"><span>Quick path about 15 minutes</span><span>Senior path about 20 minutes</span></div>
+        <span class="go">Open the case &rarr;</span>
+      </a>
       <a class="card ready" href="sales-report/index.html">
         <span class="chip ready">New</span>
         <h3>Why is the sales report 18.50 too high?</h3>

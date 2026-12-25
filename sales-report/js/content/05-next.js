@@ -16,7 +16,7 @@
             { t: 'Project: load, test and publish', href: '../project-elt/index.html', d: 'A full pipeline for Brewline, with checks that stop a bad day. Read it here, or run it on your computer.', m: 'About one hour to read. Python for the local run.' }
           ] },
           { h: 'A different sign, a different cause', items: [
-            { t: 'The total is exactly double', href: '../airflow/index.html?path=junior#m4-w-idem:0', d: 'A load failed and ran again. The lab shows which loads are safe to repeat.', m: '5 minutes. No install.' },
+            { t: 'The total is exactly double', href: '../retry-case/index.html?path=junior#m1-see:0', d: 'A load failed and ran again. See both runs, then make the job safe to repeat.', m: '5 minutes. No code to start.' },
             { t: 'A deleted order comes back', href: '../project-cdc/index.html?path=senior#m2-bug3:0', d: 'An old update arrives after the deletion. Find the line that lets it in.', m: '5 minutes. For people who build pipelines.' },
             { t: 'One query, a large bill', href: '../gcp/index.html?path=junior#m5-bytes:0', d: 'A cloud query reads far more than it needs. The lab counts the bytes. No account needed.', m: '5 minutes. No cloud account.' }
           ] }
