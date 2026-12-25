@@ -1,7 +1,8 @@
 // Walk every frame of a tutorial on one path and report: console errors, failed requests,
 // horizontal overflow, text below the size thresholds, stray "undefined" / "NaN", and markup shown as text
 // (an HTML tag, a `code` pair or a **bold** pair outside code blocks: a string that skipped the formatter or was escaped by it,
-// and an empty inline quote: a lesson that quotes a recorded line that was not found).
+// and an empty inline quote: a lesson that quotes a recorded line that was not found),
+// and a part of a lesson that a shared style tore out of its place (position: fixed inside the lesson).
 // Run: node dev/smoke.js snowflake [--path all] [--width 1440] [--height 900] [--file] [--shots dir] [--ids a,b]
 //   --file   open via file:// (default is a local http server, which also proves relative paths)
 //   --shots  save a screenshot of every frame whose scene id is in --ids (or every frame if no --ids)
@@ -45,7 +46,7 @@ function serve() {
   await page.goto(url); await page.waitForTimeout(500);
   if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
 
-  const small = {}, overflow = [], stray = [], markup = {};
+  const small = {}, overflow = [], stray = [], markup = {}, torn = {};
   let n = 0;
   for (let g = 0; g < 4000; g++) {
     const res = await page.evaluate(() => {
@@ -73,11 +74,13 @@ function serve() {
       for (let nd = walker.nextNode(); nd; nd = walker.nextNode()) { const el = nd.parentElement; if (el && !el.closest(SKIP) && el.getClientRects().length) parts.push(nd.nodeValue); }
       const mk = parts.join(' ').match(/.{0,40}(<\/?(?:code|b|strong|em|i|span|div|p|br|mark|ul|li|small|kbd)(?:\s[^<>]*)?>|\*\*[^*\s][^*\n]{0,80}\*\*|`[^`\n]{0,120}`).{0,40}/);
       const emptyQuote = Array.from(document.querySelectorAll('code')).some(c => !c.closest('pre') && c.getClientRects().length && !c.textContent.trim());
-      return { out, label: document.querySelector('#next-label').textContent, overflow: de.scrollWidth > de.clientWidth + 1, bad: bad && bad[0], markup: mk ? mk[0].replace(/\s+/g, ' ') : (emptyQuote ? 'an empty inline quote' : null), key: (window.LAB && LAB.app && LAB.app.state.frame) || '' };
+      const torn = Array.from(document.querySelectorAll('#stage-body *')).filter(e => getComputedStyle(e).position === 'fixed').map(e => e.tagName.toLowerCase() + '.' + (e.getAttribute('class') || '').trim().split(/\s+/).join('.'));
+      return { out, torn, label: document.querySelector('#next-label').textContent, overflow: de.scrollWidth > de.clientWidth + 1, bad: bad && bad[0], markup: mk ? mk[0].replace(/\s+/g, ' ') : (emptyQuote ? 'an empty inline quote' : null), key: (window.LAB && LAB.app && LAB.app.state.frame) || '' };
     });
     n++;
     res.out.forEach(([k, fs, t]) => { const key = k + ' @' + fs.toFixed(1); (small[key] = small[key] || { n: 0, ex: t, at: res.key }).n++; });
     if (res.overflow) overflow.push(res.key);
+    res.torn.forEach(k => { torn[k] = torn[k] || res.key; });
     if (res.bad) stray.push(res.key + ' -> ' + res.bad);
     if (res.markup) { const id = res.key.split(':')[0]; if (!markup[id]) markup[id] = res.key + ' -> ' + res.markup; }
     if (shotsDir && (!shotIds.length || shotIds.includes(res.key.split(':')[0]))) await page.screenshot({ path: path.join(shotsDir, res.key.replace(/[^A-Za-z0-9_.-]/g, '_') + '.png') });
@@ -91,10 +94,12 @@ function serve() {
   console.log(stray.length ? 'STRAY TEXT:\n  ' + stray.join('\n  ') : 'no stray undefined / NaN text');
   const mkeys = Object.keys(markup);
   console.log(mkeys.length ? 'MARKUP SHOWN AS TEXT:\n  ' + mkeys.map(k => markup[k]).join('\n  ') : 'no markup shown as text');
+  const tkeys = Object.keys(torn);
+  console.log(tkeys.length ? 'OUT OF PLACE:\n  ' + tkeys.map(k => k + ' at ' + torn[k]).join('\n  ') : 'nothing out of its place');
   const keys = Object.keys(small);
   if (keys.length) { console.log('SMALL TEXT:'); keys.sort((a, b) => small[b].n - small[a].n).forEach(k => console.log('  ' + String(small[k].n).padStart(4), k, ' e.g.', JSON.stringify(small[k].ex), 'at', small[k].at)); }
   else console.log('no text below the thresholds');
   await browser.close();
   if (srv) srv.close();
-  process.exit(errors.length || failed.length || overflow.length || stray.length || mkeys.length || keys.length ? 1 : 0);
+  process.exit(errors.length || failed.length || overflow.length || stray.length || mkeys.length || tkeys.length || keys.length ? 1 : 0);
 })();

@@ -546,8 +546,8 @@ a.logo:hover{background:#1E293B}
 /* ---------- repairs of the first-release pilot ---------- */
 /* a control that takes the focus must not sit under the header or the Next bar */
 html{scroll-padding-top:5.5rem;scroll-padding-bottom:7rem}
-.skip{position:fixed;left:.6rem;top:-6rem;z-index:50;background:var(--ink);color:#fff;border-radius:0 0 12px 12px;padding:.6rem 1rem;font:800 1rem Manrope,sans-serif}
-.skip:focus{top:0}
+a.skip{position:fixed;left:.6rem;top:-6rem;z-index:50;background:var(--ink);color:#fff;border-radius:0 0 12px 12px;padding:.6rem 1rem;font:800 1rem Manrope,sans-serif}
+a.skip:focus{top:0}
 #stage-body:focus{outline:none}
 /* a mission in the bar can be pressed a little above and below it. The Map button does the same with large rows */
 .seg::after{content:"";position:absolute;inset:-8px 0}

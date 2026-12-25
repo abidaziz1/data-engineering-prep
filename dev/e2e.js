@@ -30,7 +30,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   page.on('dialog', d => d.accept());
   await page.addInitScript(([k]) => { if (!sessionStorage.getItem('e2e-init')) { try { localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) {} sessionStorage.setItem('e2e-init', '1'); } }, [storageKey]);
-  await page.goto(url); await page.waitForTimeout(400);
+  /* ready: the app has started and drew a screen. A fixed wait alone fails on a busy machine */
+  const ready = () => page.waitForFunction(() => window.LAB && LAB.app && LAB.app.state && document.querySelector('#stage-body > *'), null, { timeout: 30000 });
+  await page.goto(url); await ready(); await page.waitForTimeout(400);
 
   const S = await page.evaluate(() => LAB.chapters.flatMap(c => c.scenes.map(s => ({
     id: s.id, type: s.type, ch: c.id, n: LAB.R[s.type].steps(s), ok: s.ok, nopts: (s.opts || []).length, bad: s.bad == null ? null : [].concat(s.bad), pick: s.pick, best: s.best,
@@ -1807,7 +1809,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
   // persistence
   const midScene = S.find(x => x.ch === 'm3' && x.n >= 3);
   await go(midScene.id + ':2'); const keyBefore = (await state()).frame; const xpBefore = (await state()).xp;
-  await page.reload(); await page.waitForTimeout(400);
+  await page.reload(); await ready(); await page.waitForTimeout(400);
   ok((await state()).frame === keyBefore && (await state()).xp === xpBefore, 'progress survives a reload');
   // reset
   await page.click('#menu-btn'); await page.click('[data-m="reset"]'); await page.waitForTimeout(600);
