@@ -372,6 +372,7 @@ npx playwright install chromium
 ```bash
 node dev/lint-content.js snowflake        # ids, tiers, code line ranges, diagram references, writing rules
 node dev/smoke.js snowflake --path all    # walks every frame: errors, overflow, text size, stray undefined, markup shown as text
+node dev/style-diff.js ../old-version sql # compares how two versions draw the same lessons. Run it after a change in shared/css
 node dev/e2e.js snowflake                 # clicks every interactive element and asserts the result
 node dev/stats.js snowflake               # minutes per mission and path, content counts
 npm run diagrams                          # every diagram of every tutorial: node and tag text fit inside their boxes, no tag covers a title or an arrow number, and the number on a lit arrow never runs ahead of the "Step N." in the speech bubble

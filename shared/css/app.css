@@ -570,8 +570,8 @@ button.ln.bugline{background:#FECACA}
 .evlist{list-style:none;margin:.4rem 0 1rem;padding:0;display:grid;gap:.45rem}
 .evlist button{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;justify-content:space-between;width:100%;text-align:left;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:.5rem .8rem;font:600 .95rem 'DM Sans',sans-serif}
 .evlist button:hover{background:var(--blue-bg)}
-.evs{font:800 .82rem Manrope,sans-serif;border-radius:8px;padding:.15rem .55rem;border:2px solid var(--ink);background:#fff}
-.evs.ev-solo{background:#BBF7D0}.evs.ev-help{background:#FEF08A}.evs.ev-tried{background:#FED7AA}
+span.evs{font:800 .82rem Manrope,sans-serif;border-radius:8px;padding:.15rem .55rem;border:2px solid var(--ink);background:#fff}
+span.evs.ev-solo{background:#BBF7D0}span.evs.ev-help{background:#FEF08A}span.evs.ev-tried{background:#FED7AA}
 .badge.locked svg{opacity:.75}
 .mh3{margin:1.1rem 0 .3rem;font-size:1.1rem}
 @media (max-width:480px){.path-chip{order:5}.scorebig{flex-wrap:wrap}}
