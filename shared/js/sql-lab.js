@@ -315,7 +315,7 @@
     function pair(c, k) {
       var one = T.expect[k].length === 1 && T.cols.length === 1, dec = money[0] === false ? false : money[0] === true || money[0];
       if (one && c.rows.length === 1 && c.rows[0].length === 1) return '<div class="lab-out"><div class="big ' + (c.ok ? 'good' : 'bad') + '"><b>' + esc(cell(c.rows[0][0], round ? dec : true)) + '</b><span>your answer</span></div><div class="big"><b>' + esc(cell(T.expect[k][0][0], round ? dec : true)) + '</b><span>expected</span></div></div>';
-      return '<div class="sl-pair' + (T.cols.length > 3 ? ' wide' : '') + '"><div><h4>' + (change ? 'Your table' : 'Your rows') + '</h4>' + table(c.cols || T.cols, c.rows, c.extra, 'extra', c.width ? money : null, c.width ? bool : null) + (c.more ? '<p class="sl-none">And more. The lab stops after ' + MAX_ROWS + ' rows. A join without ON is the usual cause.</p>' : '') + '</div><div><h4>' + (change ? 'Expected table' : 'Expected rows') + '</h4>' + table(T.cols, T.expect[k], c.missing, 'missing', money, bool) + '</div></div>';
+      return '<div class="sl-pair' + (T.cols.length > 3 || T.cols.join('').length > 27 ? ' wide' : '') + '"><div><h4>' + (change ? 'Your table' : 'Your rows') + '</h4>' + table(c.cols || T.cols, c.rows, c.extra, 'extra', c.width ? money : null, c.width ? bool : null) + (c.more ? '<p class="sl-none">And more. The lab stops after ' + MAX_ROWS + ' rows. A join without ON is the usual cause.</p>' : '') + '</div><div><h4>' + (change ? 'Expected table' : 'Expected rows') + '</h4>' + table(T.cols, T.expect[k], c.missing, 'missing', money, bool) + '</div></div>';
     }
     /* what went wrong on one version of the tables, in words */
     function reason(c, base) {

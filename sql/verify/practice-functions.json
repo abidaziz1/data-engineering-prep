@@ -94,5 +94,9 @@
 ["SELECT status, count(*) FROM orders GROUP BY status UNION ALL SELECT channel, count(*) FROM orders GROUP BY store_id","column \"orders.channel\" must appear in the GROUP BY clause or be used in an aggregate function"],
 ["SELECT coalesce(c.tier, 'none') AS tier, count(*) FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id GROUP BY coalesce(c.tier, 'none')",""],
 ["SELECT customer_id, count(*) FROM orders GROUP BY customer_id HAVING count(*) > 1 ORDER BY count(*) DESC, customer_id LIMIT 3",""]
+],
+"merge_dup":[
+["2.0.1","57.50","no error",["57.50"]],
+["2.0.1","58.00","no error",["58.00"]]
 ]
 }

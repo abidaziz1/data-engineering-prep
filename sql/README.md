@@ -21,36 +21,37 @@ The stand-ins and limits, said again where they matter:
 - **The plans depend on settings that I chose so that they repeat.** PostgreSQL ran with parallel workers and JIT off, autovacuum off on the three big tables, a statistics target of 1,000 and an explicit `ANALYZE`. DuckDB ran with one thread and UTC. The plan lessons use 30,000 orders, 3,000 customers and 90,000 order lines made by arithmetic, so the three engines hold the same rows. Your server has other settings and other data, so read the plan on yours.
 - **The plan texts are shortened.** The recorder reduces a DuckDB plan tree to the operators that do work. SQLite shows `EXPLAIN QUERY PLAN`. PostgreSQL shows `EXPLAIN (ANALYZE, TIMING OFF, SUMMARY OFF)`, with `BUFFERS` in the lesson that counts pages, and with the cost numbers replaced by the estimated row count.
 - **The 15 labs show what ran, with one exception.** Fourteen read recorded tables, plans and transcripts and let you choose which one to look at. The frame lab applies the frame rule in JavaScript and shows its own sums, because you can set a frame in 27 ways and click any of ten rows. That rule is a stand-in. The page compares it with the sums that DuckDB, PostgreSQL and SQLite returned for all 27 settings, and the lint fails when one differs. A second program recomputes every lab from the raw rows (see "How it was checked").
+- **The editor in the coding rounds runs SQLite and nothing else.** You type SQL, and SQLite 3.54.1 runs it inside your browser ([sql.js](https://github.com/sql-js/sql.js) 1.17.0, in a worker). Nothing that you type leaves the page. The expected rows were recorded on DuckDB 2.0.1, PostgreSQL 16.15 and SQLite 3.53.1, and the three gave the same rows. SQLite is more forgiving than PostgreSQL, so the page adds a note when PostgreSQL refuses what you wrote, for example a column that is missing from GROUP BY. The page adds two functions that SQLite lacks, `date_diff` and `split_part`.
 - **The data are made up.** Twelve orders, eight customers, one guest order with no customer, and customers with a missing email, country or tier, so that NULL has something to do. The same script creates them on all three engines.
 
 ## Pick a path
 
 | Path | Frames | Time | For |
 | --- | --- | --- | --- |
-| **Junior** | 735 | about 7.5 hours | Starting out, or interviewing for a junior data engineer role |
-| **Senior** | 1,312 | about 14 hours | Everything in Junior, plus plans, transactions, modelling and the design decisions that seniors own |
-| **Everything** | 1,420 | about 15.5 hours | Adds the newest features and the deepest follow-up questions |
+| **Junior** | 735 | about 8.5 hours | Starting out, or interviewing for a junior data engineer role |
+| **Senior** | 1,312 | about 16 hours | Everything in Junior, plus plans, transactions, modelling and the design decisions that seniors own |
+| **Everything** | 1,420 | about 17 hours | Adds the newest features and the deepest follow-up questions |
 
-Times are estimates from reading and speaking each step, and they include saying the interview answers out loud. Switch paths at any time from the **Map** button.
+Times are estimates from reading and speaking each step, and they include saying the interview answers out loud and five minutes for each coding round that you type. Switch paths at any time from the **Map** button.
 
 ## The missions
 
 | # | Mission | Junior | Senior | Everything |
 | --- | --- | --- | --- | --- |
-| 1 | The map: how a query runs | 27 min | 42 min | 43 min |
-| 2 | SELECT, filters and NULL | 41 min | 51 min | 54 min |
-| 3 | Joins, fan-out and grain | 39 min | 54 min | 56 min |
-| 4 | Aggregation | 25 min | 47 min | 51 min |
-| 5 | Subqueries, CTEs and recursion | 29 min | 55 min | 64 min |
-| 6 | Window functions | 31 min | 60 min | 64 min |
-| 7 | Dates, strings and JSON | 23 min | 56 min | 63 min |
-| 8 | Patterns | 24 min | 57 min | 62 min |
-| 9 | Changing data | 21 min | 51 min | 56 min |
-| 10 | Transactions and locks | 18 min | 46 min | 52 min |
-| 11 | Indexes and plans | 22 min | 53 min | 55 min |
-| 12 | Modelling for analytics | 24 min | 47 min | 52 min |
-| 13 | Dialects and data quality | 32 min | 55 min | 58 min |
-| 14 | Boss round and cheat sheet | 90 min | 154 min | 178 min |
+| 1 | The map: how a query runs | 30 min | 45 min | 46 min |
+| 2 | SELECT, filters and NULL | 43 min | 57 min | 59 min |
+| 3 | Joins, fan-out and grain | 41 min | 60 min | 61 min |
+| 4 | Aggregation | 28 min | 55 min | 59 min |
+| 5 | Subqueries, CTEs and recursion | 31 min | 63 min | 72 min |
+| 6 | Window functions | 33 min | 68 min | 72 min |
+| 7 | Dates, strings and JSON | 28 min | 62 min | 68 min |
+| 8 | Patterns | 32 min | 70 min | 75 min |
+| 9 | Changing data | 24 min | 59 min | 64 min |
+| 10 | Transactions and locks | 23 min | 52 min | 57 min |
+| 11 | Indexes and plans | 27 min | 61 min | 63 min |
+| 12 | Modelling for analytics | 29 min | 55 min | 60 min |
+| 13 | Dialects and data quality | 40 min | 66 min | 68 min |
+| 14 | Boss round and cheat sheet | 92 min | 162 min | 186 min |
 
 A short mission 0 sets up the course: the map, the levels and how the screens work.
 
@@ -71,7 +72,7 @@ I read a small sample of data engineer postings through search: eight queries, e
 | Snowflake, BigQuery, Redshift, SQL Server, Azure SQL, Oracle, MySQL | 13 | A dialect lab: nine queries for ten dialects, three of them run. The seven others are **translated, not run**. Stored procedures, T-SQL, SSIS and Azure Data Factory are **not covered** |
 | PostgreSQL as the source database | 9, 10, 11 | **Recorded** on a real server |
 | Transactions, locks, isolation levels | 10 | **Recorded** with two sessions: an isolation matrix of four anomalies at three levels, a deadlock, `SKIP LOCKED` for a job queue. Postings rarely name transactions, and guides list them for interviews |
-| Interview rounds with live SQL: dedupe, top N for each group, gaps and islands, running totals | 6, 8, 14 | 41 coding rounds with the data on screen, and a boss round that mixes them |
+| Interview rounds with live SQL: dedupe, top N for each group, gaps and islands, running totals | 6, 8, 14 | 41 coding rounds with the data on screen, 39 of them with an editor that checks your SQL on changed data, and a boss round that mixes them |
 
 The search summaries also described skills that this course does not teach: stored procedures and functions, triggers, vendor features such as Snowflake clones or BigQuery slots, orchestration, and Python. Mission 13 names the first difference you meet when you move a query between vendors, and it stops there.
 
@@ -82,6 +83,7 @@ The search summaries also described skills that this course does not teach: stor
 - **15 labs, on 25 screens.** The clause stepper, three-valued logic and `NOT IN` with a NULL, join types and a filter in ON against WHERE, fan-out with 12 combinations, grouping sets, the recursive CTE, window frames, time zone buckets, sessions and a funnel, a slowly changing dimension, eleven transcripts of two sessions with an isolation matrix, a plan lab with 15 index choices, grain, and a translator for nine queries and ten dialects.
 - **118 query screens** with the code, the line that is lit at each step and the result table of the engine that gave it, and **22 code screens** with plans, transcripts and the setup script.
 - **41 coding rounds**, 22 for everyone and 19 for seniors. Each one shows its tables, a starter, hints and a solution with its result. The verifier loads the tables on screen into empty tables, runs every solution, and compares the rows.
+- **You type the answer in 39 of them.** The page runs your SQL on the tables of the screen and on one or two changed versions, for example with two orders of the same price or a store that sold nothing. A query that is right by luck shows the row that proves it. Other right queries count too, because the page compares rows and not text. If you cannot type, choose from three to six ready queries. That counts as Solved with help. Two rounds stay on paper and say why: one needs time zones, and one needs two workers and row locks.
 - **38 quizzes, 24 bug hunts, 14 architecture decisions with a recommended answer, 14 incident drills and 3 ordering games.**
 - **97 interview questions**, each with a timer, a 60-second model answer, a key-point checklist, likely follow-ups and the mistake people make most often, and a boss round that asks 76 of them as a mock interview and scores you.
 - **A cheat sheet** with the numbers of the Brewline data that you can say out loud.
@@ -100,6 +102,8 @@ The search summaries also described skills that this course does not teach: stor
 | SQL in the lessons (`sql/verify/verify_sq.py`) | 205 SQL snippets are read by sqlglot in the dialect of their screen (269 statements). 2 Python snippets are read by `ast`. All 118 query screens show a query and a table that equal a block and its table in a fresh run. 17 plan and transcript screens are made of lines of a recorded text |
 | Bug hunts | The broken and the fixed query of the 23 SQL bug hunts run on an engine of their own (the Python one is parsed). 41 runs succeed, and 11 fail on purpose: 5 broken queries, each on the engines that the lesson names, with the error text that the lesson names. 14 pairs leave different results, and 4 pairs give the same rows because the lesson says the fix is only faster. Three need a state first and have their own check: with a cycle in the category tree the walk reaches 1,000 rows from a table of 9, the funnel fix counts the 8 sessions of the recorded funnel, and an insert without a close leaves two current rows where close then insert leaves none |
 | Coding rounds | The data on screen is loaded into empty tables. 40 solutions give the rows on screen on DuckDB, and the one that uses `FOR UPDATE SKIP LOCKED` does on PostgreSQL. The same 40 solutions give the same values on PostgreSQL, and 33 of them on SQLite (numbers compared by value). 54 tables on screen are checked against the Brewline rows or the setup script they come from, and none of the 41 starters contains its solution |
+| Coding rounds that you type (`sql/verify/capture_practice.py`) | 39 rounds with 111 versions of the tables. 182 ready queries, 54 of them right, ran on DuckDB, PostgreSQL and SQLite. Each wrong query fails on at least one version, and each changed version catches at least one wrong query. 23 more queries went to PostgreSQL, which decides when the page says that PostgreSQL refuses a query. `--check` records again and compares |
+| The editor (`dev/practice-test.js`) | 1,628 checks passed. In Node, all 182 queries run through the code of the page and give the recorded rows and verdicts. In Chromium, a script types right and wrong answers, uses the keyboard alone, stops a query without an end after 4 seconds, opens the page as a file, blocks the download, and tries every ready query at 320 pixels |
 | Dialect lesson | 13 translations on screen, with their labels and warnings, equal the recording. All 90 translated texts read back in their own dialect |
 | Lab logic (`sql/verify/check_widgets.js`) | 261 checks. The row counts of every clause stage, the truth tables of three-valued logic, the join counts, the twelve fan-out answers, the grouping sets, the recursive iterations, all 27 frame settings, the time zone buckets with the rules of the JavaScript time zone database, the sessions and the funnel for five gap limits, the dimension stages, the isolation outcomes of a small model, the rows read in each plan and the grain tables are recomputed from the raw rows and compared with the recording |
 | Controls | 30 deliberately broken inputs: SQL that does not parse, a changed cell, swapped columns, a plan line that no recording has, a solution that counts where it should sum, a solution that reads a table that is not on screen, a made-up row on screen, a starter that contains its solution, a wrong translation label, a recording that changed or lost a table, a block that must fail and does not, and a bug hunt whose fix changes nothing. 13 changed recordings must fail the widget checker, and 2 changed recordings and a diagram label that is too wide must fail the lab and diagram browser tests. The verifier fails if a checker accepts any of them |
@@ -109,6 +113,7 @@ The search summaries also described skills that this course does not teach: stor
 ### What was not checked
 
 - **Nothing ran on Snowflake, BigQuery, Redshift, SQL Server, MySQL, Oracle or Spark SQL.** Their translations were read back by sqlglot in their own dialect, and that proves the text is well formed and not that the engine accepts it or gives the same rows.
+- **The editor cannot know every wrong query.** Each round has one or two changed versions of its tables. A query can hold on all of them and still be wrong on a case that I did not think of. "Report a problem" at the foot of the screen opens an issue with the name of the lesson.
 - **No time was measured.** The course makes no claim about how fast a query is, only about the rows, loops and plans that the engines reported.
 - **The plans are the plans of one PostgreSQL 16.15, one DuckDB 2.0.0 and one SQLite 3.53.1** on made-up data with the settings above. A newer minor version, another statistics target or your own data can change a choice.
 - **The isolation matrix is PostgreSQL only.** MySQL InnoDB, SQL Server, Oracle and the cloud warehouses do not give the same answers at the same level. The lessons say that as documentation.
@@ -159,6 +164,8 @@ The course never needs a database, but the code behind the recording runs on a l
 pip install -r dev/requirements.txt
 python3 sql/verify/capture_sq.py
 python3 sql/verify/verify_sq.py
+python3 sql/verify/capture_practice.py    # the coding rounds that you type; --check compares without writing
+node dev/practice-test.js                 # the same rounds in the code of the page and in a browser
 ```
 
 `capture_sq.py` starts a PostgreSQL server of its own, runs every block of `sql/verify/q/` and every Python section on DuckDB, PostgreSQL and SQLite, and rewrites `sql/js/real.js`. It took about 10 seconds on the machine that built it. It needs the PostgreSQL 16 server programs (`apt install postgresql-16`), which it finds under `/usr/lib/postgresql/*/bin`. PostgreSQL refuses to run as root, so a script that runs as root starts the server as the `postgres` user in `/var/tmp`. To use a server that already runs, set `SQ_PG_DSN` to its connection string, for example `host=127.0.0.1 port=5432 user=postgres dbname=postgres`. The recorder then creates a database called `sq_course` there and drops it afterwards.
@@ -181,6 +188,7 @@ css/sql.css              styles for the labs
 js/config.js             title, paths, welcome text, map chips
 js/coach-tomas.js        the illustration of Coach Tomas
 js/real.js               everything recorded: files, texts, tables, counts
+js/practice.js           the coding rounds that you type: tables, changed versions, expected rows, ready queries. It loads with the first round that you open
 js/helpers.js            G.file, G.table, G.counts and G.expect: read real.js and fail when a key is missing or a quoted number changed
 js/graphs.js             thirteen diagrams, plain data
 js/widgets.js            the labs of missions 1 to 7
@@ -194,6 +202,9 @@ verify/brewdata.py       the mini data and the big data, made by arithmetic
 verify/q/                the SQL blocks of the missions, one file for each
 verify/s_*.py            the parts that need Python: sessions, plans, translations and more
 verify/verify_sq.py      checks snippets, runs queries and coding rounds again, runs the controls and, with --recapture, the recording
+verify/practice.py       the content of the typed rounds: changed tables, ready queries, reasons
+verify/capture_practice.py  runs them on the three engines and writes js/practice.js
+verify/practice-functions.json  what DuckDB answers for the two added functions, and what PostgreSQL refuses
 verify/check_widgets.js  recomputes the labs from the raw rows
 verify/e2e_labs.js       drives every lab in Chromium against values worked out by hand
 verify/dump_sql.js       lists every snippet, table and coding round of the lessons for the verifier

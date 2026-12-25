@@ -43,7 +43,7 @@ Custom events have a bounded path without a leading slash. Examples:
 | `azure/finish-clicked` | The final Finish button was clicked. | Navigation endpoint only. |
 | `azure/finished` | Legacy Finish event retained for continuity. | Same button-click limitation; do not label full-course completion. |
 
-Other interaction categories are `quiz`, `bug`, `order`, `decision`, `challenge-hint`, `challenge-solution`, `interview-answer`, `interview-timer`, `interview-followup`, `interview-review`, `code-copy` and `sql-run`. A code-copy event means the control was used, not that clipboard access succeeded. SQL Run is an example-result reveal in this static teaching engine, not an actual database query. Interview answer means the answer-reveal navigation was used, not that speech was recorded or evaluated.
+Other interaction categories are `quiz`, `bug`, `order`, `decision`, `challenge-hint`, `challenge-solution`, `interview-answer`, `interview-timer`, `interview-followup`, `interview-review`, `code-copy` and `sql-run`. A code-copy event means the control was used, not that clipboard access succeeded. On a lesson screen, SQL Run reveals a recorded result. In a coding round with an editor, it means that somebody ran their own SQL in the browser or tried a ready answer. The event never carries the SQL, the rows or the result, and it does not say whether the answer was right. Interview answer means the answer-reveal navigation was used, not that speech was recorded or evaluated.
 
 Path-scoped versions of mission, navigation, interaction and Finish events appear under prefixes such as `azure/track-junior/`. Active-time thresholds remain course-wide, because the cumulative time can span path switches.
 

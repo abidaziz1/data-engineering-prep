@@ -337,7 +337,27 @@ def functions(labs):
             said = engines.error_text(e).split('\n')[0]
         assert not said or 'must appear in the GROUP BY clause' in said or 'does not exist' in said, (sql, said)
         out['postgres'].append([sql, said])
+    out['merge_dup'] = [[labs['duckdb'].e.version] + twice(labs['duckdb'], order) for order in ((57.50, 58.00), (58.00, 57.50))]
     return out
+
+
+def twice(lab, values):
+    """A MERGE whose source has two rows for one key, for the screen "Two source rows with one key". The course recorded DuckDB 2.0.0, which refuses the statement. This is what the DuckDB of this recorder does."""
+    run = lab.e.run
+    run('CREATE OR REPLACE TABLE md_day (store_id INTEGER, day DATE, revenue DECIMAL(10,2), PRIMARY KEY (store_id, day))')
+    run('CREATE OR REPLACE TABLE md_in (store_id INTEGER, day DATE, revenue DECIMAL(10,2))')
+    run("INSERT INTO md_day VALUES (1, DATE '2026-03-02', 12.00)")
+    for v in values:
+        run("INSERT INTO md_in VALUES (1, DATE '2026-03-02', %.2f)" % v)
+    try:
+        run('MERGE INTO md_day AS t USING md_in AS s ON t.store_id = s.store_id AND t.day = s.day WHEN MATCHED THEN UPDATE SET revenue = s.revenue WHEN NOT MATCHED THEN INSERT (store_id, day, revenue) VALUES (s.store_id, s.day, s.revenue)')
+        said = 'no error'
+    except Exception as e:
+        said = engines.error_text(e).split('\n')[0]
+    rows = run('SELECT revenue FROM md_day').rows
+    run('DROP TABLE md_day')
+    run('DROP TABLE md_in')
+    return ['%.2f' % values[0], said, [str(r[0]) for r in rows]]
 
 
 def main():

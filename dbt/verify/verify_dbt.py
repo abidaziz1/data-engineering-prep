@@ -97,12 +97,41 @@ print('snippets: %d copied from real dbt files or output, %d written by hand and
 
 # ---- 1b. results shown in lessons are the recorded ones -----------------------------------------
 tables = {json.dumps([t['cols'], t['rows']]) for t in real['tables'].values()}
-n_res = 0
+
+
+def part_of(cols, rows):
+    """The recorded table that holds these columns and rows, or None. A row that is on screen twice must be there twice."""
+    for name, t in real['tables'].items():
+        if set(cols) <= set(t['cols']):
+            at = [t['cols'].index(c) for c in cols]
+            left = [[str(q[i]) for i in at] for q in t['rows']]
+            try:
+                for row in rows:
+                    left.remove([str(v) for v in row])
+                return name
+            except ValueError:
+                pass
+    return None
+
+
+# A coding round may show a few columns or rows of a recorded table. One round describes a model in words, and each line must be in that model.
+WRITTEN = {'m6-ch': 'models/staging/brewline/stg_brewline__customers.sql'}
+n_res = n_part = 0
 for r in data['results']:
     n_res += 1
-    if json.dumps([r['cols'], r['rows']]) not in tables:
+    if json.dumps([r['cols'], r['rows']]) in tables:
+        continue
+    if r['kind'] == 'data' and r['id'] in WRITTEN:
+        for _, does in r['rows']:
+            if does.replace(', renamed to ', ' as ') not in real['files'][WRITTEN[r['id']]]:
+                bad('%s says that the model does "%s", and the model does not' % (r['id'], does))
+    elif r['kind'] == 'data' and part_of(r['cols'], r['rows']):
+        n_part += 1
+    else:
         bad('result table of %s does not equal any table recorded from dbt' % r['id'])
-print('results: %d result tables shown in the lessons, all equal to a table recorded from a dbt run' % n_res if not problems else 'results: %d checked' % n_res)
+    if r['kind'] == 'data' and r['id'] not in WRITTEN and (part_of(r['cols'], [r['rows'][0][:-1] + ['changed']]) or part_of(r['cols'], r['rows'] * 20)):
+        bad('the check accepts a changed cell or repeated rows in %s' % r['id'])
+print('results: %d tables shown in the lessons, %d of them a part of a recorded table, %d in words that the model proves, the others equal to one' % (n_res, n_part, len(WRITTEN)) if not problems else 'results: %d checked' % n_res)
 
 # ---- 2. widgets ---------------------------------------------------------------------------------
 w = subprocess.run(['node', str(ROOT / 'dbt' / 'verify' / 'check_widgets.js')], capture_output=True, text=True)

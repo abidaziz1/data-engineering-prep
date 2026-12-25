@@ -55,6 +55,9 @@ async function engine() {
   const F = JSON.parse(read('sql/verify/practice-functions.json'));
   ok(F.split_part.every(x => box.splitPart(x[0], x[1], x[2]) === x[3]), 'split_part returns what PostgreSQL and DuckDB return: ' + JSON.stringify(F.split_part.filter(x => box.splitPart(x[0], x[1], x[2]) !== x[3])));
   ok(F.date_diff.every(x => box.dateDiff(x[0], x[1], x[2]) === x[3]), 'date_diff returns what DuckDB returns: ' + JSON.stringify(F.date_diff.filter(x => box.dateDiff(x[0], x[1], x[2]) !== x[3])));
+  /* the screen "Two source rows with one key" says what a later DuckDB did with the MERGE */
+  const dup = read('sql/js/content/09-changing.js').match(/I ran the same MERGE on DuckDB ([\d.]+), one release later\. It gave no error and kept the first value, ([\d.]+)\./);
+  ok(dup && F.merge_dup.length === 2 && F.merge_dup.every(x => x[0] === dup[1] && x[2] === 'no error' && x[3].join() === x[1]) && F.merge_dup[0][1] === dup[2], 'the note about MERGE is what DuckDB did: ' + JSON.stringify(F.merge_dup));
   /* the warning about PostgreSQL */
   const w = { types: P.types };
   F.postgres.forEach(([sql, said]) => { const note = L.strict(sql, w).join(' ');
@@ -133,7 +136,7 @@ async function engine() {
 
 module.exports = { ok, count: () => [n, bad] };
 (async () => {
-  await engine();
+  if (process.argv[2] !== 'browser') await engine();
   if (process.argv[2] !== 'engine') await require('./practice-browser')(ok);
   console.log(n + ' checks, ' + bad + ' failed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,48 @@
+# Second round: the plan
+
+This file says what comes after the first release, in which order, and how far each step is. The first release lives on `claude/first-release-pilot` and stays as it is until people have tried it. Everything below is on `claude/second-round`, which starts from that branch. Nothing here is published.
+
+## What I measured first
+
+I counted before I chose. These numbers come from the source on 25 December 2026.
+
+| What | Number |
+|---|---|
+| Courses, screens | 35 courses, 8,984 screens |
+| Coding rounds that ask you for an answer | 116: 59 in SQL, 42 in Python, 15 in other languages |
+| Coding rounds that could check what you typed | 1, in the sales report case |
+| Courses that open again without a connection | 0 |
+| Fonts on a first visit | five TTF files, about 410 KB |
+| Pages with a picture and a title for a shared link | 0 of 41 |
+| Checks that run by themselves when the code changes | 0 |
+
+One line stands out. The library asks for code 116 times and could judge it once. A learner who only compares their text with a model answer never sees the row that proves them wrong. So the first two steps make the code run.
+
+## The steps
+
+| Step | What you get | How it is checked | Status |
+|---|---|---|---|
+| 1. Type SQL in the SQL course | 39 of 41 coding rounds run your query in the browser, on the tables of the screen and on one or two changed versions. A wrong query shows the row that proves it. Two rounds stay on paper and say why | 1,628 checks. Every ready answer ran on DuckDB, PostgreSQL and SQLite | Done |
+| 2. Run Python in the Python rounds | The same for Python, with CPython in the browser. It loads after you press a button that names its size | Each test runs on CPython and in the browser, and both must agree | Next |
+| 3. SQL desk | One free page with every Brewline table. Ask your own questions, or start with one of ours. Your queries stay on your device | The page runs its own starter questions and compares the rows | Planned |
+| 4. Practice terminal | Small jobs with files, `grep`, `sort`, `cut` and pipes | Each supported command is compared with a real shell | Planned |
+| 5. Lighter fonts, and courses that open offline | Fonts of less than half the size. A course that you opened once, or kept on purpose, opens again on a train | A browser test cuts the connection and opens the course | Planned |
+| 6. Links that explain themselves | A title and a picture when somebody shares a page. A helpful page for a wrong address | A test reads the head of every page | Planned |
+| 7. Checks on GitHub | The tests run for every push to a review branch and for every pull request. They publish nothing and cost nothing on a public repository | The first run itself | Planned |
+| 8. A second case | "The report doubled after a retry", built like the sales report case: see it, repair it without code, repair it in SQL, explain it | Recorded on three engines, like the first case | Planned |
+
+The numbering follows the order of work. The security site has its own plan in its own repository.
+
+## What I left out, and why
+
+- **More courses.** 35 is plenty. The question is whether a beginner finishes one.
+- **A redesign.** You asked to see learners use the site first. I agree.
+- **A dark theme.** Pleasant, and nobody gets stuck without it.
+- **Accounts, rankings and a public profile.** They need a server, a privacy policy and somebody to answer mail. Progress in your browser, with a file to keep it, does the job.
+- **A chat assistant.** Somebody would have to pay for each question, and the site promises to be free.
+
+## Cost and way back
+
+Every step runs in the browser of the reader. No step adds a server, an account, a key or a bill. The two engines add files to the repository: SQLite is about 0.7 MB, and Python will be about 13 MB. A reader downloads an engine only when they start a round that needs it.
+
+Each step is its own commit or a small group of commits, so `git revert` takes back one step and leaves the others.

@@ -2,10 +2,11 @@
 // elements of each scene type with assertions (quiz, bug hunt, order, decision, incident, Q&A, coding problem,
 // SQL run, terminal, widgets, boss round), then the app itself (keys, text size, map, paths, saving, reset).
 // Needs Playwright:  npm install playwright && npx playwright install chromium
-// Run: node dev/e2e.js snowflake
+// Run: node dev/e2e.js snowflake [--lanes 4]
+//   --lanes  how many pages click through the missions at the same time (4 by default). Use 1 when other tests run beside this one.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const name = process.argv[2] || 'snowflake';
+const name = process.argv[2] || 'snowflake', LANES = Math.max(1, +(process.argv[process.argv.indexOf('--lanes') + 1] || 0) || 4);
 const root = path.join(__dirname, '..');
 const storageKey = (fs.readFileSync(path.join(root, name, 'js', 'config.js'), 'utf8').match(/storageKey:\s*'([^']+)'/) || [])[1];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
@@ -23,16 +24,20 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const url = 'http://127.0.0.1:' + srv.address().port + '/' + name + '/index.html';
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const page = await ctx.newPage();
   const errs = [];
-  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  page.on('dialog', d => d.accept());
-  await page.addInitScript(([k]) => { if (!sessionStorage.getItem('e2e-init')) { try { localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) {} sessionStorage.setItem('e2e-init', '1'); } }, [storageKey]);
   /* ready: the app has started and drew a screen. A fixed wait alone fails on a busy machine */
-  const ready = () => page.waitForFunction(() => window.LAB && LAB.app && LAB.app.state && document.querySelector('#stage-body > *'), null, { timeout: 30000 });
-  await page.goto(url); await ready(); await page.waitForTimeout(400);
+  const isReady = page => page.waitForFunction(() => window.LAB && LAB.app && LAB.app.state && document.querySelector('#stage-body > *'), null, { timeout: 30000 });
+  /* a page with a browser profile of its own, so each page has its own progress */
+  const open = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage();
+    page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+    page.on('dialog', d => d.accept());
+    await page.addInitScript(([k]) => { if (!sessionStorage.getItem('e2e-init')) { try { localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) {} sessionStorage.setItem('e2e-init', '1'); } }, [storageKey]);
+    await page.goto(url); await isReady(page); await page.waitForTimeout(400);
+    return page;
+  };
+  const page = await open(), ready = () => isReady(page);
 
   const S = await page.evaluate(() => LAB.chapters.flatMap(c => c.scenes.map(s => ({
     id: s.id, type: s.type, ch: c.id, n: LAB.R[s.type].steps(s), ok: s.ok, nopts: (s.opts || []).length, bad: s.bad == null ? null : [].concat(s.bad), pick: s.pick, best: s.best,
@@ -41,17 +46,30 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
     after: !!s.after, nlines: typeof s.lines === 'function' ? s.lines().length : (s.lines && s.lines.length), checks: s.checks && s.checks.length, prevent: s.prevent && s.prevent.length,
     sections: s.sections && s.sections.length, qid: s.qid, goals: s.goals && s.goals.length, itemsN: s.items && s.items.length, kind: s.kind, t: s.t, task: !!s.task
   }))));
-  const go = async key => { await page.evaluate(k => { location.hash = k; }, key); await page.waitForTimeout(25); };
-  const q = (sel) => page.$$(sel);
-  const cnt = async sel => (await q(sel)).length;
-  const state = () => page.evaluate(() => JSON.parse(JSON.stringify(LAB.app.state)));
-  const text = () => page.evaluate(() => document.querySelector('#stage-body').innerText);
+  const tools = page => {
+    const q = sel => page.$$(sel);
+    return {
+      q, cnt: async sel => (await q(sel)).length,
+      go: async key => { await page.evaluate(k => { location.hash = k; }, key); await page.waitForTimeout(25); },
+      state: () => page.evaluate(() => JSON.parse(JSON.stringify(LAB.app.state))),
+      text: () => page.evaluate(() => document.querySelector('#stage-body').innerText)
+    };
+  };
+  const { go, q, cnt, state, text } = tools(page);
 
   // ---------- welcome ----------
   await go('welcome:0');
   ok(await cnt('.track') === 3, 'welcome shows three path cards');
 
-  for (const s of S) {
+  // ---------- every scene: the missions are dealt over the lanes, the longest first ----------
+  const byMission = {}; S.forEach(s => (byMission[s.ch] = byMission[s.ch] || []).push(s));
+  const lanes = [...Array(Math.min(LANES, Object.keys(byMission).length))].map(() => []);
+  Object.values(byMission).sort((a, b) => b.length - a.length).forEach(m => { lanes.sort((a, b) => a.length - b.length)[0].push(...m); });
+  let walked = 0, timed = false;
+  const walk = async (page, list) => {
+  const { go, q, cnt, state, text } = tools(page);
+  for (const s of list) {
+    walked++;
     const key = s.id + ':0';
     await go(key);
     const where = s.id + ' (' + s.type + ')';
@@ -97,8 +115,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
       await go(s.id + ':2'); ok(await cnt('.notes li') === s.prevent && await cnt('.say') >= 1, where + ' shows the story and prevention');
     }
     if (s.type === 'qa') {
-      await page.click('[data-q="timer"]'); await page.waitForTimeout(1200);
-      ok(/left|Time/.test(await page.innerText('.timer-out')), where + ' timer runs');
+      await page.click('[data-q="timer"]'); const t0 = await page.innerText('.timer-out'); ok(/left|Time/.test(t0), where + ' timer starts');
+      /* every question uses the same clock, so one look at a running one is enough */
+      if (!timed) { timed = true; await page.waitForTimeout(1300); const t1 = await page.innerText('.timer-out'); ok(parseInt(t1, 10) < parseInt(t0, 10), where + ' timer counts down from ' + t0 + ' (got ' + t1 + ')'); }
       await go(s.id + ':1');
       if (s.long) { await page.click('[data-q="mode"][data-v="long"]'); await page.waitForTimeout(15); ok(await cnt('.tabs2 .tg.on') === 1, where + ' long answer tab works'); }
       const boxes = await q('[data-pt]'); ok(boxes.length === s.pts, where + ' has a checkbox for every point');
@@ -168,6 +187,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL:', m); } 
       ok(!!st.awarded['recap:' + s.id] === !left && await cnt('.badge.locked') === (left ? 1 : 0), where + (left ? ' keeps the badge locked while a lab task is open' : ' awards XP once'));
     }
   }
+  };
+  await Promise.all(lanes.map(async (list, k) => { const p = k ? await open() : page; await walk(p, list); if (k) await p.context().close(); }));
+  ok(walked === S.length, 'every scene was visited: ' + walked + ' of ' + S.length);
   // ---------- dbt only: the labs must reproduce what dbt really did ----------
   if (name === 'dbt') {
     const tableRows = sel => page.$$eval(sel + ' tbody tr', rs => rs.map(r => [...r.children].map(td => td.innerText.trim())));

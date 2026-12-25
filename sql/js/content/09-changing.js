@@ -204,10 +204,10 @@
           ['INSERT ... ON CONFLICT DO UPDATE', 'No error. The table kept ' + UDV.duckdb, UD, 'No error. The table kept ' + UDV.sqlite]
         ],
         steps: [
-          { upto: 1, say: 'MERGE refuses to touch one target row twice, on DuckDB and PostgreSQL. SQLite has no MERGE.' },
+          { upto: 1, say: 'MERGE refuses to touch one target row twice, on DuckDB 2.0.0 and PostgreSQL. SQLite has no MERGE.' },
           { upto: 2, say: 'The upsert behaves differently on each engine. PostgreSQL raises an error. DuckDB kept the first value, 57.50. SQLite kept the last, 58. The same statement gave three outcomes.' }
         ],
-        pick: 'Deduplicate the source first, with the pattern from mission 8. Then the key is unique, and every engine gives the same answer.'
+        pick: 'Deduplicate the source first, with the pattern from mission 8. Then the key is unique, and every engine gives the same answer. Do not count on the error. I ran the same MERGE on DuckDB 2.0.1, one release later. It gave no error and kept the first value, 57.50.'
       }),
 
       B.sql({

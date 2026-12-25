@@ -31,7 +31,7 @@ Five things sit above the tutorials. None of them needs a server, and what they 
 | **dbt**: from first model to production | Ready. 13 missions, 3 paths, every output recorded from a real run | [`dbt/`](dbt/README.md) |
 | **Snowflake and dbt together**: one pipeline, end to end | Ready. 10 missions, 3 paths, 4 labs, 1 coding round, every statement dbt sends was recorded. The coding round is an incremental model that survives late data: real dbt-core on DuckDB ran the solution and seven wrong models through ten checks. Nothing ran on Snowflake, and the screens say so | [`snowflake-dbt/`](snowflake-dbt/README.md) |
 | **Python for data engineers**: from a script to a pipeline you can trust | Ready. 15 missions, 3 paths, every output recorded from real runs of Python 3.14, pandas, Polars, DuckDB, SQLite, pydantic, pytest and uv | [`python/`](python/README.md) |
-| **SQL for data engineers**: from SELECT to a plan you can read | Ready. 14 missions, 3 paths, 41 coding rounds, query results, plans and two-session transcripts recorded on DuckDB, PostgreSQL 16 and SQLite. Seven other dialects are translated, not run, and the screens say so | [`sql/`](sql/README.md) |
+| **SQL for data engineers**: from SELECT to a plan you can read | Ready. 14 missions, 3 paths, 41 coding rounds (you type SQL in 39 of them, and it runs in your browser), query results, plans and two-session transcripts recorded on DuckDB, PostgreSQL 16 and SQLite. Seven other dialects are translated, not run, and the screens say so | [`sql/`](sql/README.md) |
 | **Apache Airflow for data engineers**: from a first DAG to a pipeline you can operate | Ready. 14 missions, 3 paths, runs, states, schedules, logs and test results recorded from Apache Airflow 3.4.0 on one machine | [`airflow/`](airflow/README.md) |
 | **Databricks and Azure Databricks**: from first notebook to production | Ready. 13 missions, 3 paths, Spark and Delta Lake output recorded from the open-source engines | [`databricks/`](databricks/README.md) |
 | **AWS for data engineers**: from the first bucket to production | Ready. 13 missions, 3 paths, SDK output recorded against an open-source AWS emulator | [`aws/`](aws/README.md) |
@@ -135,7 +135,7 @@ shared/                  the teaching engine, used by every tutorial
   js/find.js               the search
   js/evidence.js           the states of a task, the retry list and the scale for practice interviews
   js/progress.js           the progress file: save, load, add or replace
-  js/sql-lab.js, js/sql-worker.js   the SQL editor, which runs SQLite in a worker
+  js/sql-lab.js, js/sql-worker.js   the SQL editor, which runs SQLite in a worker: in the sales report case and in the coding rounds of the SQL course
   js/note.js, js/pack.js   notes that you write and download
                            (a tutorial can add js/words.js: its words, explained at the foot of a screen, with rows. See sales-report)
   vendor/sql.js            SQLite for the browser (MIT license)
@@ -389,6 +389,7 @@ node dev/library-test.js                  # the front page, progress on the card
 node dev/routes-test.js                   # every link of the pages above the tutorials, followed inside a project folder as on GitHub Pages, and the Play button
 node dev/search-test.js                   # what the search answers, in Node and in a browser, and every address that it can offer
 node dev/access-test.js                   # axe, 320 pixels, 400% zoom, text at 200%, the keyboard, reduced motion and a slow connection
+node dev/practice-test.js                 # the coding rounds that run your code: every recorded answer again in the code of the page, then a browser that types
 node dev/evidence-test.js                 # the states of a task, the scale, the way back, the progress file, what ran, the projects page and the packs
                                           # the same commands work for every tutorial folder
 ```
@@ -510,7 +511,7 @@ Tests intercept analytics requests and send no fabricated traffic to the account
 
 ## Review the first release
 
-[docs/FIRST-RELEASE.md](docs/FIRST-RELEASE.md) lists what was found, what changed, the views before and after, the tests, the cost, what is untested and how to roll back. [docs/TRIAL.md](docs/TRIAL.md) is the plan for a trial with five beginners and three engineers.
+[docs/FIRST-RELEASE.md](docs/FIRST-RELEASE.md) lists what was found, what changed, the views before and after, the tests, the cost, what is untested and how to roll back. [docs/TRIAL.md](docs/TRIAL.md) is the plan for a trial with five beginners and three engineers. [docs/PLAN.md](docs/PLAN.md) is the plan for the second round: what was measured, the steps, how far each one is, and what was left out.
 
 ## Add a tutorial
 

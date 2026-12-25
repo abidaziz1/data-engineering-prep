@@ -2,13 +2,13 @@
 const { chromium } = require('playwright'), path = require('path'), { serve } = require('./server');
 const P = global.LAB.practice, KEY = 'dep.sql.v1';
 module.exports = async ok => {
-  const srv = await serve({}), browser = await chromium.launch(), errs = [];
+  const srv = await serve({}), browser = await chromium.launch(), errs = [], only = process.argv[3];      /* node dev/practice-test.js browser 4 runs part 4 alone */
   const open = async (o = {}) => {
     const ctx = await browser.newContext({ viewport: { width: o.w || 1280, height: o.h || 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); p.reqs = [];
     p.on('request', r => p.reqs.push(r.url())); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !o.quiet) errs.push(m.text()); });
     await p.addInitScript(k => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ track: 'all', chosen: true })); } catch (e) { /* no storage */ } }, KEY);
-    p.at = async id => { await p.goto((o.base || srv.base) + 'sql/index.html#' + id + ':0'); await p.evaluate(h => { if (location.hash !== h) location.hash = h; }, '#' + id + ':0'); await p.waitForFunction(x => document.querySelector('.footline, .scene-foot, #stage-body') && new RegExp('sql/' + x + '\\b').test(document.body.innerText), id); };
-    p.lab = async id => { await p.at(id); await p.waitForSelector('.chal-lab[data-for="' + id + '"] .sl-edit', { state: 'attached' }); };
+    p.at = async id => { await p.goto((o.base || srv.base) + 'sql/index.html#' + id + ':0'); await p.evaluate(h => { if (location.hash !== h) location.hash = h; }, '#' + id + ':0'); await p.waitForFunction(x => { const f = document.getElementById('stage-foot'); return f && f.innerText.endsWith('Lesson sql/' + x); }, id, { timeout: 8000 }); };
+    p.lab = async id => { await p.at(id); await p.waitForSelector('.chal-lab[data-for="' + id + '"] .sl-edit', { state: 'attached', timeout: 8000 }); };
     p.st = () => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
     p.sql = async text => { await p.fill('.sl-edit', text); await p.evaluate(() => { document.querySelector('.sl-out').innerHTML = ''; }); await p.click('[data-sl="run"]'); await p.waitForFunction(() => document.querySelector('.sl-out').textContent && !document.querySelector('[data-sl="run"]').disabled, null, { timeout: 15000 }); return p.innerText('.sl-out'); };
     p.wide = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -18,7 +18,7 @@ module.exports = async ok => {
   const jobs = [];
   /* 1. a learner who types: wrong, right by luck, right */
   jobs.push(async () => {
-    const p = await open(); await p.at('m1-title');
+    const p = await open(); await p.at('m1-recap');
     ok(!p.reqs.some(u => /practice\.js|sql-lab|vendor/.test(u)), 'a lesson without a coding round loads no editor');
     await p.lab('m1-ch-store'); ok(p.reqs.filter(u => /js\/practice\.js/.test(u)).length === 1 && !p.reqs.some(u => /sql-wasm/.test(u)), 'the first coding round loads its file once, and the engine waits for the first Run');
     ok(/SELECT \* FROM orders;/.test(await p.inputValue('.sl-edit')) && (await p.inputValue('.sl-edit')).startsWith('-- one row for each store'), 'the box starts with the task and a query that runs');
@@ -43,7 +43,7 @@ module.exports = async ok => {
     let t = await p.sql("SELECT c.customer_id, c.name, min(o.order_ts) - c.signup_date AS d FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.name, c.signup_date ORDER BY 1"); ok(/subtracts the years/.test(t) && /date_diff/.test(t), 'date minus date gives 0 in SQLite, and the page explains it');
     t = await p.sql("SELECT c.customer_id, c.name, date_diff('day', c.signup_date, min(o.order_ts)) AS days_to_first_order FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id ORDER BY 1"); ok(/holds on all/.test(t) && /PostgreSQL stops here/.test(t) && /name/.test(t), 'a column outside GROUP BY runs here, and the page says that PostgreSQL refuses it');
     ok((await p.st()).ev['m7-ch-firstorder'].s === 'help', 'after a hint the same answer counts as Solved with help');
-    await p.click('[data-c="sol"]'); ok(/The same in SQLite/.test(await p.innerText('.sol-own')) && /julianday/.test(await p.innerText('.sol-own')), 'the solution shows the text for SQLite too');
+    await p.click('[data-c="sol"]'); ok(/The same in SQLite/i.test(await p.innerText('.sol-own')) && /julianday/.test(await p.innerText('.sol-own')), 'the solution shows the text for SQLite too');
     await p.lab('m7-ch-domain'); await p.click('[data-c="sol"]'); ok(await p.locator('.sol-own').count() === 0 && /counts as Solved with help/.test(await p.innerText('.rate')), 'one text for all engines needs no second box'); await p.click('[data-c="got"]');
     let s = await p.st(); ok(s.grades['c:m7-ch-domain'] === 2 && s.ev['m7-ch-domain'].s === 'help', 'a rating without a run counts as Solved with help'); await p.click('[data-c="more"]'); ok((await p.st()).grades['c:m7-ch-domain'] === 1, 'Needs more practice still works');
     for (const [id, why] of [['m7-ch-localday', /time zones/], ['m10-ch-skip', /row locks/]]) { await p.at(id); ok(await p.locator('.chal-lab').count() === 0 && why.test(await p.innerText('.chal')) && /This round stays on paper/.test(await p.innerText('.chal')), id + ' says why it stays on paper'); await p.click('[data-c="sol"]'); await p.click('[data-c="got"]'); ok((await p.st()).ev[id].s === 'solo', id + ' keeps the rating of before'); }
@@ -80,7 +80,7 @@ module.exports = async ok => {
     const p = await open({ base: 'file://' + path.join(__dirname, '..') + '/', quiet: true }); await p.lab('m4-ch-cond'); await p.fill('.sl-edit', 'SELECT 1'); await p.click('[data-sl="run"]'); await p.waitForFunction(() => /SQLite did not load here/.test(document.querySelector('.sl-out').innerText));
     ok(await p.isVisible('.sl-ready') && !(await p.isVisible('.sl-own')), 'from a plain file the page offers the ready queries'); const k = P.rounds['m4-ch-cond'].ready.findIndex(q => q.right); await p.click('[data-sl="pick"][data-k="' + k + '"]'); ok(/holds on all/.test(await p.innerText('.sl-out')) && /Nothing ran in your browser/.test(await p.innerText('.sl-out')), 'and a ready query is judged'); ok((await p.st()).ev['m4-ch-cond'].s === 'help', 'as Solved with help'); await p.context().close();
     const q = await open({ quiet: true }); await q.route('**/js/practice.js', r => r.abort()); await q.at('m1-ch-store'); await q.waitForFunction(() => /The editor did not load/.test(document.querySelector('.chal-lab').innerText)); ok(/SELECT \.\.\./.test(await q.innerText('.chal-lab')), 'without its file the round works on paper'); await q.click('[data-c="sol"]'); await q.click('[data-c="got"]'); ok((await q.st()).grades['c:m1-ch-store'] === 2, 'and you can still rate yourself');
-    await q.unroute('**/js/practice.js'); await q.at('m1-ch-cost').catch(() => {}); await q.lab('m1-ch-store'); ok(await q.isVisible('.sl-edit'), 'the next visit tries again'); await q.context().close();
+    await q.unroute('**/js/practice.js'); await q.at('m1-recap'); await q.lab('m1-ch-store'); ok(await q.isVisible('.sl-edit'), 'the next visit tries again'); await q.context().close();
   });
   /* 7. every round at 320 pixels: choose each ready answer and look at the page */
   const ids = Object.keys(P.rounds);
@@ -100,7 +100,7 @@ module.exports = async ok => {
     await p.context().close();
   });
   /* 4 at a time, one for each core */
-  const queue = jobs.slice(), t0 = Date.now(); await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) { const j = queue.shift(); try { await j(); } catch (e) { ok(false, 'a part of the browser test stopped: ' + String(e.stack || e).slice(0, 900)); } } }));
+  const queue = only ? [jobs[only - 1]] : jobs.slice(), t0 = Date.now(); await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) { const j = queue.shift(); try { await j(); } catch (e) { ok(false, 'a part of the browser test stopped: ' + String(e.stack || e).slice(0, 900)); } } }));
   ok(!errs.length, 'no errors in the browser: ' + errs.slice(0, 5).join(' | ')); console.log('browser: ' + jobs.length + ' parts in ' + Math.round((Date.now() - t0) / 1000) + ' s');
   await browser.close(); await srv.close();
 };

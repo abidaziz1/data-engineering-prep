@@ -15,6 +15,7 @@ if (has(tut + 'helpers.js')) load(tut + 'helpers.js');
 load(shared + 'graph.js'); load(shared + 'term.js'); load(tut + 'graphs.js');
 load(shared + 'render1.js'); load(shared + 'render2.js'); fs.readdirSync(tut).filter(f => /^widgets\d*\.js$/.test(f)).sort().forEach(f => load(tut + f));
 load(shared + 'build.js');
+['sql-lab.js', 'note.js', 'pack.js'].forEach(f => { if (fs.readFileSync(path.join(__dirname, '..', name, 'index.html'), 'utf8').includes('shared/js/' + f)) load(shared + f); });      /* the parts that only some pages use */
 fs.readdirSync(tut + 'content').filter(f => f.endsWith('.js')).sort().forEach(f => load(tut + 'content/' + f));
 const out = { snippets: [], results: [] };
 const add = (id, kind, lang, code) => { if (typeof code === 'string' && code.trim()) out.snippets.push({ id, kind, lang, code }); };
