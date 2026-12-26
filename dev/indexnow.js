@@ -16,13 +16,28 @@ const keyFile = fs.readdirSync(ROOT).find(f => /^[0-9a-f]{32}\.txt$/.test(f));
 if (!keyFile) throw new Error('no IndexNow key file at the site root');
 const fileOf = url => { const p = url.slice(home.length); return p === '' || p.endsWith('/') ? p + 'index.html' : p; };
 
-/* the pages whose HTML changed since the last publish; every page when that cannot be told */
+const git = a => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const known = /^[0-9a-f]{40}$/.test(since) && !/^0+$/.test(since);
+
+/* The pages that changed since the last publish; every page when that cannot be told. A lesson page draws its
+   content with the scripts in its own folder, so a change there counts even when the HTML stays the same. */
 function changed() {
-  if (!/^[0-9a-f]{40}$/.test(since) || /^0+$/.test(since)) return all;
+  if (!known) return all;
   try {
-    const files = new Set(execFileSync('git', ['diff', '--name-only', since, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n'));
-    return all.filter(u => files.has(fileOf(u)));
+    const files = git(['diff', '--name-only', since, 'HEAD']).split('\n').filter(Boolean);
+    return all.filter(u => {
+      const page = fileOf(u), folder = page.slice(0, page.lastIndexOf('/') + 1);
+      return files.includes(page) || (folder && files.some(f => f.startsWith(folder) && !f.endsWith('.html')));
+    });
   } catch (e) { return all; }
+}
+
+/* pages that were in the last sitemap and are gone now: search engines should visit them and drop them */
+function removed() {
+  if (!known) return [];
+  try {
+    return [...git(['show', since + ':sitemap.xml']).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).filter(u => u.startsWith(home) && !all.includes(u));
+  } catch (e) { return []; }
 }
 
 /* the host needs a minute or so to serve the new files; search engines must not be sent before that */
@@ -30,7 +45,7 @@ async function live(list) {
   const same = async (url, text) => { const r = await fetch(url, { cache: 'no-store' }); return r.ok && (await r.text()) === text; };
   for (let i = 0; i < 60; i++) {
     try {
-      if (await same(home + keyFile, read(keyFile)) && await same(home + 'sitemap.xml', sitemap) && await same(list[0], read(fileOf(list[0])))) return true;
+      if (await same(home + keyFile, read(keyFile)) && await same(home + 'sitemap.xml', sitemap) && (!list.length || await same(list[0], read(fileOf(list[0]))))) return true;
     } catch (e) { /* not reachable yet */ }
     await new Promise(r => setTimeout(r, 15000));
   }
@@ -38,12 +53,15 @@ async function live(list) {
 }
 
 (async () => {
-  const list = changed();
-  if (!list.length) return console.log('no page changed, nothing to send');
-  const body = { host: new URL(home).host, key: keyFile.slice(0, -4), keyLocation: home + keyFile, urlList: list };
-  if (args.includes('--dry-run')) return console.log(`would send ${list.length} of ${all.length} pages:\n` + JSON.stringify(body, null, 1));
+  const list = changed(), gone = removed(), urlList = [...list, ...gone];
+  if (!urlList.length) return console.log('no page changed, nothing to send');
+  const body = { host: new URL(home).host, key: keyFile.slice(0, -4), keyLocation: home + keyFile, urlList };
+  if (args.includes('--dry-run')) return console.log(`would send ${list.length} of ${all.length} pages and ${gone.length} removed ones:\n` + JSON.stringify(body, null, 1));
   if (!(await live(list))) { console.error('the new pages are not live at ' + home + ' yet, so nothing was sent'); process.exit(1); }
-  const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
-  console.log(`IndexNow answered ${res.status} for ${list.length} pages`);
+  const send = () => fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
+  let res = await send();
+  if (res.status === 429 || res.status >= 500) { await new Promise(r => setTimeout(r, 60000)); res = await send(); }
+  // 200 means received, 202 means received while the key is still being checked. Neither means indexed.
+  console.log(`IndexNow answered ${res.status} for ${urlList.length} pages`);
   if (res.status !== 200 && res.status !== 202) process.exit(1);
 })();
