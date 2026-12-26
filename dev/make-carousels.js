@@ -16,7 +16,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const code = s => '<pre>' + esc(s.trim()) + '</pre>';
 const table = (head, rows, mark = []) => '<table><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' +
   rows.map((r, i) => `<tr${mark.includes(i) ? ' class="hit"' : ''}>` + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</table>';
-const last = what => `<h1>Try it yourself</h1><p>${what}</p><p class="url">${short.replace('/', '<br>/')}</p><p class="small">Free. No account. SQL runs in your browser.</p>`;
+/* the last slide names the page to open, broken only at the slashes so no word is split on the slide */
+const last = (what, page) => `<h1>Try it yourself</h1><p>${what}</p><p class="url">${(short + '/' + page).split('/').filter(Boolean).join('/<br>')}/</p><p class="small">Free. No account. SQL runs in your browser.</p>`;
 
 const DECKS = {
   'total-too-high': [
@@ -45,7 +46,7 @@ SELECT SUM(o.total) AS sales
 FROM orders o
 JOIN paid p
   ON p.order_id = o.order_id;`)}<p class="big good">53.50</p>`,
-    last('Fix this on a fresh set of tables, then try the follow-up: a late payment.')
+    last('The free case has <b>nine orders</b> and the same 18.50 mistake. Fix the report, then handle a late payment.', 'sales-report')
   ],
   'doubled-after-retry': [
     `<p class="kick">A night in data engineering</p><h1>The job retried. Now every total is double.</h1><p>Nothing is broken. The retry did what you asked.</p><p class="small">Swipe</p>`,
@@ -66,7 +67,7 @@ WHERE status = 'paid';
 COMMIT;`)}<p>Run it twice or five times: <b>35.00</b>.</p><p class="small">Keep BEGIN and COMMIT, or a crash leaves an empty report. In a real table, delete only the slice you load.</p>`,
     `<h2>Four shortcuts that break</h2><ul><li>Divide by two: wrong if it ran once, or three times.</li><li>SUM(DISTINCT total): wrong when two orders cost the same.</li>
      <li>Drop exact copies: wrong if an order was corrected between runs.</li><li>Read only the newest run: wrong if that run stopped halfway.</li></ul>`,
-    last('Repair the doubled table and fix the job, on three bad nights.')
+    last('Repair the doubled table and fix the job, on three bad nights.', 'retry-case')
   ]
 };
 
