@@ -122,6 +122,10 @@ async function page(all) {
       ok(!p.reqs.some(u => /vendor\/pyodide/.test(u)), 'and still nothing is downloaded');
       t = await p.py(wrong(python, 'm3-ch1'), 90000); ok(/Not yet|wrong on/.test(t) && /ran in Python 3\.14/.test(t), 'a wrong answer says what is wrong: ' + t.slice(0, 200));
       ok(p.reqs.filter(u => /pyodide\.asm\.wasm\.gz/.test(u)).length === 1, 'the engine comes once, packed');
+      /* The code of a learner needs no network and no storage, and py-worker.js takes both out of its reach once Python is loaded. */
+      const reach = await p.evaluate(() => new Promise(done => LAB.PyLab.run('import js\nprint([getattr(js.self, n, None) for n in ("fetch", "XMLHttpRequest", "WebSocket", "EventSource", "caches", "indexedDB")])',
+        { tests: '', script: false }, { state() { }, load() { }, slow() { }, done: out => done(out.printed), fail: why => done('did not run: ' + why) })));
+      ok(reach.trim() === '[None, None, None, None, None, None]', 'the Python of a learner finds no way to the network or to storage: ' + reach);
       let s = await p.st(); ok(s.ans['m3-ch1'].tries === 1 && s.ev['m3-ch1'].s === 'tried', 'a wrong answer is saved as Tried');
       await p.click('#menu-btn'); ok(/Tried, not solved yet/.test(await p.innerText('[data-retry="m3-ch1"]')), 'and it is on the retry list'); await p.click('[data-m="close"]');
       t = await p.py('def x(:\n    pass'); ok(/SyntaxError/.test(t) && /Line 1/.test(t), 'a syntax error names the line');

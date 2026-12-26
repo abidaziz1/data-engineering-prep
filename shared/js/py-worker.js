@@ -44,6 +44,10 @@ const answer = (async () => {
   }
   py.runPython(check);
   postMessage({ ready: py.runPython('sys.version.split()[0]') });
+  /* Everything is loaded now. The learner's code needs no network and no storage, so both go out of its reach:
+     a guard against somebody talking a learner into pasting a trick, not a sandbox. */
+  for (const name of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'caches', 'indexedDB'])
+    Object.defineProperty(self, name, { value: undefined, configurable: true });
   return py.globals.get('answer');
 })();
 answer.catch(e => postMessage({ failed: text(e) }));

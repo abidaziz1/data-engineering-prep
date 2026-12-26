@@ -35,7 +35,7 @@ mark{background:#FDE047;color:var(--ink);padding:0 .2em;border-radius:4px}
 .brand-t{display:flex;flex-direction:column;line-height:1.15}
 .brand-t b{font:800 1.05rem Manrope,sans-serif}
 .brand-t small{font-size:.78rem;font-weight:700;color:var(--ink3)}
-.segs{flex:1;display:flex;gap:4px;min-width:120px;height:.9rem}
+.segs{flex:1;display:flex;gap:4px;min-width:120px;height:max(24px,1.2rem)}      /* 24 pixels: the smallest target WCAG 2.2 allows */
 .seg{flex:1;border:2px solid var(--ink);border-radius:6px;background:#E2E8F0;padding:0;position:relative}
 .seg i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
 .seg.cur{outline:3px solid #F59E0B;outline-offset:1px}
@@ -561,7 +561,6 @@ a.skip{position:fixed;left:.6rem;top:-6rem;z-index:50;background:var(--ink);colo
 a.skip:focus{top:0}
 #stage-body:focus{outline:none}
 /* a mission in the bar can be pressed a little above and below it. The Map button does the same with large rows */
-.seg::after{content:"";position:absolute;inset:-8px 0}
 .coachcol:focus-visible,.tbl-wrap:focus-visible,.graph-wrap:focus-visible{outline:3px solid #B45309;outline-offset:2px}
 button.ln{width:100%;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;min-height:1.6rem;user-select:text}
 button.ln:focus-visible{outline:3px solid #B45309;outline-offset:-3px;background:#FEF3C7}

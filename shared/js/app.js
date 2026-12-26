@@ -172,7 +172,7 @@
       box.innerHTML = '<div class="welcome"><div class="w-title">' + (W.titleHtml || 'Welcome') + '</div>' +
         (W.sub ? '<p class="w-sub">' + esc(W.sub) + '</p>' : '') +
         '<div class="rhythm">' + rh + '</div>' +
-        '<h3 class="qh">' + esc(W.question || 'How much time do you have?') + '</h3><div class="tracks">' +
+        '<h2 class="qh">' + esc(W.question || 'How much time do you have?') + '</h2><div class="tracks">' +
         TRACKS.map(function (t) {
           return '<button type="button" class="track' + (state.track === t.id ? ' on' : '') + '" data-t="' + esc(t.id) + '"><b>About ' + c[t.id].text + '</b><span class="tname">' + esc(t.name) + (t.rec ? ' <i>recommended</i>' : '') + '</span><span>' + esc(t.text) + '</span></button>';
         }).join('') + '</div><p class="w-note">' + esc(W.note || 'Switch any time from the Map button. Progress saves in this browser.') + '</p>' +
@@ -247,9 +247,12 @@
     var perCh = {};
     frames.forEach(function (f, i) { var c = perCh[f.ch] || (perCh[f.ch] = { n: 0, seen: 0, first: i }); c.n++; if (seen[f.key]) c.seen++; });
     var h = '';
+    var strip = $('#segs'), narrow = strip.clientWidth < LAB.chapters.length * 28 || !!(window.matchMedia && window.matchMedia('(max-width: 980px)').matches);
     LAB.chapters.forEach(function (ch) {
       var c = perCh[ch.index]; if (!c) return;
       var cur = frames[idx] && frames[idx].ch === ch.index;
+      /* where a piece would be too narrow to tap, the strip only shows how far you are. The Map does the jumping. */
+      if (narrow) { h += '<span class="seg' + (cur ? ' cur' : '') + '" style="flex:' + c.n + '"><i style="width:' + Math.round(c.seen / c.n * 100) + '%"></i></span>'; return; }
       h += '<button type="button" class="seg' + (cur ? ' cur' : '') + '" style="flex:' + c.n + '" data-first="' + c.first + '" title="' + esc((ch.n ? 'Mission ' + ch.n + ': ' : '') + ch.title) + '"><i style="width:' + Math.round(c.seen / c.n * 100) + '%"></i></button>';
     });
     $('#segs').innerHTML = h;

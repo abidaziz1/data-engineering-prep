@@ -43,6 +43,7 @@ jobs:
         run: |
           node dev/shell-test.js
           node dev/practice-test.js engine
+          node dev/release-check.js   # every page in the sitemap: titles, links, pictures, structured data
       - name: Every tutorial passes its lint
         if: ${{ !cancelled() }}
         run: |

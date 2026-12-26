@@ -1,6 +1,6 @@
 /* Pages of the library that are not tutorials: the interview drill and the learning paths. Loaded after hub.css, which holds the fonts, colors, header and footer. */
 .toplinks{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
-.toplinks a{border:2px solid var(--ink);border-radius:999px;padding:.1rem .8rem;font:800 .9rem Manrope,sans-serif;background:#fff;text-decoration:none}
+.toplinks a{border:2px solid var(--ink);border-radius:999px;padding:.1rem .8rem;font:800 .9rem/1.4 Manrope,sans-serif;background:#fff;text-decoration:none}
 .toplinks a:hover,.toplinks a:focus-visible,.toplinks a[aria-current]{background:#BFDBFE}
 .pagehead h1{font-size:2.1rem;line-height:1.1;margin-bottom:.5rem}
 .pagehead p{font-size:1.08rem;max-width:46rem;margin:0 0 .8rem}
@@ -178,3 +178,13 @@ select.sel{font:700 1rem 'DM Sans',sans-serif;border:3px solid var(--ink);border
 
 /* the logo keeps its shape on a narrow screen */
 .top .logo{flex:none;text-decoration:none}
+/* Room for what the scripts draw, so nothing below jumps when it arrives. Without scripts none of this applies. */
+@media (scripting:enabled){
+  #qlist{min-height:25rem}
+  .joblist:empty{min-height:22rem}
+  #paths,#drill{min-height:100vh}
+  #state:empty~#list[hidden]{display:block;visibility:hidden;min-height:100vh}
+}
+@media (scripting:enabled) and (max-width:30em){#qlist{min-height:34rem}}
+@media (scripting:enabled) and (min-width:47.5625em){.joblist:empty{min-height:17rem}}
+@media (scripting:enabled) and (min-width:69em){#qlist{min-height:18rem}.joblist:empty{min-height:11rem}}
