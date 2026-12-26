@@ -17,7 +17,7 @@
  "guides": "Data engineering guides: faults and their fixes",
  "guides-job-retry-doubled-data": "Why did your totals double after a job retry?",
  "guides-sql-total-too-high-after-join": "Why is your SQL total too high after a join?",
- "front": "Data Engineering Prep",
+ "front": "Data Engineering Prep | Free SQL and Python Practice",
  "ingestion": "Data ingestion for data engineers",
  "interview-questions-ai": "AI and agents interview questions for data engineers",
  "interview-questions-airflow": "Apache Airflow interview questions for data engineers",
